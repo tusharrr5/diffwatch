@@ -32,7 +32,8 @@ describe('expected reports', () => {
     .filter((t) => t !== 'base' && !t.endsWith('-before'));
 
   it('exist for exactly the fixture change tags', () => {
-    expect(files.map((f) => f.replace(/\.json$/, ''))).toEqual(tags.sort());
+    // Sort after removing `.json`: `variance-both.json` < `variance.json`, but `variance` < `variance-both`.
+    expect(files.map((f) => f.replace(/\.json$/, '')).sort()).toEqual(tags.sort());
   });
 
   it.each(files)('%s has the right refs and SHAs', (file) => {

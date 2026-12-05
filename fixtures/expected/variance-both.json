@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "variance-both-before", "sha": "89c9ecfea785e90a09c776e6b9eba3e328edbbca" },
+  "head": { "ref": "variance-both", "sha": "6a5a51c738004a924fe00819a02621f7abf0a2d4" },
+  "findings": [
+    {
+      "id": "src/lib/settings.ts#Settings",
+      "export": {
+        "file": "src/lib/settings.ts",
+        "name": "Settings",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ theme?: string; pageSize: number }",
+        "headSignature": "{ theme?: string | null; pageSize: 10 | 20 }"
+      },
+      "severity": "possibly-breaking",
+      "changes": [
+        {
+          "rule": "member-type-changed",
+          "severity": "possibly-breaking",
+          "detail": "member `pageSize` changed from `pageSize: number` to `pageSize: 10 | 20`; narrowed, and callers both pass it in and read it: safe for code that reads it, but code that passes it in may stop compiling"
+        },
+        {
+          "rule": "member-type-changed",
+          "severity": "possibly-breaking",
+          "detail": "member `theme` changed from `theme?: string` to `theme?: string | null`; widened, and callers both pass it in and read it: safe for code that passes it in, but code that reads it may stop compiling"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/settings.ts#applySettings",
+      "export": {
+        "file": "src/lib/settings.ts",
+        "name": "applySettings",
+        "kind": "function",
+        "status": "modified",
+        "indirectVia": ["Settings"],
+        "baseSignature": "(settings: Settings) => Settings",
+        "headSignature": "(settings: Settings) => Settings"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `Settings`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 1, "filesChanged": 1 }
+}

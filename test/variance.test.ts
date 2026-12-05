@@ -59,9 +59,14 @@ describe('varianceVerdict', () => {
     expect(varianceVerdict('member-added-required', 'out', undefined)?.severity).toBe('non-breaking');
   });
 
-  it('keeps the default when the type is used both ways, the direction or types are unknown, or for other rules', () => {
-    expect(varianceVerdict('member-type-changed', 'both', 'widened')).toBeUndefined();
-    expect(varianceVerdict('member-added-required', 'both', undefined)).toBeUndefined();
+  it('a type used both ways: one-way-safe changes are possibly-breaking, unrelated ones breaking', () => {
+    expect(varianceVerdict('member-type-changed', 'both', 'widened')?.severity).toBe('possibly-breaking');
+    expect(varianceVerdict('return-type-changed', 'both', 'narrowed')?.severity).toBe('possibly-breaking');
+    expect(varianceVerdict('type-changed', 'both', 'unrelated')?.severity).toBe('breaking');
+    expect(varianceVerdict('member-added-required', 'both', undefined)).toBeUndefined(); // default is already possibly-breaking
+  });
+
+  it('keeps the default when the direction or types are unknown, or for other rules', () => {
     expect(varianceVerdict('member-type-changed', 'unknown', 'widened')).toBeUndefined();
     expect(varianceVerdict('member-type-changed', 'in', undefined)).toBeUndefined();
     expect(varianceVerdict('member-removed', 'in', 'widened')).toBeUndefined();

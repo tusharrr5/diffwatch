@@ -35,6 +35,7 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
     after: ['src/lib/pricing.ts'],
   },
   variance: { before: ['src/lib/request.ts'], after: ['src/lib/request.ts'] },
+  'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
   'test-detection': {
     before: ['checks/report.check.ts', 'test/integration/math-check.ts', 'vitest.config.ts'],
     after: ['src/lib/math.ts'],
