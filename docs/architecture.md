@@ -1,32 +1,83 @@
 # Architecture
 
 DiffWatch compares two git refs of a local TS repo and reports which exported contracts
-changed, who depends on them, and which tests to run. It only reads files (via `git show`);
-it never checks out, installs or runs the analyzed repo.
+changed, who depends on them, and which tests to run. It only reads files from git's object
+store; it never checks out, installs or runs the analyzed repo.
+
+```
+diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
+```
 
 ## Pipeline
 
 ```
-git refs ──► 1 Diff ──► 2 Symbols ──► 3 Contracts ──► 4 Consumers ──► 5 Tests ──► 6 Report
-            FileChange[]  ChangedExport[]  Finding.changes  Consumer[]     TestHit[]   Report
+            ┌──────────────┐  FileChange[]   ┌─────────────────┐  TouchedExport[]  ┌──────────────────┐
+ base, head │ 1 Diff (git) │ ──────────────► │ 2 Symbols       │ ────────────────► │ 3 Contracts      │
+ ─────────► │ diff.ts      │                 │ changedExports  │                   │ compare.ts       │
+            └──────────────┘                 └─────────────────┘                   └────────┬─────────┘
+                    │ base/head Snapshot (all code files in memory)                          │ ChangedExport +
+                    ▼                                                                        │ ContractChange[]
+            ┌──────────────────┐   ImportGraph   ┌─────────────────┐  Reach[]  ┌─────────────▼──────┐
+            │ 4a buildGraph    │ ──────────────► │ 4b consumers    │ ────────► │ 5 tests + status   │
+            │ (base snapshot)  │                 │ (first hop)     │           │ (file-level walk)  │
+            └──────────────────┘                 └─────────────────┘           └─────────┬──────────┘
+                                                                                         │ Finding[]
+                                                            analyze.ts ──► sortReport ──► 6 text.ts / json.ts
 ```
 
-| Stage | File(s) | Takes | Returns | Status |
-|---|---|---|---|---|
-| 1 Diff | `src/git/diff.ts`, `src/git/readAtRef.ts` | repo, base, head | `FileChange[]` | not built |
-| 2 Symbols | `src/symbols/changedExports.ts` | `FileChange[]`, file contents | `ChangedExport[]` | not built |
-| 3 Contracts | `src/contracts/signature.ts`, `compare.ts` | `ChangedExport` | `ContractChange[]` | not built |
-| 4 Consumers | `src/graph/resolve.ts`, `buildGraph.ts`, `consumers.ts` | repo files at a ref | `Consumer[]` per export | not built |
-| 5 Tests | `src/impact/tests.ts` | graph, changed export | `TestHit[]` | not built |
-| 6 Report | `src/report/text.ts`, `json.ts` | `Finding[]` etc. | text / JSON | not built |
-| Glue | `src/analyze.ts`, `src/cli.ts` | CLI flags | prints report | not built |
+| Stage | File(s) | Takes | Returns |
+|---|---|---|---|
+| 1 Diff | `src/git/diff.ts` | repo, base SHA, head SHA | `FileChange[]` (paths, status, changed line ranges, category) |
+| | `src/git/readAtRef.ts` | repo, SHA, paths | file text via one `git cat-file --batch` |
+| | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` |
+| | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
+| 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
+| | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, or changed helper) |
+| | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
+| 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text |
+| | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table |
+| 4 Consumers | `src/graph/resolve.ts` | snapshot | `(fromFile, specifier) → file` using TypeScript's resolver |
+| | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
+| | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
+| | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
+| 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first |
+| | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
+| 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |
+| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text / JSON |
+| Glue | `src/analyze.ts` | repo, base, head | the full `Report` |
+| | `src/cli.ts` | command-line flags | prints the report; exit 2 on errors |
 
 All shared data shapes are in `src/types.ts`.
 
+## Key data-flow facts
+
+- **Two snapshots, one graph.** Base and head are both loaded (stage 2 and 3 need both versions of a file), but the import graph is built only from **base**: that's where the code that depended on the old contract lives (decision #9, #23).
+- **The checker is used only on changed exports.** Building the program parses every file, but types are only asked for the exports stage 2 flagged. No `findReferences`.
+- **Determinism** comes from: sorted file lists, sorted graph edges, a total order on paths (`paths.ts`), and one final `sortReport`.
+
 ## Testing
+
+| Test file | Covers |
+|---|---|
+| `test/fixture.test.ts` | the fixture repo itself (tags, one commit per change, stable SHAs, TS version pin) |
+| `test/expected.test.ts` | the spec files (SHAs, sort order, summary counts, distances) |
+| `test/git.test.ts` | stage 1 |
+| `test/symbols.test.ts` | stage 2 |
+| `test/contracts.test.ts` | stage 3, on the fixture and on small before/after snippets |
+| `test/graph.test.ts` | stage 4, incl. renaming re-exports, namespace imports, cycles |
+| `test/impact.test.ts` | stage 5 |
+| `test/analyze.test.ts` | end to end: every `fixtures/expected/<tag>.json` matches exactly; repeated runs are byte-identical |
 
 - `fixtures/sample/` holds a tiny TS project (`base/`) and one folder per known change (`changes/<tag>/`).
 - `fixtures/build-fixture.sh` turns it into a git repo with deterministic SHAs; `test/global-setup.ts` runs it into a temp folder before tests.
-- `fixtures/expected/<tag>.json` is the exact report DiffWatch must produce for `--base base --head <tag>`. These are written before the analyzer and are the spec.
+- `fixtures/expected/<tag>.json` is the exact report DiffWatch must produce for `--base base --head <tag>`. These were written before the analyzer and are the spec.
+
+## Running it
+
+```bash
+pnpm install
+pnpm build
+pnpm diffwatch analyze --repo <path-to-repo> --base main --head my-branch
+```
 
 Design choices and their reasons: see `docs/decisions.md`.

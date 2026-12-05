@@ -135,3 +135,15 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `import { a } from './a'; export { a };` is **not** detected as a re-export in Phase 1, so such a file is a normal importer (and a consumer), and names don't propagate through it.
 - **Why:** Most barrels use `export ... from`; following local re-exports needs symbol tracking inside the file.
 - **Revisit if:** real repos use the import-then-export pattern for public entry points.
+
+### 23. The import graph is built from the base commit only
+
+- **Decision:** `analyze.ts` builds one graph, from base. Consumers and tests of every finding come from it.
+- **Why:** Findings are about code that depended on the *old* contract; for a removed or renamed export, only base still has the imports. One graph keeps the "single pass" promise.
+- **Revisit if:** we want tests *added* in the PR to be suggested too (they only exist at head).
+
+### 24. Declare `"types": ["node"]` explicitly
+
+- **Decision:** `tsconfig.json` lists `types: ["node"]`.
+- **Why:** TypeScript 6 no longer includes every `@types/*` package automatically. `tsc` on `src/` alone failed to find `node:path`, while typechecking with tests passed only because vitest pulled Node's types in indirectly.
+- **Revisit if:** the project targets another runtime.
