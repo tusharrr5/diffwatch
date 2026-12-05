@@ -1,0 +1,49 @@
+// Reads the analyzed repo's files as they were at a given commit, straight from git's
+// object store. Takes: repo path, a ref or SHA, file paths. Returns: SHAs, file lists, file text.
+// Nothing is checked out, so the working tree of the target repo is never touched.
+import { runGit, runGitWithInput } from './git.js';
+
+/** Turns a branch/tag/SHA into a full commit SHA. Throws if the ref doesn't exist. */
+export function resolveCommit(repo: string, ref: string): string {
+  // --end-of-options stops a ref like "--output=x" from being read as a flag.
+  return runGit(repo, ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).trim();
+}
+
+/** All file paths tracked at `sha`, relative to the repo root. */
+export function listFiles(repo: string, sha: string): string[] {
+  return runGit(repo, ['ls-tree', '-r', '-z', '--name-only', sha])
+    .split('\0')
+    .filter((path) => path !== '');
+}
+
+/**
+ * Reads many files at `sha` with ONE git process (`cat-file --batch`) instead of one
+ * `git show` per file, which would be far too slow for a repo with thousands of files.
+ * Files that don't exist at `sha` are simply absent from the result.
+ */
+export function readFiles(repo: string, sha: string, paths: string[]): Map<string, string> {
+  const result = new Map<string, string>();
+  if (paths.length === 0) return result;
+
+  const input = paths.map((path) => `${sha}:${path}\n`).join('');
+  const output = runGitWithInput(repo, ['cat-file', '--batch'], input);
+
+  // Output, per request: "<oid> <type> <size>\n<content>\n"  or  "<name> missing\n".
+  let offset = 0;
+  for (const path of paths) {
+    const headerEnd = output.indexOf(0x0a, offset);
+    const header = output.subarray(offset, headerEnd).toString('utf8');
+    offset = headerEnd + 1;
+    if (header.endsWith(' missing')) continue;
+
+    const size = Number(header.split(' ')[2]);
+    result.set(path, output.subarray(offset, offset + size).toString('utf8'));
+    offset += size + 1; // skip the content and its trailing newline
+  }
+  return result;
+}
+
+/** Reads one file at `sha`, or undefined if it doesn't exist there. */
+export function readFile(repo: string, sha: string, path: string): string | undefined {
+  return readFiles(repo, sha, [path]).get(path);
+}
