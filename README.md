@@ -1,0 +1,112 @@
+# DiffWatch
+
+**Tells you what a TypeScript pull request could break — which exported contracts changed, who depends on them, and which tests to run — with the dependency path as evidence for every claim.**
+
+## The problem
+
+A one-line change to an exported type or function can break code three files away, and code review rarely sees that far. Reviewers look at the diff; the damage is in the files that *aren't* in the diff. "Run all tests" is slow, "run the tests next to the changed file" misses things, and "it compiles" says nothing about published packages whose users aren't in your repo.
+
+DiffWatch reads two git refs and answers three questions for each changed export:
+
+1. **What changed in its contract?** (a parameter removed, a return type widened, a required member added…) and how bad that is.
+2. **Who depends on it?** Every file that imports it, through barrel files and tsconfig path aliases.
+3. **Which tests reach it?** Nearest first.
+
+Every answer comes with the import path that connects it, so you can check it instead of trusting it.
+
+## How it works
+
+```
+diff → symbols → contracts → consumers → tests → report
+```
+
+1. **Diff** — `git diff` between base and head: changed files and line ranges. Files are read from git's object store; nothing is checked out.
+2. **Symbols** — maps changed lines to the exported functions, classes, types, interfaces and consts that contain them, plus same-file exports that *use* them (marked *indirect*).
+3. **Contracts** — compares each export's public signature at base vs head with the TypeScript type checker: removed/renamed exports, parameters, return types (including type predicates), object shapes. Severity depends on **variance**: widening an input or narrowing an output is safe; the opposite breaks callers.
+4. **Consumers** — one import/export graph of the repo, following re-exports through `index.ts` barrels and tsconfig `paths` aliases.
+5. **Tests** — test files that reach the change through the graph (found by suffix, folder, or your vitest/jest/ava config), nearest first.
+6. **Report** — Markdown-friendly text, or `--json`. Same input, byte-identical output.
+
+More detail: [docs/architecture.md](docs/architecture.md) · design choices: [docs/decisions.md](docs/decisions.md).
+
+## Quick start
+
+Requires Node 20+ and pnpm. DiffWatch is not on npm yet; run it from a clone:
+
+```bash
+git clone https://github.com/tusharrr5/diffwatch.git
+cd diffwatch
+pnpm install
+pnpm build
+pnpm diffwatch analyze --repo /path/to/your-ts-repo --base main --head my-branch
+```
+
+Add `--json` for machine-readable output. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo).
+
+## Example report
+
+From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was renamed to `currencyCode`. Nothing imports `PriceOptions` directly, but `DisplayOptions extends PriceOptions` in the same file, and *that* is imported:
+
+```
+# DiffWatch: same-file-dependent-before (8054ab4) → same-file-dependent (4687f3e)
+
+2 breaking · 0 possibly breaking · 2 non-breaking · 1 file(s) changed
+
+## BREAKING: `src/lib/pricing.ts#DisplayOptions` (interface, modified, indirect via `PriceOptions`)
+
+- before: `{ label: string; currency: string; decimals?: number }`
+- after: `{ label: string; currencyCode: string; decimals?: number }`
+- breaking: member `currency` was removed
+- breaking: required member `currencyCode: string` was added; callers build this type, so they must now provide it
+
+### Affected files (1)
+
+- `src/services/checkout.ts` (needs review)
+  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` ('../lib/pricing')
+
+### Tests to run (1)
+
+- `test/checkout.test.ts` (needs review, distance 2)
+  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` ('../lib/pricing') → `test/checkout.test.ts` ('../src/services/checkout')
+```
+
+## Benchmark
+
+8 merged PRs from [sindresorhus/ky](https://github.com/sindresorhus/ky), every result checked by hand against the real diff. This is a **development set** (the problems it exposed were fixed against it), so treat it as a progress report, not an accuracy claim. Full write-up: [docs/benchmark.md](docs/benchmark.md).
+
+| | First run | Now |
+|---|---|---|
+| Main change found | 7 / 8 | 8 / 8 |
+| Right rule for the main change | 6 / 8 | 8 / 8 |
+| PRs with no false "breaking" | 7 / 8 | 8 / 8 |
+| Source PRs where any test was suggested | 0 / 6 | 6 / 6 |
+| PRs with an incomplete consumer list | 3 / 8 | 0 / 8 |
+
+About 0.5–1.1 s per PR.
+
+## What it deliberately does not do
+
+- **It never runs your code.** No `npm install`, no build, no tests, no config files executed — it only reads files from git. Test-runner configs are parsed as text.
+- **No network, no LLM.** Same input, same output.
+- **It doesn't guess past what it can see.** Dynamic `import()`/`require()` with computed paths and non-JS files (CSS, JSON, `.env`) are listed as *untraced*; changes to `package.json`, lockfiles and `tsconfig*.json` are listed as *global impact*.
+- **It is not a type checker or a test runner.** It tells you where to look and what to run.
+
+## Status
+
+**Phase 1 — CLI contract-change engine: working.** 192 tests across a fixture repo with 16 scripted changes; benchmarked on 8 ky PRs (dev set). Not yet published to npm; no GitHub integration yet.
+
+Known limitations: test lists can be long when every test imports one entry file; root `tsconfig.json` only (`extends` not followed); types that only mention a changed type produce extra non-breaking findings. See the open items in [docs/benchmark.md](docs/benchmark.md).
+
+## Roadmap
+
+1. ✅ CLI: contract changes, consumers, tests, variance-aware severity
+2. Finish the CLI: test ranking, public/internal labels, held-out benchmark on ky + zod
+3. GitHub Action, then a GitHub App: one Check Run and one updated PR comment, files read via the API
+4. Reproducible public benchmark with baselines (`vitest related`, dependency-cruiser) and mutation testing
+5. Evidence-based risk score — shipped only if it beats a simple baseline
+6. Gallery of reports on real PRs from popular TypeScript repos
+7. Optional, off-by-default LLM summaries that may only rephrase the deterministic findings
+
+## License
+
+[MIT](LICENSE) © Tushar Bhojwani

@@ -4,3 +4,12 @@ coverage/
 *.log
 .DS_Store
 
+# Secrets and local environment
+.env
+.env.*
+
+# Scratch work and repos cloned for benchmarking: never commit these
+scratch/
+tmp/
+bench/repos/
+*.clone/

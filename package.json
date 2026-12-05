@@ -24,5 +24,10 @@
     "@types/node": "^26.6.11",
     "typescript": "6.0.2",
     "vitest": "^5.1.2"
+  },
+  "author": "Tushar Bhojwani",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tusharrr5/diffwatch.git"
   }
 }
