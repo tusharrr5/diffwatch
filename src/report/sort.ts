@@ -25,7 +25,11 @@ export function sortReport(report: Report): Report {
           (a, b) => RULE_ORDER.indexOf(a.rule) - RULE_ORDER.indexOf(b.rule) || compareText(a.detail, b.detail),
         ),
         consumers: [...finding.consumers].sort((a, b) => compareText(a.file, b.file)),
-        tests: [...finding.tests].sort((a, b) => a.distance - b.distance || compareText(a.file, b.file)),
+        // Tests that name the changed export first: they exercise it, not just something near it.
+        tests: [...finding.tests].sort(
+          (a, b) =>
+            Number(b.importsChangedName) - Number(a.importsChangedName) || a.distance - b.distance || compareText(a.file, b.file),
+        ),
       }))
       .sort((a, b) => compareText(a.export.file, b.export.file) || compareText(a.export.name, b.export.name)),
     globalImpact: [...report.globalImpact].sort((a, b) => compareText(a.file, b.file)),

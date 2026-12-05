@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "test-ranking-before", "sha": "9fe127d5a89671e3813d2813b2f1716271e142aa" },
+  "head": { "ref": "test-ranking", "sha": "e57299f070698194fd834e4c3c7760e9acc0e70b" },
+  "findings": [
+    {
+      "id": "src/api/range.ts#clamp",
+      "export": {
+        "file": "src/api/range.ts",
+        "name": "clamp",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(n: number) => number",
+        "headSignature": "(n: number, max?: number) => number"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "param-added-optional",
+          "severity": "non-breaking",
+          "detail": "optional parameter `max: number` was added"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/api/index.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/z-clamp.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/z-clamp.test.ts", "name": "clamp", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "distance": 2
+        },
+        {
+          "file": "test/api-1.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-1.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        },
+        {
+          "file": "test/api-2.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-2.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        },
+        {
+          "file": "test/api-3.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-3.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        },
+        {
+          "file": "test/api-4.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-4.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        },
+        {
+          "file": "test/api-5.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-5.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        },
+        {
+          "file": "test/api-6.test.ts",
+          "path": [
+            { "file": "src/api/range.ts", "name": "clamp", "role": "origin" },
+            { "file": "src/api/index.ts", "name": "clamp", "role": "importer", "specifier": "./range" },
+            { "file": "test/api-6.test.ts", "name": "percent", "role": "importer", "specifier": "../src/api" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 1 }
+}

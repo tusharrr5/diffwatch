@@ -44,6 +44,15 @@ describe('text report', () => {
     expect(text).toContain('## BREAKING: `src/lib/pricing.ts#DisplayOptions` (interface, modified, indirect via `PriceOptions`)');
   });
 
+  it('shows the 5 best-ranked tests, the one that imports the changed name first, then "+N more"', () => {
+    const text = formatText(analyze({ repo, base: 'test-ranking-before', head: 'test-ranking' }));
+    const tests = text.slice(text.indexOf('### Tests to run (7)'));
+    const listed = [...tests.matchAll(/^- `(test\/[^`]+)`/gm)].map((match) => match[1]);
+    expect(listed).toEqual(['test/z-clamp.test.ts', 'test/api-1.test.ts', 'test/api-2.test.ts', 'test/api-3.test.ts', 'test/api-4.test.ts']);
+    expect(tests).toContain('- `test/z-clamp.test.ts` (needs review, imports it, distance 2)');
+    expect(tests).toContain('- +2 more (all are listed in --json)');
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });

@@ -131,6 +131,11 @@ export type Consumer = {
 };
 
 export type TestHit = Consumer & {
+  /**
+   * True if the test imports the changed export by name (through barrels and re-exports),
+   * false if it only reaches the changed file through other imports. Ranked first (decision #33).
+   */
+  importsChangedName: boolean;
   /** Number of 'importer' steps in the path. Barrels don't count. Lower = run first. */
   distance: number;
 };
@@ -162,7 +167,7 @@ export type GitRefInfo = { ref: string; sha: string };
  *   findings      export.file, then export.name
  *   changes       ContractRule order, then detail
  *   consumers     file
- *   tests         distance, then file
+ *   tests         importsChangedName first, then distance, then file
  *   globalImpact  file
  *   untraced      file, then line (missing = 0), then reason
  */

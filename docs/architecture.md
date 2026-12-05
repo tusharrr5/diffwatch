@@ -45,10 +45,10 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
 | | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
 | | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
-| 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first |
+| 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first; `analyze.ts` marks the ones that import the changed export by name (`importsChangedName`), and those rank first |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |
-| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text / JSON |
+| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text (top 5 tests + "+N more") / JSON (every test) |
 | Glue | `src/analyze.ts` | repo, base, head | the full `Report` |
 | | `src/cli.ts` | command-line flags | prints the report; exit 2 on errors |
 

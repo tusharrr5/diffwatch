@@ -53,7 +53,7 @@ describe('expected reports', () => {
     expect(isSorted(report.untraced.map((u) => [u.file, u.line ?? 0, u.reason]))).toBe(true);
     for (const finding of report.findings) {
       expect(isSorted(finding.consumers.map((c) => [c.file]))).toBe(true);
-      expect(isSorted(finding.tests.map((t) => [t.distance, t.file]))).toBe(true);
+      expect(isSorted(finding.tests.map((t) => [t.importsChangedName ? 0 : 1, t.distance, t.file]))).toBe(true);
     }
   });
 

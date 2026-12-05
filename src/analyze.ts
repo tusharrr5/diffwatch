@@ -141,7 +141,12 @@ function buildFinding(result: ContractResult, origin: string, { graph, baseSnaps
     changes: result.changes,
     // A test that imports the export is a test, never a consumer.
     consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
-    tests: findTests(graph, direct, isTest).map((test) => ({ ...toConsumer(test), distance: test.distance })),
+    tests: findTests(graph, direct, isTest).map((test) => ({
+      ...toConsumer(test),
+      // Stage 4's walk follows the export's NAME, so a test in it imports the changed export itself.
+      importsChangedName: direct.some((reach) => reach.file === test.file),
+      distance: test.distance,
+    })),
   };
 }
 

@@ -46,6 +46,7 @@
             { "file": "test/checkout.test.ts", "name": "checkoutLine", "role": "importer", "specifier": "../src/services/checkout" }
           ],
           "status": "needs-review",
+          "importsChangedName": false,
           "distance": 2
         }
       ]
@@ -114,6 +115,7 @@
             { "file": "test/checkout.test.ts", "name": "checkoutLine", "role": "importer", "specifier": "../src/services/checkout" }
           ],
           "status": "needs-review",
+          "importsChangedName": false,
           "distance": 2
         }
       ]

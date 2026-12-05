@@ -41,6 +41,7 @@
             { "file": "test/format.test.ts", "name": "times", "role": "importer", "specifier": "../src/lib" }
           ],
           "status": "needs-review",
+          "importsChangedName": true,
           "distance": 1
         },
         {
@@ -50,6 +51,7 @@
             { "file": "test/integration/math-check.ts", "name": "multiply", "role": "importer", "specifier": "../../src/lib/math" }
           ],
           "status": "needs-review",
+          "importsChangedName": true,
           "distance": 1
         },
         {
@@ -61,6 +63,7 @@
             { "file": "checks/report.check.ts", "name": "lineTotal", "role": "importer", "specifier": "../src/services/report" }
           ],
           "status": "needs-review",
+          "importsChangedName": false,
           "distance": 2
         }
       ]

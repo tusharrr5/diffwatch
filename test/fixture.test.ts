@@ -36,6 +36,20 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
   },
   variance: { before: ['src/lib/request.ts'], after: ['src/lib/request.ts'] },
   'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
+  'test-ranking': {
+    before: [
+      'src/api/index.ts',
+      'src/api/range.ts',
+      'test/api-1.test.ts',
+      'test/api-2.test.ts',
+      'test/api-3.test.ts',
+      'test/api-4.test.ts',
+      'test/api-5.test.ts',
+      'test/api-6.test.ts',
+      'test/z-clamp.test.ts',
+    ],
+    after: ['src/api/range.ts'],
+  },
   'module-augmentation': {
     before: ['src/lib/registry-extra.ts', 'src/lib/registry.ts'],
     after: ['src/lib/registry-extra.ts', 'src/lib/registry.ts'],

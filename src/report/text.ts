@@ -49,12 +49,18 @@ function formatFinding(finding: Finding): string[] {
 
   lines.push('', `### Tests to run (${finding.tests.length})`, '');
   if (finding.tests.length === 0) lines.push('- none found');
-  for (const test of finding.tests) lines.push(...formatConsumer(test));
+  // The list can be long (every test reaching an entry point); the best-ranked few are shown.
+  for (const test of finding.tests.slice(0, TESTS_SHOWN)) lines.push(...formatConsumer(test));
+  const hidden = finding.tests.length - TESTS_SHOWN;
+  if (hidden > 0) lines.push(`- +${hidden} more (all are listed in --json)`);
   return lines;
 }
 
+/** Tests listed in the text report; the JSON report keeps every one (decision #33). */
+const TESTS_SHOWN = 5;
+
 function formatConsumer(consumer: Consumer | TestHit): string[] {
-  const distance = 'distance' in consumer ? `, distance ${consumer.distance}` : '';
+  const distance = 'distance' in consumer ? `, ${consumer.importsChangedName ? 'imports it, ' : ''}distance ${consumer.distance}` : '';
   const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
   return [`- \`${consumer.file}\` (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
 }

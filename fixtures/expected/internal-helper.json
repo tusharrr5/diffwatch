@@ -30,6 +30,7 @@
             { "file": "test/math.test.ts", "name": "average", "role": "importer", "specifier": "../src/lib/math" }
           ],
           "status": "needs-review",
+          "importsChangedName": true,
           "distance": 1
         }
       ]

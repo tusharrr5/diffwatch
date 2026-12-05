@@ -43,6 +43,7 @@
             { "file": "test/profile.test.ts", "name": "describeUser", "role": "importer", "specifier": "../src/services/profile" }
           ],
           "status": "needs-review",
+          "importsChangedName": false,
           "distance": 2
         }
       ]
@@ -83,6 +84,7 @@
             { "file": "test/profile.test.ts", "name": "describeUser", "role": "importer", "specifier": "../src/services/profile" }
           ],
           "status": "needs-review",
+          "importsChangedName": true,
           "distance": 1
         }
       ]

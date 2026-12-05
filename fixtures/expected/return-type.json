@@ -39,6 +39,7 @@
             { "file": "test/math.test.ts", "name": "add", "role": "importer", "specifier": "../src/lib/math" }
           ],
           "status": "needs-review",
+          "importsChangedName": true,
           "distance": 1
         },
         {
@@ -49,6 +50,7 @@
             { "file": "test/cart.test.ts", "name": "cartTotal", "role": "importer", "specifier": "../src/services/cart" }
           ],
           "status": "needs-review",
+          "importsChangedName": false,
           "distance": 2
         }
       ]
