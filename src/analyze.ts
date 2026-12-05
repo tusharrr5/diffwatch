@@ -2,7 +2,7 @@
 // Takes: repo path and two refs. Returns: a sorted, deterministic Report.
 // This is the only file that knows about every stage; each stage only knows its own input and output.
 import { compareContracts, type ContractResult } from './contracts/compare.js';
-import { globalImpactReason, isTestFile } from './git/categorize.js';
+import { globalImpactReason } from './git/categorize.js';
 import { diffCommits } from './git/diff.js';
 import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
 import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
@@ -10,6 +10,7 @@ import { findDirectImporters, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
 import { findTests } from './impact/tests.js';
 import { getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
+import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
 import { sortReport, worstSeverity } from './report/sort.js';
 import { findTouchedExports } from './symbols/changedExports.js';
 import type { Consumer, FileChange, Finding, Report } from './types.js';
@@ -23,8 +24,11 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   const baseSha = resolveCommit(repo, base);
   const headSha = resolveCommit(repo, head);
 
+  // Test files are decided once, from BASE, like the graph: path rules + the runner's config.
+  const isTest = loadTestMatcher(repo, baseSha);
+
   // Stage 1
-  const changes = diffCommits(repo, baseSha, headSha);
+  const changes = diffCommits(repo, baseSha, headSha, isTest);
   const baseSnapshot = loadSnapshot(repo, baseSha);
   const headSnapshot = loadSnapshot(repo, headSha);
   // Stage 4 needs this; it's built once from BASE: that's where the code depending on the old contract lives.
@@ -42,7 +46,7 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
     for (const result of compareContracts(touched)) {
       // Stages 4 and 5
-      findings.push(buildFinding(result, basePath, graph, baseSnapshot, changeAtBase));
+      findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest }));
     }
   }
 
@@ -66,13 +70,10 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   return sortReport(report);
 }
 
-function buildFinding(
-  result: ContractResult,
-  origin: string,
-  graph: ImportGraph,
-  baseSnapshot: Snapshot,
-  changeAtBase: Map<string, FileChange>,
-): Finding {
+/** What every finding is looked up in; built once per analysis. */
+type Context = { graph: ImportGraph; baseSnapshot: Snapshot; changeAtBase: Map<string, FileChange>; isTest: IsTest };
+
+function buildFinding(result: ContractResult, origin: string, { graph, baseSnapshot, changeAtBase, isTest }: Context): Finding {
   const direct = findDirectImporters(graph, origin, result.export.name);
   const toConsumer = (reach: Reach): Consumer => ({
     file: reach.file,
@@ -84,8 +85,9 @@ function buildFinding(
     export: result.export,
     severity: worstSeverity(result.changes.map((c) => c.severity)),
     changes: result.changes,
-    consumers: direct.filter((reach) => !isTestFile(reach.file)).map(toConsumer),
-    tests: findTests(graph, direct).map((test) => ({ ...toConsumer(test), distance: test.distance })),
+    // A test that imports the export is a test, never a consumer.
+    consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
+    tests: findTests(graph, direct, isTest).map((test) => ({ ...toConsumer(test), distance: test.distance })),
   };
 }
 

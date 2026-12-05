@@ -13,9 +13,11 @@ const tags = readdirSync(EXPECTED_DIR).filter((f) => f.endsWith('.json')).map((f
 
 describe('analyze matches the expected report', () => {
   it.each(tags)('%s', (tag) => {
-    const expected: unknown = JSON.parse(readFileSync(resolve(EXPECTED_DIR, `${tag}.json`), 'utf8'));
+    const expected = JSON.parse(readFileSync(resolve(EXPECTED_DIR, `${tag}.json`), 'utf8')) as { base: { ref: string } };
+    // Most specs compare against `base`; scenarios compare against their own `<tag>-before`.
+    const base = expected.base.ref;
     // Round-trip through JSON so the comparison is about the printed report, not JS objects.
-    const actual: unknown = JSON.parse(formatJson(analyze({ repo, base: 'base', head: tag })));
+    const actual: unknown = JSON.parse(formatJson(analyze({ repo, base, head: tag })));
     expect(actual).toStrictEqual(expected);
   });
 });

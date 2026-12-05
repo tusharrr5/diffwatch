@@ -30,6 +30,8 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | 1 Diff | `src/git/diff.ts` | repo, base SHA, head SHA | `FileChange[]` (paths, status, changed line ranges, category) |
 | | `src/git/readAtRef.ts` | repo, SHA, paths | file text via one `git cat-file --batch` |
 | | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` / `docs` |
+| | `src/repo/testFiles.ts` | repo, base SHA | `isTest(path)`: path rules + globs read (as text) from vitest/vite/jest/ava config and `package.json` |
+| | `src/repo/glob.ts` | a glob | a RegExp (small subset of glob syntax, no dependency) |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, or changed helper) |
@@ -52,6 +54,7 @@ All shared data shapes are in `src/types.ts`.
 ## Key data-flow facts
 
 - **Two snapshots, one graph.** Base and head are both loaded (stage 2 and 3 need both versions of a file), but the import graph is built only from **base**: that's where the code that depended on the old contract lives (decision #9, #23).
+- **Tests are decided once, from base.** `loadTestMatcher` runs before stage 1; the same `isTest` is used to categorize changed files, to keep tests out of consumers, and to pick tests in stage 5.
 - **The checker is used only on changed exports.** Building the program parses every file, but types are only asked for the exports stage 2 flagged. No `findReferences`.
 - **Determinism** comes from: sorted file lists, sorted graph edges, a total order on paths (`paths.ts`), and one final `sortReport`.
 
@@ -66,9 +69,11 @@ All shared data shapes are in `src/types.ts`.
 | `test/contracts.test.ts` | stage 3, on the fixture and on small before/after snippets |
 | `test/graph.test.ts` | stage 4, incl. renaming re-exports, namespace imports, cycles |
 | `test/impact.test.ts` | stage 5 |
+| `test/testFiles.test.ts` | test-file detection: globs, reading runner configs |
 | `test/analyze.test.ts` | end to end: every `fixtures/expected/<tag>.json` matches exactly; repeated runs are byte-identical |
 
 - `fixtures/sample/` holds a tiny TS project (`base/`) and one folder per known change (`changes/<tag>/`).
+- `fixtures/sample/scenarios/<tag>/{before,after}/` holds changes that need extra code to exist *before* the change (a test in a new folder, a same-file dependent). Each gets a setup commit `<tag>-before` and its expected report compares against that, so the shared `base` never changes.
 - `fixtures/build-fixture.sh` turns it into a git repo with deterministic SHAs; `test/global-setup.ts` runs it into a temp folder before tests.
 - `fixtures/expected/<tag>.json` is the exact report DiffWatch must produce for `--base base --head <tag>`. These were written before the analyzer and are the spec.
 

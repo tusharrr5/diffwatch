@@ -1,6 +1,7 @@
 // Tests for stage 5: test files reached through the graph (nearest first, barrels not counted)
 // and the "updated in this PR" check for consumers.
 import { describe, expect, inject, it } from 'vitest';
+import { isTestFile } from '../src/git/categorize.js';
 import { diffCommits } from '../src/git/diff.js';
 import { resolveCommit } from '../src/git/readAtRef.js';
 import { buildGraph } from '../src/graph/buildGraph.js';
@@ -13,7 +14,7 @@ const repo = inject('fixtureRepo');
 const base = loadSnapshot(repo, resolveCommit(repo, 'base'));
 const graph = buildGraph(base);
 const testsFor = (file: string, name: string) =>
-  findTests(graph, findDirectImporters(graph, file, name)).map((t) => `${t.distance} ${t.file}`);
+  findTests(graph, findDirectImporters(graph, file, name), isTestFile).map((t) => `${t.distance} ${t.file}`);
 
 describe('findTests', () => {
   it('lists the direct test first, then the one through cart.ts', () => {
@@ -25,7 +26,7 @@ describe('findTests', () => {
   });
 
   it('records what each file takes from the previous one', () => {
-    const [cartTest] = findTests(graph, findDirectImporters(graph, 'src/lib/math.ts', 'add')).filter((t) => t.distance === 2);
+    const [cartTest] = findTests(graph, findDirectImporters(graph, 'src/lib/math.ts', 'add'), isTestFile).filter((t) => t.distance === 2);
     expect(cartTest?.path.at(-1)).toEqual({
       file: 'test/cart.test.ts', name: 'cartTotal', role: 'importer', specifier: '../src/services/cart',
     });

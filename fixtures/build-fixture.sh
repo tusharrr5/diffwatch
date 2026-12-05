@@ -7,6 +7,11 @@
 # Each change tag is ONE commit directly on top of `base` (not stacked on other changes),
 # so each expected report describes exactly one change.
 #
+# Scenarios (fixtures/sample/scenarios/<tag>/) need extra code that must exist BEFORE the
+# change (e.g. a test file in a new folder). They get two commits on top of `base`:
+# `before/` tagged `<tag>-before`, then `after/` tagged `<tag>`. The shared `base` (and so
+# every other expected report) stays untouched.
+#
 # Commit SHAs are identical on every run and every machine: the author, committer and
 # dates are fixed, and the user's own git config is ignored (it could add signing,
 # hooks or line-ending conversion, any of which would change the commits).
@@ -48,6 +53,20 @@ for dir in "$SAMPLE/changes"/*/; do
   tag="$(basename "$dir")"
   git checkout --quiet --detach base
   copy_files "$dir"
+  git add --all
+  git commit --quiet --message "change: $tag"
+  git tag "$tag"
+done
+
+for dir in "$SAMPLE/scenarios"/*/; do
+  [ -d "$dir" ] || continue
+  tag="$(basename "$dir")"
+  git checkout --quiet --detach base
+  copy_files "$dir/before"
+  git add --all
+  git commit --quiet --message "setup: $tag"
+  git tag "$tag-before"
+  copy_files "$dir/after"
   git add --all
   git commit --quiet --message "change: $tag"
   git tag "$tag"

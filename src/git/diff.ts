@@ -2,13 +2,18 @@
 // Takes: repo path, base SHA, head SHA. Returns: FileChange[] sorted by path.
 // Uses `git diff` only; file contents are read separately by readAtRef.ts.
 import type { FileChange, LineRange } from '../types.js';
-import { categorize } from './categorize.js';
+import { categorize, isTestFile } from './categorize.js';
 import { runGit } from './git.js';
 
 const DIFF_FLAGS = ['--no-color', '--no-ext-diff', '-M'];
 
-export function diffCommits(repo: string, baseSha: string, headSha: string): FileChange[] {
-  const changes = listChangedFiles(repo, baseSha, headSha).map((file) => {
+export function diffCommits(
+  repo: string,
+  baseSha: string,
+  headSha: string,
+  isTest: (path: string) => boolean = isTestFile,
+): FileChange[] {
+  const changes = listChangedFiles(repo, baseSha, headSha, isTest).map((file) => {
     const paths = file.oldPath === undefined ? [file.path] : [file.oldPath, file.path];
     const { baseRanges, headRanges } = changedLineRanges(repo, baseSha, headSha, paths);
     return { ...file, baseRanges, headRanges };
@@ -19,7 +24,12 @@ export function diffCommits(repo: string, baseSha: string, headSha: string): Fil
 type ChangedFileHeader = Omit<FileChange, 'baseRanges' | 'headRanges'>;
 
 /** Parses `git diff --name-status -z`: "M\0path\0", "A\0path\0", "D\0path\0", "R087\0old\0new\0". */
-function listChangedFiles(repo: string, baseSha: string, headSha: string): ChangedFileHeader[] {
+function listChangedFiles(
+  repo: string,
+  baseSha: string,
+  headSha: string,
+  isTest: (path: string) => boolean,
+): ChangedFileHeader[] {
   const fields = runGit(repo, ['diff', '--name-status', '-z', ...DIFF_FLAGS, baseSha, headSha]).split('\0');
   const files: ChangedFileHeader[] = [];
   let i = 0;
@@ -28,12 +38,12 @@ function listChangedFiles(repo: string, baseSha: string, headSha: string): Chang
     if (letter === 'R') {
       const oldPath = fields[i + 1]!;
       const path = fields[i + 2]!;
-      files.push({ path, oldPath, status: 'renamed', category: categorize(path) });
+      files.push({ path, oldPath, status: 'renamed', category: categorize(path, isTest) });
       i += 3;
     } else {
       const path = fields[i + 1]!;
       const status = letter === 'A' ? 'added' : letter === 'D' ? 'deleted' : 'modified';
-      files.push({ path, status, category: categorize(path) });
+      files.push({ path, status, category: categorize(path, isTest) });
       i += 2;
     }
   }

@@ -52,3 +52,12 @@ Barrel files only re-export, so they do **not** count as a hop.
 | `plugin-change` | body of `src/plugins/greeter.ts` changes | no static consumers; `untraced` entry for `loader.ts`'s dynamic import (its prefix `./plugins/` matches) |
 
 This column is only a sketch. The real spec is `fixtures/expected/<tag>.json`.
+
+## Scenarios (own setup commit)
+
+Folders in `scenarios/<tag>/` have `before/` (committed on top of `base`, tagged `<tag>-before`)
+and `after/` (the change, tagged `<tag>`). Their expected report compares `<tag>-before` → `<tag>`.
+
+| Tag | Setup (`before/`) | Change (`after/`) | Expected outcome |
+|---|---|---|---|
+| `test-detection` | `test/integration/math-check.ts` (a test by folder only) imports `multiply`; `checks/report.check.ts` (a test only by the `vitest.config.ts` include pattern) imports `report.ts` | body of `multiply` | both new files are **tests** (distance 1 and 2), and `math-check.ts` is **not** a consumer |

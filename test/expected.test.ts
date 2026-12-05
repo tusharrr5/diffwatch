@@ -29,7 +29,7 @@ describe('expected reports', () => {
   const tags = execFileSync('git', ['-C', repo, 'tag', '--list'], { encoding: 'utf8' })
     .trim()
     .split('\n')
-    .filter((t) => t !== 'base');
+    .filter((t) => t !== 'base' && !t.endsWith('-before'));
 
   it('exist for exactly the fixture change tags', () => {
     expect(files.map((f) => f.replace(/\.json$/, ''))).toEqual(tags.sort());
@@ -38,7 +38,10 @@ describe('expected reports', () => {
   it.each(files)('%s has the right refs and SHAs', (file) => {
     const report = load(file);
     const sha = (ref: string) => execFileSync('git', ['-C', repo, 'rev-parse', ref], { encoding: 'utf8' }).trim();
-    expect(report.base).toEqual({ ref: 'base', sha: sha('base') });
+    // A plain change is compared with `base`; a scenario with its own setup commit.
+    const head = file.replace(/\.json$/, '');
+    const expectedBase = report.base.ref === 'base' ? 'base' : `${head}-before`;
+    expect(report.base).toEqual({ ref: expectedBase, sha: sha(expectedBase) });
     expect(report.head).toEqual({ ref: file.replace(/\.json$/, ''), sha: sha(report.head.ref) });
   });
 

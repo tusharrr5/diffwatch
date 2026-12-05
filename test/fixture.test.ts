@@ -27,12 +27,28 @@ const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
   'return-type': ['src/lib/math.ts'],
 };
 
+// Scenarios: a setup commit (`<tag>-before`) then the change (`<tag>`). Files each one touches.
+const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
+  'test-detection': {
+    before: ['checks/report.check.ts', 'test/integration/math-check.ts', 'vitest.config.ts'],
+    after: ['src/lib/math.ts'],
+  },
+};
+
 describe('fixture repo', () => {
   const repo = inject('fixtureRepo');
 
   it('has a base tag plus exactly one tag per known change', () => {
     const tags = git(repo, 'tag', '--list').split('\n').sort();
-    expect(tags).toEqual(['base', ...Object.keys(EXPECTED_CHANGED_FILES)].sort());
+    const scenarioTags = Object.keys(SCENARIOS).flatMap((tag) => [tag, `${tag}-before`]);
+    expect(tags).toEqual(['base', ...Object.keys(EXPECTED_CHANGED_FILES), ...scenarioTags].sort());
+  });
+
+  it.each(Object.entries(SCENARIOS))('scenario %s is a setup commit then one change', (tag, files) => {
+    expect(git(repo, 'diff', '--name-only', 'base', `${tag}-before`).split('\n')).toEqual(files.before);
+    expect(git(repo, 'diff', '--name-only', `${tag}-before`, tag).split('\n')).toEqual(files.after);
+    expect(git(repo, 'rev-parse', `${tag}-before~1`)).toBe(git(repo, 'rev-parse', 'base'));
+    expect(git(repo, 'rev-parse', `${tag}~1`)).toBe(git(repo, 'rev-parse', `${tag}-before`));
   });
 
   it.each(Object.entries(EXPECTED_CHANGED_FILES))('%s touches only its own files', (tag, files) => {

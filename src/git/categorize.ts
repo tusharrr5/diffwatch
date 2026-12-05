@@ -9,15 +9,22 @@ const TEST_FILE = /\.(test|spec)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 // Prose files: no code can import them in a way that changes behaviour. `.mdx` is NOT here:
 // it compiles to JSX and can be imported like a component.
 const DOCS_EXTENSION = /\.(md|markdown|rst|adoc|txt)$/i;
+/** Folders whose code files are tests, wherever they appear (`test/`, `packages/a/tests/`, ...). */
+const TEST_FOLDERS = new Set(['test', 'tests', '__tests__', 'spec', 'test-d']);
 const LOCKFILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb', 'npm-shrinkwrap.json']);
 
 export function isCodeFile(path: string): boolean {
   return CODE_EXTENSION.test(path);
 }
 
-/** `*.test.ts` / `*.spec.ts`, or any code file inside a `__tests__` folder. */
+/**
+ * Path rules only: `*.test.ts` / `*.spec.ts`, or any code file inside a test folder.
+ * The runner's own config patterns are added on top in src/repo/testFiles.ts (decision #26).
+ */
 export function isTestFile(path: string): boolean {
-  return isCodeFile(path) && (TEST_FILE.test(path) || path.split('/').includes('__tests__'));
+  if (!isCodeFile(path)) return false;
+  const folders = path.split('/').slice(0, -1);
+  return TEST_FILE.test(path) || folders.some((folder) => TEST_FOLDERS.has(folder));
 }
 
 /** README, changelogs, guides: changing them can't change what the code does (decision #25). */
@@ -34,9 +41,10 @@ export function globalImpactReason(path: string): string | undefined {
   return undefined;
 }
 
-export function categorize(path: string): FileCategory {
+/** `isTest` defaults to the path rules; analyze.ts passes one that also knows the runner config. */
+export function categorize(path: string, isTest: (path: string) => boolean = isTestFile): FileCategory {
   if (globalImpactReason(path) !== undefined) return 'global';
-  if (isTestFile(path)) return 'test';
+  if (isCodeFile(path) && isTest(path)) return 'test';
   if (isCodeFile(path)) return 'source';
   if (isDocsFile(path)) return 'docs';
   return 'untraced';

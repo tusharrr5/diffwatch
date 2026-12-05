@@ -153,3 +153,15 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `.md`, `.markdown`, `.rst`, `.adoc` and `.txt` files get the category `docs`. They count toward `summary.filesChanged` but produce no finding and no `untraced` entry. `.mdx` stays `untraced`.
 - **Why:** On ky, `readme.md` was listed as a blind spot in 4 of 8 PRs. Prose can't change what the code does, so listing it hid the real blind spots in noise. `.mdx` compiles to JSX and can be imported like a component, so it is a real blind spot.
 - **Revisit if:** a repo imports Markdown as data (e.g. `import text from './x.md?raw'` with a bundler loader).
+
+### 26. A test file is found by path rules plus the runner's config, read as text
+
+- **Decision:** A code file is a test if it matches `*.test.*` / `*.spec.*`, **or** any folder in its path is `test`, `tests`, `__tests__`, `spec` or `test-d`, **or** it matches a glob from the root runner config: vitest/vite `test.include`, jest `testMatch`, ava `files` (in `*.config.*` files or `package.json`). Config files are parsed as a syntax tree; only literal strings are read. Negated globs and extglobs (`?(x)`, `+(a|b)`) are skipped. A test is never listed as a consumer. The config is read at base, like the graph (decision #23).
+- **Why:** On ky, tests are `test/*.ts` with no suffix, so 0 of 6 source PRs got a test suggestion and `test/retry.ts` showed up as a consumer. Folder names cover ky and most repos; the config covers custom patterns. Running the config would break the "never execute the target" rule, and reading literals catches almost every real config. Rules only ever *add* tests: a helper inside `test/` being listed as a test is a small cost, a missed test is a big one.
+- **Revisit if:** configs compute globs (variables, spreads), use extglobs (jest's default `testMatch` does, but its default files are already covered by the suffix rule), or live in sub-packages of a monorepo.
+
+### 27. Fixture scenarios get their own setup commit
+
+- **Decision:** Cases that need extra code to exist before the change live in `fixtures/sample/scenarios/<tag>/{before,after}/`. The build script commits `before/` on top of `base` as `<tag>-before`, then `after/` as `<tag>`. Their expected report has `base.ref: "<tag>-before"`.
+- **Why:** Tests and consumers come from the base graph, so a new test file must exist before the change. Adding it to the shared `base` would change every commit SHA and add new tests to existing expected reports, i.e. edit the spec of cases that have nothing to do with the new one.
+- **Revisit if:** scenarios start needing each other's setup code (then fold it into `base` in one deliberate spec update).

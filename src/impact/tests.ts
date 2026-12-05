@@ -1,14 +1,14 @@
 // Pipeline stage 5: finds the test files that reach a changed export, nearest first.
 // Takes: the ImportGraph and the direct importers from stage 4. Returns: one Reach per test file,
 // with its distance. Beyond the first hop the walk is file-level (docs/decisions.md #6).
-import { isTestFile } from '../git/categorize.js';
 import { compareText, type Edge, type ImportGraph } from '../graph/buildGraph.js';
 import type { Reach } from '../graph/consumers.js';
 import { distanceOf, isBetterPath } from '../graph/paths.js';
+import type { IsTest } from '../repo/testFiles.js';
 
 export type TestReach = Reach & { distance: number };
 
-export function findTests(graph: ImportGraph, directImporters: Reach[]): TestReach[] {
+export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: IsTest): TestReach[] {
   const best = new Map<string, Reach>();
   const queue: Reach[] = [];
   const offer = (reach: Reach) => {
@@ -41,7 +41,7 @@ export function findTests(graph: ImportGraph, directImporters: Reach[]): TestRea
   }
 
   return [...best.values()]
-    .filter((reach) => isTestFile(reach.file))
+    .filter((reach) => isTest(reach.file))
     .map((reach) => ({ ...reach, distance: distanceOf(reach.path) }))
     .sort((a, b) => a.distance - b.distance || compareText(a.file, b.file));
 }
