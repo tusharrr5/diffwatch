@@ -29,7 +29,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 |---|---|---|---|
 | 1 Diff | `src/git/diff.ts` | repo, base SHA, head SHA | `FileChange[]` (paths, status, changed line ranges, category) |
 | | `src/git/readAtRef.ts` | repo, SHA, paths | file text via one `git cat-file --batch` |
-| | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` |
+| | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` / `docs` |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, or changed helper) |

@@ -17,8 +17,9 @@ export type LineRange = { start: number; end: number };
  * - test:     a test file (still traced, but reported as a test, not a consumer)
  * - global:   package.json, lockfiles, tsconfig*.json: can affect anything, so we don't pretend to trace it
  * - untraced: non-JS files (CSS, JSON, .env, ...) that we cannot follow through imports
+ * - docs:     prose (README.md, CHANGELOG.md, *.txt): cannot change behaviour, so it's ignored
  */
-export type FileCategory = 'source' | 'test' | 'global' | 'untraced';
+export type FileCategory = 'source' | 'test' | 'global' | 'untraced' | 'docs';
 
 export type FileChange = {
   /** Path at head, or at base if the file was deleted. Relative to the repo root, with forward slashes. */

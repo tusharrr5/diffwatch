@@ -6,6 +6,9 @@ import type { FileCategory } from '../types.js';
 
 const CODE_EXTENSION = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
+// Prose files: no code can import them in a way that changes behaviour. `.mdx` is NOT here:
+// it compiles to JSX and can be imported like a component.
+const DOCS_EXTENSION = /\.(md|markdown|rst|adoc|txt)$/i;
 const LOCKFILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb', 'npm-shrinkwrap.json']);
 
 export function isCodeFile(path: string): boolean {
@@ -15,6 +18,11 @@ export function isCodeFile(path: string): boolean {
 /** `*.test.ts` / `*.spec.ts`, or any code file inside a `__tests__` folder. */
 export function isTestFile(path: string): boolean {
   return isCodeFile(path) && (TEST_FILE.test(path) || path.split('/').includes('__tests__'));
+}
+
+/** README, changelogs, guides: changing them can't change what the code does (decision #25). */
+export function isDocsFile(path: string): boolean {
+  return DOCS_EXTENSION.test(path);
 }
 
 /** Why a global file affects the whole repo, or undefined if the file isn't global. */
@@ -30,5 +38,6 @@ export function categorize(path: string): FileCategory {
   if (globalImpactReason(path) !== undefined) return 'global';
   if (isTestFile(path)) return 'test';
   if (isCodeFile(path)) return 'source';
+  if (isDocsFile(path)) return 'docs';
   return 'untraced';
 }

@@ -30,6 +30,10 @@ describe('categorize', () => {
     ['pnpm-lock.yaml', 'global'],
     ['src/styles.css', 'untraced'],
     ['data/config.json', 'untraced'],
+    ['readme.md', 'docs'],
+    ['docs/CHANGELOG.MD', 'docs'],
+    ['NOTES.txt', 'docs'],
+    ['src/pages/intro.mdx', 'untraced'],
   ])('%s is %s', (path, category) => {
     expect(categorize(path)).toBe(category);
   });

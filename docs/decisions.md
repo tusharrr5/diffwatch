@@ -147,3 +147,9 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `tsconfig.json` lists `types: ["node"]`.
 - **Why:** TypeScript 6 no longer includes every `@types/*` package automatically. `tsc` on `src/` alone failed to find `node:path`, while typechecking with tests passed only because vitest pulled Node's types in indirectly.
 - **Revisit if:** the project targets another runtime.
+
+### 25. Docs files are ignored, not `untraced`
+
+- **Decision:** `.md`, `.markdown`, `.rst`, `.adoc` and `.txt` files get the category `docs`. They count toward `summary.filesChanged` but produce no finding and no `untraced` entry. `.mdx` stays `untraced`.
+- **Why:** On ky, `readme.md` was listed as a blind spot in 4 of 8 PRs. Prose can't change what the code does, so listing it hid the real blind spots in noise. `.mdx` compiles to JSX and can be imported like a component, so it is a real blind spot.
+- **Revisit if:** a repo imports Markdown as data (e.g. `import text from './x.md?raw'` with a bundler loader).

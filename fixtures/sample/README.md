@@ -48,6 +48,7 @@ Barrel files only re-export, so they do **not** count as a hop.
 | `comment-only` | a comment and whitespace inside `add()` | **zero findings** |
 | `global-config` | `package.json` version bump | no findings; one `globalImpact` entry |
 | `css-change` | `styles.css` colour change | no findings; one `untraced` entry |
+| `docs-change` | adds `README.md` and `docs/guide.md` | no findings and **no** `untraced` entries (docs are ignored) |
 | `plugin-change` | body of `src/plugins/greeter.ts` changes | no static consumers; `untraced` entry for `loader.ts`'s dynamic import (its prefix `./plugins/` matches) |
 
 This column is only a sketch. The real spec is `fixtures/expected/<tag>.json`.

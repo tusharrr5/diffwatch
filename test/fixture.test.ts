@@ -17,6 +17,7 @@ const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
   'callers-updated': ['src/lib/format.ts', 'src/services/profile.ts'],
   'comment-only': ['src/lib/math.ts'],
   'css-change': ['src/styles.css'],
+  'docs-change': ['README.md', 'docs/guide.md'],
   'global-config': ['package.json'],
   'interface-field': ['src/lib/format.ts'],
   'internal-helper': ['src/lib/math.ts'],
