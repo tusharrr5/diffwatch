@@ -4,45 +4,57 @@ First run of DiffWatch on a real repository, to see where Phase 1 holds up and w
 Every verdict below was checked by hand against the PR's actual diff.
 
 - **Repo:** [sindresorhus/ky](https://github.com/sindresorhus/ky) (HTTP client, ~25 source files, plain TS, `source/index.ts` entry point, tests in `test/*.ts`)
-- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `a0a45d3`
+- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `a0a45d3` (first run) → `925094f` (after fixing problems 1–4 and 6, same 8 PRs)
 - **How:** each PR is a squash-merged commit, analyzed as `--base <sha>~1 --head <sha>`. Clone is `--no-checkout`; nothing in ky was installed or run.
-- **Speed:** 0.7–0.9 s per PR (two snapshots + type checker on changed exports only).
+- **Speed:** 0.7–0.9 s per PR at `a0a45d3`; 0.5–1.1 s after the fixes.
 
 ## Results
 
 Verdicts: ✅ right finding · ❌ missed (false negative) · ⚠️ wrong or noisy (false positive / wrong severity)
 
-| PR | Category | What really changed | What DiffWatch reported | Verdict |
-|---|---|---|---|---|
-| [#606](https://github.com/sindresorhus/ky/pull/606) `1f2ad7f` | Public: renamed option | `prefixUrl` option renamed to `prefix`; new `baseUrl` option | **breaking** `KyOptions`: `prefixUrl` removed, `prefix`/`baseUrl` added (optional). **breaking** `NormalizedOptions`: `prefixUrl` removed, `prefix` added. Body-only on `Ky` and `kyOptionKeys`; `InternalOptions` type-changed | ✅ the break is found and correctly called breaking. ❌ the public `Options` interface (which `extends KyOptions` in the same file) is not flagged and `KyOptions` shows **0 consumers**, so users of `Options` are missing. ❌ no tests suggested |
-| [#801](https://github.com/sindresorhus/ky/pull/801) `5791b66` | Public: signature | `isKyError(e): e is HTTPError \| TimeoutError` widened to `… \| ForceRetryError` | non-breaking **body-only** on `isKyError` | ❌ the signature change was missed: the type predicate is printed as `boolean`, so the widened return type looks unchanged. Right export, wrong rule |
-| [#781](https://github.com/sindresorhus/ky/pull/781) `84ff3b9` | Public: option type | `throwHttpErrors?: boolean` → `boolean \| ((status) => boolean)` | **breaking** `KyOptions`: member-type-changed; possibly-breaking `InternalOptions`; body-only `Ky` | ⚠️ change found, but **severity is wrong**: widening an *input* option can't break existing callers. ❌ same missing `Options` impact as #606 |
-| [#827](https://github.com/sindresorhus/ky/pull/827) `ecdd45e` | Public: hook signatures | All 4 hook types go from positional params `(request, options, …)` to one `(state)` object; the state types gain `request`/`options`/`response`/`error` | 8 findings: the 4 hook types as **possibly-breaking** `type-changed`, the 3 state types as **possibly-breaking** `member-added-required`, body-only `Ky`. JSDoc example edits in 3 files correctly ignored | ✅ every changed export found. ⚠️ hooks **under-classified**: function-type aliases are compared as plain types, so removing parameters isn't called breaking. ⚠️ state types slightly over-classified (users only read them, so new members can't break them) |
-| [#773](https://github.com/sindresorhus/ky/pull/773) `836feb4` | Internal refactor | One line inside `Ky` stops double-wrapping a `Request` | non-breaking **body-only** on `Ky`; consumer `source/index.ts` | ✅ correct and quiet. ❌ no tests suggested (see issue A) |
-| [#867](https://github.com/sindresorhus/ky/pull/867) `06375ef` | Internal fix | `deepMerge` now delegates to a new private `deepMergeInternal` that fixes `retry` merging (changes `ky.extend()` behaviour) | non-breaking `deepMerge`: body-only + internal-helper-changed (`deepMergeInternal`); **0 consumers, 0 tests** | ✅ the change is found and correctly called non-breaking. ❌ impact stops at the file: `validateAndMerge` (same file, exported, used by `index.ts`) calls `deepMerge`, so the public `extend()` path isn't shown |
-| [#852](https://github.com/sindresorhus/ky/pull/852) `6d12e2d` | Docs-only | Typos in `readme.md` and in JSDoc comments in `types/options.ts` | 0 findings; `readme.md` listed as **untraced** | ✅ JSDoc-only edits correctly produce no finding. ⚠️ a Markdown file listed as an untraced blind spot is noise |
-| [#850](https://github.com/sindresorhus/ky/pull/850) `b324279` | Test-only | Typo in `test/main.ts` | 0 findings | ✅ correct |
+The last column is the rerun after the fixes. Problems 1–6 are rows A–F of the problems table below (1 = A … 6 = F).
+
+| PR | Category | What really changed | Before: what DiffWatch reported (`a0a45d3`) | Before: verdict | After fixes (`925094f`) |
+|---|---|---|---|---|---|
+| [#606](https://github.com/sindresorhus/ky/pull/606) `1f2ad7f` | Public: renamed option | `prefixUrl` option renamed to `prefix`; new `baseUrl` option | **breaking** `KyOptions`: `prefixUrl` removed, `prefix`/`baseUrl` added (optional). **breaking** `NormalizedOptions`: `prefixUrl` removed, `prefix` added. Body-only on `Ky` and `kyOptionKeys`; `InternalOptions` type-changed | ✅ the break is found and correctly called breaking. ❌ the public `Options` interface (which `extends KyOptions` in the same file) is not flagged and `KyOptions` shows **0 consumers**, so users of `Options` are missing. ❌ no tests suggested | ✅ `Options` now reported: **breaking**, indirect via `KyOptions` (problem 2), with 5 consumers and 14 tests (`test/hooks.ts` at distance 1). ✅ `test/retry.ts` no longer a consumer. ✅ `readme.md` no longer untraced. New: `KyOptionsRegistry` (a mapped type over `KyOptions`'s keys) possibly-breaking, indirect: correct, its keys changed |
+| [#801](https://github.com/sindresorhus/ky/pull/801) `5791b66` | Public: signature | `isKyError(e): e is HTTPError \| TimeoutError` widened to `… \| ForceRetryError` | non-breaking **body-only** on `isKyError` | ❌ the signature change was missed: the type predicate is printed as `boolean`, so the widened return type looks unchanged. Right export, wrong rule | ✅ **breaking** `return-type-changed`: `error is HTTPError<unknown> \| TimeoutError` → `… \| ForceRetryError` (problems 3+4). `test/retry.ts` moved from consumers to tests; 14 tests |
+| [#781](https://github.com/sindresorhus/ky/pull/781) `84ff3b9` | Public: option type | `throwHttpErrors?: boolean` → `boolean \| ((status) => boolean)` | **breaking** `KyOptions`: member-type-changed; possibly-breaking `InternalOptions`; body-only `Ky` | ⚠️ change found, but **severity is wrong**: widening an *input* option can't break existing callers. ❌ same missing `Options` impact as #606 | ✅ `Options` now **breaking**, indirect via `KyOptions`, with consumers and tests. ⚠️ still **breaking** for a widened input option (problem 5, not fixed yet). ⚠️ `NormalizedOptions` now listed as indirect `uses-changed-export` (non-breaking): it mentions `Options`, but its own shape didn't change. Mild noise |
+| [#827](https://github.com/sindresorhus/ky/pull/827) `ecdd45e` | Public: hook signatures | All 4 hook types go from positional params `(request, options, …)` to one `(state)` object; the state types gain `request`/`options`/`response`/`error` | 8 findings: the 4 hook types as **possibly-breaking** `type-changed`, the 3 state types as **possibly-breaking** `member-added-required`, body-only `Ky`. JSDoc example edits in 3 files correctly ignored | ✅ every changed export found. ⚠️ hooks **under-classified**: function-type aliases are compared as plain types, so removing parameters isn't called breaking. ⚠️ state types slightly over-classified (users only read them, so new members can't break them) | ✅ 3 hooks now **breaking** (`param-removed` + `param-type-changed`). ✅ `BeforeRetryHook` now non-breaking: its only change was renaming the parameter `options` → `state`, which isn't a contract change, so the old possibly-breaking was a false positive. `Hooks` listed as indirect (uses the 3 hooks). ⚠️ state types still possibly-breaking (problem 5) |
+| [#773](https://github.com/sindresorhus/ky/pull/773) `836feb4` | Internal refactor | One line inside `Ky` stops double-wrapping a `Request` | non-breaking **body-only** on `Ky`; consumer `source/index.ts` | ✅ correct and quiet. ❌ no tests suggested (see issue A) | ✅ same finding, now with 14 tests (distance 2, through `source/index.ts`) |
+| [#867](https://github.com/sindresorhus/ky/pull/867) `06375ef` | Internal fix | `deepMerge` now delegates to a new private `deepMergeInternal` that fixes `retry` merging (changes `ky.extend()` behaviour) | non-breaking `deepMerge`: body-only + internal-helper-changed (`deepMergeInternal`); **0 consumers, 0 tests** | ✅ the change is found and correctly called non-breaking. ❌ impact stops at the file: `validateAndMerge` (same file, exported, used by `index.ts`) calls `deepMerge`, so the public `extend()` path isn't shown | ✅ `validateAndMerge` and `mergeHooks` now reported as indirect via `deepMerge` (`uses-changed-export`), with consumers `source/index.ts` / `source/core/Ky.ts` and 16 tests. `deepMerge` itself correctly still 0 consumers |
+| [#852](https://github.com/sindresorhus/ky/pull/852) `6d12e2d` | Docs-only | Typos in `readme.md` and in JSDoc comments in `types/options.ts` | 0 findings; `readme.md` listed as **untraced** | ✅ JSDoc-only edits correctly produce no finding. ⚠️ a Markdown file listed as an untraced blind spot is noise | ✅ 0 findings, and `readme.md` is no longer listed (problem 6) |
+| [#850](https://github.com/sindresorhus/ky/pull/850) `b324279` | Test-only | Typo in `test/main.ts` | 0 findings | ✅ correct | ✅ unchanged: 0 findings |
 
 ### Tally
 
-| | Count |
-|---|---|
-| PRs where the main change was found | 7 / 8 (the miss: #801 type predicate) |
-| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) |
-| Docs/test-only PRs correctly silent | 2 / 2 (plus one noisy `untraced` readme entry) |
-| PRs where DiffWatch suggested any test | **0 / 6** that changed source: the biggest gap |
-| PRs with an incomplete consumer list | 3 / 8 (#606, #781, #867: same-file dependents not followed) |
+| | Before (`a0a45d3`) | After (`925094f`) |
+|---|---|---|
+| PRs where the main change was found | 7 / 8 (the miss: #801 type predicate) | **8 / 8** |
+| PRs where the main change got the right rule | 6 / 8 (#801 body-only, #827 hooks as `type-changed`) | **8 / 8** |
+| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) | 7 / 8 (same: problem 5 is still open) |
+| Docs/test-only PRs correctly silent | 2 / 2 (plus one noisy `untraced` readme entry) | 2 / 2, no noise |
+| PRs where DiffWatch suggested any test | **0 / 6** that changed source | **6 / 6** |
+| Test files wrongly listed as consumers | 3 PRs (`test/retry.ts` in #606, #801, #827) | 0 |
+| PRs with an incomplete consumer list | 3 / 8 (#606, #781, #867) | 0 / 8 |
 
 ## Problems found, most important first
 
-| # | Problem | Seen in | Likely fix |
+| # | Problem | Seen in | Likely fix | Status |
+|---|---|---|---|---|
+| A | **Test files not recognized.** ky's tests are `test/*.ts` (no `.test.` suffix), so none were suggested, and some showed up as *consumers* instead (e.g. `test/retry.ts`) | all source PRs | Also treat files under top-level `test/`, `tests/`, `__tests__/`, `test-d/` folders as tests; later, read the test runner's config | ✅ fixed (problem 1, `e8918b1`, decision #26) |
+| B | **Impact stops at the file boundary.** An export that uses a changed export *in the same file* isn't followed: `Options extends KyOptions`, `validateAndMerge` calls `deepMerge` | #606, #781, #867 | Extend the internal-helper idea (decision #5) to exported dependents: when export X changes, also walk from same-file exports that reference X | ✅ fixed (problem 2, `d54672d`, decision #28) |
+| C | **Function-type aliases compared as plain text.** `type Hook = (state) => …` falls into `type-changed` (possibly-breaking) instead of the function rules | #827 | In `signature.ts`, treat a type alias whose type node is a function type like a function | ✅ fixed (problems 3+4, `925094f`, decision #29) |
+| D | **Type predicates printed as `boolean`.** `e is A \| B` → `e is A \| B \| C` looks like no change | #801 | Print the return type from the signature's type predicate when there is one | ✅ fixed (problems 3+4, `925094f`, decision #29) |
+| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) | open: design proposed, not built yet (problem 5) |
+| F | **Docs files reported as untraced.** `readme.md` can't affect code | #606, #781, #827, #852 | Ignore `*.md` (or list docs separately) instead of marking them untraced | ✅ fixed (problem 6, `e96586b`, decision #25) |
+
+## New observations from the rerun
+
+| # | Observation | Seen in | Idea |
 |---|---|---|---|
-| A | **Test files not recognized.** ky's tests are `test/*.ts` (no `.test.` suffix), so none were suggested, and some showed up as *consumers* instead (e.g. `test/retry.ts`) | all source PRs | Also treat files under top-level `test/`, `tests/`, `__tests__/`, `test-d/` folders as tests; later, read the test runner's config |
-| B | **Impact stops at the file boundary.** An export that uses a changed export *in the same file* isn't followed: `Options extends KyOptions`, `validateAndMerge` calls `deepMerge` | #606, #781, #867 | Extend the internal-helper idea (decision #5) to exported dependents: when export X changes, also walk from same-file exports that reference X |
-| C | **Function-type aliases compared as plain text.** `type Hook = (state) => …` falls into `type-changed` (possibly-breaking) instead of the function rules | #827 | In `signature.ts`, treat a type alias whose type node is a function type like a function |
-| D | **Type predicates printed as `boolean`.** `e is A \| B` → `e is A \| B \| C` looks like no change | #801 | Print the return type from the signature's type predicate when there is one |
-| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) |
-| F | **Docs files reported as untraced.** `readme.md` can't affect code | #606, #781, #827, #852 | Ignore `*.md` (or list docs separately) instead of marking them untraced |
+| G | **Test lists are long and flat.** Every ky test imports `source/index.ts`, so any change reaching `index.ts` lists 14–16 tests at the same distance. That's correct under decision #6 (file-level walk after the first hop), but it doesn't help pick which tests to run first | every source PR | Rank tests that import the changed export *by name* (like `test/hooks.ts` for `Options`) above ones that only reach it through the entry point; later, check which names each test actually uses |
+| H | **Indirect findings for types that only mention a changed type.** `NormalizedOptions` (#781) and `Hooks` (#827) get `uses-changed-export` because their declarations name a changed type, even when their own shape is unchanged | #781, #827 | Acceptable for now (non-breaking, and their consumers really are affected); group them under the direct finding if it gets noisy (decision #28's "Revisit if") |
+| I | **Type aliases with defaults print expanded.** `request: KyRequest` prints as `{ json: <J>() => Promise<J>; } & Request` in #827 | #827 | Cosmetic: prefer the written type node's text when the alias is generic |
 
 Not a problem in practice here: ky's `tsconfig.json` `extends` an npm package (decision #17 says we don't follow it), but every relative `./x.js` import still resolved correctly.
 
@@ -53,3 +65,5 @@ git clone --no-checkout https://github.com/sindresorhus/ky.git /tmp/ky
 pnpm build
 pnpm diffwatch analyze --repo /tmp/ky --base 1f2ad7f~1 --head 1f2ad7f
 ```
+
+The 8 PR SHAs: `1f2ad7f 5791b66 84ff3b9 ecdd45e 836feb4 06375ef 6d12e2d b324279`. For the before → after column, both `a0a45d3` and `925094f` were built and run with `--json` on each.
