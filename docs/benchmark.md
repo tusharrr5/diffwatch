@@ -3,12 +3,14 @@
 First run of DiffWatch on a real repository, to see where Phase 1 holds up and where it doesn't.
 Every verdict below was checked by hand against the PR's actual diff.
 
+> **This is the development set.** These 8 ky PRs were used to find problems, and the fixes were checked against them. Results on them are a progress report, not an accuracy claim: an analyzer tuned on the PRs it is scored on will look better than it is. Accuracy is measured on the **held-out set** below (8 other ky PRs and 8 zod PRs), which no fix was made against.
+
 - **Repo:** [sindresorhus/ky](https://github.com/sindresorhus/ky) (HTTP client, ~25 source files, plain TS, `source/index.ts` entry point, tests in `test/*.ts`)
 - **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `ce8f947` (first run) → `5d96cd4` (after fixing problems 1–4 and 6) → `7ff3bb2` (after variance, problem 5), same 8 PRs
 - **How:** each PR is a squash-merged commit, analyzed as `--base <sha>~1 --head <sha>`. Clone is `--no-checkout`; nothing in ky was installed or run.
 - **Speed:** 0.7–0.9 s per PR at `ce8f947`; 0.5–1.1 s after the fixes.
 
-## Results
+## Dev set: results
 
 Verdicts: ✅ right finding · ❌ missed (false negative) · ⚠️ wrong or noisy (false positive / wrong severity)
 
