@@ -1,5 +1,7 @@
 # DiffWatch
 
+[![CI](https://github.com/tusharrr5/diffwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/tusharrr5/diffwatch/actions/workflows/ci.yml)
+
 **Tells you what a TypeScript pull request could break — which exported contracts changed, who depends on them, and which tests to run — with the dependency path as evidence for every claim.**
 
 ## The problem
