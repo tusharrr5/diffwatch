@@ -1,0 +1,166 @@
+// Pipeline stage 4a: builds ONE import/export graph of the whole repo in a single pass.
+// Takes: a Snapshot. Returns: ImportGraph (who imports each file, which files are barrels,
+// and dynamic imports we cannot follow). Walking the graph is done in consumers.ts and tests.ts.
+import { posix } from 'node:path';
+import { Node, SyntaxKind, type CallExpression, type SourceFile } from 'ts-morph';
+import { getSourceFile, type Snapshot } from '../repo/snapshot.js';
+import type { LineRange } from '../types.js';
+import { createResolver, type Resolver } from './resolve.js';
+
+/** `imported` is the name in the target file ('default', or '*' for the whole module). */
+export type Binding = { imported: string; local: string };
+
+export type Edge = {
+  importer: string;
+  target: string;
+  /** The import string as written, e.g. '@lib/math'. */
+  specifier: string;
+  kind: 'import' | 're-export';
+  /** import: imported -> local name. re-export: imported -> exported name. */
+  bindings: Binding[];
+  /** `export * from '...'`: re-exports every name except 'default'. */
+  exportsAll: boolean;
+  /** Lines of the import statement; used to tell whether a PR updated this import. */
+  lines: LineRange;
+};
+
+export type DynamicImport = {
+  file: string;
+  line: number;
+  /** The path argument as written, without outer quotes, e.g. `./plugins/${name}`. */
+  expression: string;
+  /** Repo-relative folder prefix the path must start with, if one can be known statically. */
+  prefix?: string;
+};
+
+export type ImportGraph = {
+  /** target file -> every edge pointing at it, sorted by importer then line. */
+  importersOf: Map<string, Edge[]>;
+  /** Files whose statements are all `export ... from` re-exports. */
+  barrels: Set<string>;
+  dynamicImports: DynamicImport[];
+};
+
+export function buildGraph(snapshot: Snapshot): ImportGraph {
+  const resolve = createResolver(snapshot);
+  const importersOf = new Map<string, Edge[]>();
+  const barrels = new Set<string>();
+  const dynamicImports: DynamicImport[] = [];
+
+  for (const path of snapshot.codeFiles) {
+    const file = getSourceFile(snapshot, path)!;
+    if (isBarrel(file)) barrels.add(path);
+    for (const edge of staticEdges(file, path, resolve)) {
+      const list = importersOf.get(edge.target) ?? [];
+      list.push(edge);
+      importersOf.set(edge.target, list);
+    }
+    const { edges, unresolvable } = callEdges(file, path, resolve);
+    for (const edge of edges) importersOf.set(edge.target, [...(importersOf.get(edge.target) ?? []), edge]);
+    dynamicImports.push(...unresolvable);
+  }
+
+  for (const list of importersOf.values()) {
+    list.sort((a, b) => compareText(a.importer, b.importer) || a.lines.start - b.lines.start);
+  }
+  return { importersOf, barrels, dynamicImports };
+}
+
+/** `import ... from` and `export ... from` statements that resolve to a file in the repo. */
+function staticEdges(file: SourceFile, path: string, resolve: Resolver): Edge[] {
+  const edges: Edge[] = [];
+  for (const declaration of file.getImportDeclarations()) {
+    const specifier = declaration.getModuleSpecifierValue();
+    const target = resolve(path, specifier);
+    if (target === undefined) continue;
+    const bindings: Binding[] = [];
+    const defaultImport = declaration.getDefaultImport();
+    if (defaultImport) bindings.push({ imported: 'default', local: defaultImport.getText() });
+    const namespaceImport = declaration.getNamespaceImport();
+    if (namespaceImport) bindings.push({ imported: '*', local: namespaceImport.getText() });
+    for (const named of declaration.getNamedImports()) {
+      bindings.push({ imported: named.getName(), local: named.getAliasNode()?.getText() ?? named.getName() });
+    }
+    edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(declaration) });
+  }
+
+  for (const declaration of file.getExportDeclarations()) {
+    const specifier = declaration.getModuleSpecifierValue();
+    if (specifier === undefined) continue; // `export { a }` of a local name: not an edge
+    const target = resolve(path, specifier);
+    if (target === undefined) continue;
+    const namespaceExport = declaration.getNamespaceExport();
+    const named = declaration.getNamedExports();
+    const bindings: Binding[] = namespaceExport
+      ? [{ imported: '*', local: namespaceExport.getName() }]
+      : named.map((n) => ({ imported: n.getName(), local: n.getAliasNode()?.getText() ?? n.getName() }));
+    const exportsAll = !namespaceExport && named.length === 0;
+    edges.push({ importer: path, target, specifier, kind: 're-export', bindings, exportsAll, lines: linesOf(declaration) });
+  }
+  return edges;
+}
+
+/**
+ * `import('x')` and `require('x')`. A literal path becomes a normal edge that uses the whole
+ * module ('*'). Any other argument can't be followed statically and is recorded as untraced.
+ */
+function callEdges(file: SourceFile, path: string, resolve: Resolver): { edges: Edge[]; unresolvable: DynamicImport[] } {
+  const edges: Edge[] = [];
+  const unresolvable: DynamicImport[] = [];
+  for (const call of file.getDescendantsOfKind(SyntaxKind.CallExpression)) {
+    if (!isImportOrRequire(call)) continue;
+    const argument = call.getArguments()[0];
+    if (argument === undefined) continue;
+    if (Node.isStringLiteral(argument) || Node.isNoSubstitutionTemplateLiteral(argument)) {
+      const specifier = argument.getLiteralText();
+      const target = resolve(path, specifier);
+      if (target === undefined) continue;
+      const bindings = [{ imported: '*', local: '*' }];
+      edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(call) });
+    } else {
+      const dynamicImport: DynamicImport = { file: path, line: call.getStartLineNumber(), expression: expressionText(argument) };
+      const prefix = staticPrefix(argument, path);
+      if (prefix !== undefined) dynamicImport.prefix = prefix;
+      unresolvable.push(dynamicImport);
+    }
+  }
+  return { edges, unresolvable };
+}
+
+function isImportOrRequire(call: CallExpression): boolean {
+  const callee = call.getExpression();
+  if (callee.getKind() === SyntaxKind.ImportKeyword) return true;
+  return Node.isIdentifier(callee) && callee.getText() === 'require' && call.getArguments().length === 1;
+}
+
+/** `./plugins/${name}` -> 'src/plugins/' (relative to the importing file). Undefined if unknowable. */
+function staticPrefix(argument: Node, importer: string): string | undefined {
+  let literal: string | undefined;
+  if (Node.isTemplateExpression(argument)) literal = argument.getHead().getLiteralText();
+  if (Node.isBinaryExpression(argument) && argument.getOperatorToken().getKind() === SyntaxKind.PlusToken) {
+    const left = argument.getLeft();
+    if (Node.isStringLiteral(left)) literal = left.getLiteralText();
+  }
+  // Only relative prefixes can be mapped to a folder; aliases or packages could be anything.
+  if (literal === undefined || !(literal.startsWith('./') || literal.startsWith('../'))) return undefined;
+  const joined = posix.join(posix.dirname(importer), literal);
+  return joined.startsWith('..') ? undefined : joined;
+}
+
+function expressionText(argument: Node): string {
+  const text = argument.getText();
+  return Node.isTemplateExpression(argument) ? text.slice(1, -1) : text;
+}
+
+function isBarrel(file: SourceFile): boolean {
+  const statements = file.getStatements();
+  return statements.length > 0 && statements.every((s) => Node.isExportDeclaration(s) && s.getModuleSpecifier() !== undefined);
+}
+
+function linesOf(node: Node): LineRange {
+  return { start: node.getStartLineNumber(), end: node.getEndLineNumber() };
+}
+
+export function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}

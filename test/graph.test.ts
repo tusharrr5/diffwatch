@@ -1,0 +1,82 @@
+// Tests for stage 4: building the import graph (aliases, barrels, dynamic imports) and
+// finding the direct importers of an export, with the evidence path.
+import { Project } from 'ts-morph';
+import { describe, expect, inject, it } from 'vitest';
+import { buildGraph } from '../src/graph/buildGraph.js';
+import { findDirectImporters } from '../src/graph/consumers.js';
+import { resolveCommit } from '../src/git/readAtRef.js';
+import { loadSnapshot, type Snapshot } from '../src/repo/snapshot.js';
+
+const repo = inject('fixtureRepo');
+const graph = buildGraph(loadSnapshot(repo, resolveCommit(repo, 'base')));
+const importers = (file: string, name: string) => findDirectImporters(graph, file, name).map((r) => ({ file: r.file, path: r.path }));
+
+/** A snapshot built from in-memory files, for graph shapes the fixture doesn't have. */
+function snapshotOf(files: Record<string, string>): Snapshot {
+  const project = new Project({ useInMemoryFileSystem: true, compilerOptions: { allowJs: true } });
+  for (const [path, text] of Object.entries(files)) project.createSourceFile(`/repo/${path}`, text);
+  return { sha: 'test', project, codeFiles: Object.keys(files).sort() };
+}
+
+describe('buildGraph', () => {
+  it('resolves the @lib path alias', () => {
+    const edge = graph.importersOf.get('src/lib/math.ts')?.find((e) => e.importer === 'src/services/cart.ts');
+    expect(edge).toMatchObject({ specifier: '@lib/math', kind: 'import', bindings: [{ imported: 'add', local: 'add' }] });
+  });
+
+  it('detects the barrel and its renaming re-export', () => {
+    expect([...graph.barrels]).toEqual(['src/lib/index.ts']);
+    const edge = graph.importersOf.get('src/lib/math.ts')?.find((e) => e.importer === 'src/lib/index.ts');
+    expect(edge?.bindings).toEqual([{ imported: 'add', local: 'add' }, { imported: 'multiply', local: 'times' }]);
+  });
+
+  it('records the non-literal dynamic import with its folder prefix', () => {
+    expect(graph.dynamicImports).toEqual([
+      { file: 'src/loader.ts', line: 4, expression: './plugins/${name}', prefix: 'src/plugins/' },
+    ]);
+  });
+});
+
+describe('findDirectImporters', () => {
+  it('follows the alias to cart.ts and finds the direct test import', () => {
+    expect(importers('src/lib/math.ts', 'add')).toEqual([
+      {
+        file: 'src/services/cart.ts',
+        path: [
+          { file: 'src/lib/math.ts', name: 'add', role: 'origin' },
+          { file: 'src/services/cart.ts', name: 'add', role: 'importer', specifier: '@lib/math' },
+        ],
+      },
+      {
+        file: 'test/math.test.ts',
+        path: [
+          { file: 'src/lib/math.ts', name: 'add', role: 'origin' },
+          { file: 'test/math.test.ts', name: 'add', role: 'importer', specifier: '../src/lib/math' },
+        ],
+      },
+    ]);
+  });
+
+  it('follows `multiply as times` through the barrel under its new name', () => {
+    expect(importers('src/lib/math.ts', 'multiply').map((r) => [r.file, r.path.map((s) => s.name).join(' > ')])).toEqual([
+      ['src/services/report.ts', 'multiply > times > times'],
+      ['test/format.test.ts', 'multiply > times > times'],
+    ]);
+  });
+
+  it('follows `export *` and only picks files that import that name', () => {
+    expect(importers('src/lib/format.ts', 'formatPrice').map((r) => r.file)).toEqual(['src/services/profile.ts']);
+    expect(importers('src/lib/format.ts', 'User').map((r) => r.file)).toEqual(['src/services/profile.ts', 'test/format.test.ts']);
+  });
+
+  it('handles namespace imports, `export * as`, and cycles', () => {
+    const g = buildGraph(snapshotOf({
+      'a.ts': "export const x = 1; export * from './b';",
+      'b.ts': "export * from './a'; export * as ns from './a';",
+      'c.ts': "import * as A from './a'; A.x;",
+      'd.ts': "import { ns } from './b'; ns.x;",
+    }));
+    // b.ts is a pure barrel (not a consumer); the a -> b -> a cycle must not list a.ts itself.
+    expect(findDirectImporters(g, 'a.ts', 'x').map((r) => r.file)).toEqual(['c.ts', 'd.ts']);
+  });
+});

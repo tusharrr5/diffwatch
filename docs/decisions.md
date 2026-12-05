@@ -111,3 +111,27 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** Function parameters are matched by index; renaming a parameter is not a change. Object/interface/class/enum members are matched by name.
 - **Why:** Callers pass arguments by position, so a parameter's name isn't part of the contract; object members are accessed by name, so theirs is.
 - **Revisit if:** we support named-argument patterns (options objects are already covered as object types).
+
+### 19. Module resolution uses TypeScript's own resolver
+
+- **Decision:** `src/graph/resolve.ts` calls `ts.resolveModuleName` with the repo's compiler options instead of a hand-written resolver.
+- **Why:** Aliases, `index.ts` lookup, extensions and `.js` → `.ts` mapping then behave exactly like the repo's own compiler. Imports that resolve into `node_modules` are skipped (packages are outside the repo and never installed).
+- **Revisit if:** we need to resolve things TypeScript doesn't (e.g. bundler-only aliases from a Vite/webpack config).
+
+### 20. Best path = fewest importer hops, then fewest steps, then alphabetical
+
+- **Decision:** When a file can be reached several ways, keep the path that is best by that order; revisit a node only when a strictly better path to it is found.
+- **Why:** Barrels cost 0 hops, so a plain BFS (which minimizes *steps*) can pick a path with more hops. "Revisit on improvement" is the idea behind shortest-path algorithms such as Bellman-Ford; it also makes cycles safe, and the total order makes the result deterministic.
+- **Revisit if:** graph walks become slow on huge repos (then switch to a 0-1 BFS with a deque).
+
+### 21. Literal `import()`/`require()` count as whole-module imports
+
+- **Decision:** `import('./x')` and `require('./x')` with a literal path become normal edges that take every export (`'*'`). Non-literal ones are recorded as dynamic imports with a folder prefix when it can be known (`./plugins/${name}` → `src/plugins/`).
+- **Why:** With a literal path we know the file but not which names are used, so assuming all of them never hides a consumer.
+- **Revisit if:** we start tracking `const { a } = await import('./x')` destructuring.
+
+### 22. A barrel is a file whose statements are *all* `export ... from`
+
+- **Decision:** `import { a } from './a'; export { a };` is **not** detected as a re-export in Phase 1, so such a file is a normal importer (and a consumer), and names don't propagate through it.
+- **Why:** Most barrels use `export ... from`; following local re-exports needs symbol tracking inside the file.
+- **Revisit if:** real repos use the import-then-export pattern for public entry points.

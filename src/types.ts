@@ -115,7 +115,10 @@ export type ConsumerStatus = 'needs-review' | 'updated-in-pr';
 
 export type Consumer = {
   file: string;
-  /** Evidence, from the origin to this file. If several paths exist: shortest, then first by joined `file#name`. */
+  /**
+   * Evidence, from the origin to this file. If several paths exist: fewest importer hops,
+   * then fewest steps, then first by joined `file#name` (see src/graph/paths.ts).
+   */
   path: PathStep[];
   status: ConsumerStatus;
 };
