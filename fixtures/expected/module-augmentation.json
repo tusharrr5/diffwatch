@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "module-augmentation-before", "sha": "f3e0e2352902d0c04fa52be26328290f83928c1e" },
+  "head": { "ref": "module-augmentation", "sha": "d5b0b34d1863aed617e0e3b94ea040d5c5537b90" },
+  "findings": [
+    {
+      "id": "src/lib/registry.ts#Registry",
+      "export": {
+        "file": "src/lib/registry.ts",
+        "name": "Registry",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ core: string; extra: number }",
+        "headSignature": "{ core: string; version: string }"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "member-removed",
+          "severity": "breaking",
+          "detail": "member `extra` was removed"
+        },
+        {
+          "rule": "member-added-required",
+          "severity": "possibly-breaking",
+          "detail": "required member `version: string` was added"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/registry.ts#lookup",
+      "export": {
+        "file": "src/lib/registry.ts",
+        "name": "lookup",
+        "kind": "function",
+        "status": "modified",
+        "indirectVia": ["Registry"],
+        "baseSignature": "(registry: Registry) => Registry",
+        "headSignature": "(registry: Registry) => Registry"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `Registry`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [
+    {
+      "file": "src/lib/registry-extra.ts",
+      "line": 1,
+      "reason": "changes `declare module './registry'`: it adds to types declared elsewhere, so code relying on it is not traced"
+    }
+  ],
+  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 2 }
+}

@@ -36,6 +36,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
 | | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
+| | `src/symbols/augmentations.ts` | a file's text | its `declare global` / `declare module '...'` blocks; is it a script; the text with those blocks blanked |
 | 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text; anything callable is read from the checker's call signature, incl. type predicates |
 | | `src/contracts/polarity.ts` | base snapshot, isTest | `PolarityMap`: is each exported type an input, output, both or unknown |
 | | `src/contracts/variance.ts` | position + old/new types | widened/narrowed/equivalent/unrelated, and the severity table |
@@ -57,7 +58,7 @@ All shared data shapes are in `src/types.ts`.
 
 - **Two snapshots, one graph.** Base and head are both loaded (stage 2 and 3 need both versions of a file), but the import graph is built only from **base**: that's where the code that depended on the old contract lives (decision #9, #23).
 - **Tests are decided once, from base.** `loadTestMatcher` runs before stage 1; the same `isTest` is used to categorize changed files, to keep tests out of consumers, and to pick tests in stage 5.
-- **Variance needs one program.** Before stage 3, `analyze.ts` adds each changed file's base text to the head program (`addBaseCopy` in `snapshot.ts`), so old and new types can be compared with `isTypeAssignableTo`. All copies are added first, so the head program is rebuilt once.
+- **Variance needs one program.** Before stage 3, `analyze.ts` adds each changed file's base text to the head program (`addBaseCopy` in `snapshot.ts`), so old and new types can be compared with `isTypeAssignableTo`. All copies are added first, so the head program is rebuilt once. The copies exist only in ts-morph's in-memory file system, never on disk. A copy has its augmentation blocks blanked, and scripts get no copy, so old declarations can't merge into head types (decision #32).
 - **The checker is used only on changed exports.** Building the program parses every file, but types are only asked for the exports stage 2 flagged. No `findReferences`.
 - **Determinism** comes from: sorted file lists, sorted graph edges, a total order on paths (`paths.ts`), and one final `sortReport`.
 
@@ -74,6 +75,7 @@ All shared data shapes are in `src/types.ts`.
 | `test/impact.test.ts` | stage 5 |
 | `test/variance.test.ts` | polarity of fixture types, the variance table |
 | `test/testFiles.test.ts` | test-file detection: globs, reading runner configs |
+| `test/augmentations.test.ts` | finding augmentation blocks, script detection, blanking without moving lines |
 | `test/analyze.test.ts` | end to end: every `fixtures/expected/<tag>.json` matches exactly; repeated runs are byte-identical |
 
 - `fixtures/sample/` holds a tiny TS project (`base/`) and one folder per known change (`changes/<tag>/`).

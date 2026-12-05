@@ -90,12 +90,12 @@ About 0.5–1.1 s per PR.
 
 - **It never runs your code.** No `npm install`, no build, no tests, no config files executed — it only reads files from git. Test-runner configs are parsed as text.
 - **No network, no LLM.** Same input, same output.
-- **It doesn't guess past what it can see.** Dynamic `import()`/`require()` with computed paths and non-JS files (CSS, JSON, `.env`) are listed as *untraced*; changes to `package.json`, lockfiles and `tsconfig*.json` are listed as *global impact*.
+- **It doesn't guess past what it can see.** Dynamic `import()`/`require()` with computed paths, non-JS files (CSS, JSON, `.env`) and edits inside `declare global` / `declare module` blocks are listed as *untraced*; changes to `package.json`, lockfiles and `tsconfig*.json` are listed as *global impact*.
 - **It is not a type checker or a test runner.** It tells you where to look and what to run.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: working.** 192 tests across a fixture repo with 16 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: working.** 201 tests across a fixture repo with 17 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
 
 Known limitations: test lists can be long when every test imports one entry file; root `tsconfig.json` only (`extends` not followed); types that only mention a changed type produce extra non-breaking findings. See the open items in [docs/benchmark.md](docs/benchmark.md).
 

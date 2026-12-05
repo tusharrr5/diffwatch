@@ -13,8 +13,9 @@ import { findTests } from './impact/tests.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
 import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
 import { sortReport, worstSeverity } from './report/sort.js';
+import { findAugmentations, isScript, withoutAugmentations } from './symbols/augmentations.js';
 import { findTouchedExports } from './symbols/changedExports.js';
-import { fileDeclarations } from './symbols/declarations.js';
+import { fileDeclarations, overlaps } from './symbols/declarations.js';
 import type { Consumer, FileChange, Finding, Report } from './types.js';
 
 export type AnalyzeOptions = { repo: string; base: string; head: string };
@@ -66,7 +67,7 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
     globalImpact: changes
       .filter((change) => change.category === 'global')
       .map((change) => ({ file: change.path, reason: globalImpactReason(change.path)! })),
-    untraced: untracedEntries(changes, graph),
+    untraced: [...untracedEntries(changes, graph), ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot))],
     summary: {
       breaking: findings.filter((f) => f.severity === 'breaking').length,
       possiblyBreaking: findings.filter((f) => f.severity === 'possibly-breaking').length,
@@ -81,7 +82,7 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
 /** Adds the base copy of one changed file to the head program and returns its VarianceContext. */
 function varianceFor(change: FileChange, base: Snapshot, head: Snapshot, polarity: PolarityMap): VarianceContext {
   const baseFile = getSourceFile(base, change.oldPath ?? change.path);
-  const copy = baseFile && getSourceFile(head, change.path) ? addBaseCopy(head, change.path, baseFile.getFullText()) : undefined;
+  const copy = baseFile && getSourceFile(head, change.path) ? baseCopyOf(head, change.path, baseFile.getFullText()) : undefined;
   let copyExports: ReturnType<typeof fileDeclarations>['exports'] | undefined;
   return {
     polarityOf: (declaration) => polarityOf(polarity, declaration),
@@ -92,6 +93,35 @@ function varianceFor(change: FileChange, base: Snapshot, head: Snapshot, polarit
       return copyExports.get(name);
     },
   };
+}
+
+/**
+ * The base copy keeps only what the file declares for itself (decision #32): augmentation blocks
+ * are blanked, or they would merge old members into head types. A script has no exports to
+ * compare and would redeclare its globals, so it gets no copy (variance keeps the defaults).
+ */
+function baseCopyOf(head: Snapshot, path: string, baseText: string) {
+  if (isScript(path, baseText)) return undefined;
+  return addBaseCopy(head, path, withoutAugmentations(path, baseText));
+}
+
+/** Changed lines inside `declare global` / `declare module '...'`: what relies on them is a blind spot (decision #32). */
+function augmentationEntries(change: FileChange, base: Snapshot, head: Snapshot): Report['untraced'] {
+  const touched = (file: ReturnType<typeof getSourceFile>, ranges: FileChange['baseRanges']) =>
+    file ? findAugmentations(change.path, file.getFullText()).filter((block) => overlaps(block.lines, ranges)) : [];
+  // Head first: a block that still exists is reported at its head line; a removed one at its base line.
+  const blocks = [
+    ...touched(getSourceFile(head, change.path), change.headRanges),
+    ...touched(getSourceFile(base, change.oldPath ?? change.path), change.baseRanges),
+  ];
+  const seen = new Set<string>();
+  return blocks
+    .filter((block) => !seen.has(block.label) && seen.add(block.label))
+    .map((block) => ({
+      file: change.path,
+      line: block.lines.start,
+      reason: `changes \`${block.label}\`: it adds to types declared elsewhere, so code relying on it is not traced`,
+    }));
 }
 
 /** What every finding is looked up in; built once per analysis. */
