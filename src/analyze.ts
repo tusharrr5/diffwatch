@@ -7,9 +7,10 @@ import { globalImpactReason } from './git/categorize.js';
 import { diffCommits } from './git/diff.js';
 import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
 import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
-import { findDirectImporters, type Reach } from './graph/consumers.js';
+import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
 import { findTests } from './impact/tests.js';
+import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
 import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
 import { sortReport, worstSeverity } from './report/sort.js';
@@ -36,6 +37,8 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   const headSnapshot = loadSnapshot(repo, headSha);
   // Stage 4 needs this; it's built once from BASE: that's where the code depending on the old contract lives.
   const graph = buildGraph(baseSnapshot);
+  // What each package publishes, from BASE: that's the API users depended on.
+  const packages = loadPackages(repo, baseSha, baseSnapshot.codeFiles);
 
   // A consumer is looked up by its base path; a renamed file is keyed by its old path too.
   const changeAtBase = new Map<string, FileChange>();
@@ -55,7 +58,7 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
     for (const result of compareContracts(touched, variances.get(change.path))) {
       // Stages 4 and 5
-      findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest }));
+      findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest, packages }));
     }
   }
 
@@ -124,10 +127,19 @@ function augmentationEntries(change: FileChange, base: Snapshot, head: Snapshot)
     }));
 }
 
-/** What every finding is looked up in; built once per analysis. */
-type Context = { graph: ImportGraph; baseSnapshot: Snapshot; changeAtBase: Map<string, FileChange>; isTest: IsTest };
+/** Public if the package's entry points re-export it (decision #34). */
+function visibilityOf(graph: ImportGraph, packages: Package[], origin: string, name: string): Pick<Finding, 'visibility' | 'publicVia'> {
+  const pkg = packageOf(packages, origin);
+  if (pkg === undefined || !pkg.declared) return { visibility: 'internal' };
+  if (pkg.entries.length === 0) return { visibility: 'unknown' };
+  const path = publicPathOf(graph, origin, name, new Set(pkg.entries));
+  return path === undefined ? { visibility: 'internal' } : { visibility: 'public', publicVia: path };
+}
 
-function buildFinding(result: ContractResult, origin: string, { graph, baseSnapshot, changeAtBase, isTest }: Context): Finding {
+/** What every finding is looked up in; built once per analysis. */
+type Context = { graph: ImportGraph; baseSnapshot: Snapshot; changeAtBase: Map<string, FileChange>; isTest: IsTest; packages: Package[] };
+
+function buildFinding(result: ContractResult, origin: string, { graph, baseSnapshot, changeAtBase, isTest, packages }: Context): Finding {
   const direct = findDirectImporters(graph, origin, result.export.name);
   const toConsumer = (reach: Reach): Consumer => ({
     file: reach.file,
@@ -139,6 +151,7 @@ function buildFinding(result: ContractResult, origin: string, { graph, baseSnaps
     export: result.export,
     severity: worstSeverity(result.changes.map((c) => c.severity)),
     changes: result.changes,
+    ...visibilityOf(graph, packages, origin, result.export.name),
     // A test that imports the export is a test, never a consumer.
     consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
     tests: findTests(graph, direct, isTest).map((test) => ({

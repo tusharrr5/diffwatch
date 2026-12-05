@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/pricing.ts#DisplayOptions",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/pricing.ts",
         "name": "DisplayOptions",
@@ -53,6 +54,7 @@
     },
     {
       "id": "src/lib/pricing.ts#PriceOptions",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/pricing.ts",
         "name": "PriceOptions",
@@ -79,6 +81,7 @@
     },
     {
       "id": "src/lib/pricing.ts#finalPrice",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/pricing.ts",
         "name": "finalPrice",
@@ -122,6 +125,7 @@
     },
     {
       "id": "src/lib/pricing.ts#roundPrice",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/pricing.ts",
         "name": "roundPrice",

@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/math.ts#multiply",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/math.ts",
         "name": "multiply",

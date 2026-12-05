@@ -32,6 +32,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` / `docs` |
 | | `src/repo/testFiles.ts` | repo, base SHA | `isTest(path)`: path rules + globs read (as text) from vitest/vite/jest/ava config and `package.json` |
 | | `src/repo/glob.ts` | a glob | a RegExp (small subset of glob syntax, no dependency) |
+| | `src/repo/entryPoints.ts` | repo, SHA, code files | one `Package` per package.json: its entry points (`exports`, `main`, `types`) mapped to source files |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
@@ -45,6 +46,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
 | | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
 | | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
+| | `publicPathOf` in `src/graph/consumers.ts` | graph, export, entry files | the re-export path to an entry point → finding is `public`, else `internal` |
 | 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first; `analyze.ts` marks the ones that import the changed export by name (`importsChangedName`), and those rank first |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |

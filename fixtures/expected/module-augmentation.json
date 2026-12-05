@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/registry.ts#Registry",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/registry.ts",
         "name": "Registry",
@@ -31,6 +32,7 @@
     },
     {
       "id": "src/lib/registry.ts#lookup",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/registry.ts",
         "name": "lookup",

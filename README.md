@@ -25,7 +25,7 @@ diff → symbols → contracts → consumers → tests → report
 1. **Diff** — `git diff` between base and head: changed files and line ranges. Files are read from git's object store; nothing is checked out.
 2. **Symbols** — maps changed lines to the exported functions, classes, types, interfaces and consts that contain them, plus same-file exports that *use* them (marked *indirect*).
 3. **Contracts** — compares each export's public signature at base vs head with the TypeScript type checker: removed/renamed exports, parameters, return types (including type predicates), object shapes. Severity depends on **variance**: widening an input or narrowing an output is safe; the opposite breaks callers.
-4. **Consumers** — one import/export graph of the repo, following re-exports through `index.ts` barrels and tsconfig `paths` aliases.
+4. **Consumers** — one import/export graph of the repo, following re-exports through `index.ts` barrels and tsconfig `paths` aliases. Each finding is labelled **public** (an entry point in `package.json` re-exports it, so users outside the repo may depend on it) or **internal**.
 5. **Tests** — test files that reach the change through the graph (found by suffix, folder, or your vitest/jest/ava config). Tests that import the changed export by name come first, then the nearest; the text report shows the top 5.
 6. **Report** — Markdown-friendly text, or `--json`. Same input, byte-identical output.
 
@@ -60,6 +60,7 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 - after: `{ label: string; currencyCode: string; decimals?: number }`
 - breaking: member `currency` was removed
 - breaking: required member `currencyCode: string` was added; callers build this type, so they must now provide it
+- API: internal (no entry point in package.json exports it)
 
 ### Affected files (1)
 
@@ -95,7 +96,7 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: working.** 208 tests across a fixture repo with 18 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: working.** 221 tests across a fixture repo with 19 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
 
 Known limitations: root `tsconfig.json` only (`extends` not followed); types that only mention a changed type produce extra non-breaking findings. See the open items in [docs/benchmark.md](docs/benchmark.md).
 

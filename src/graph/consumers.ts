@@ -56,6 +56,33 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
 }
 
 /**
+ * The path by which the export is re-exported from one of `entries` (decision #34), or undefined
+ * if no entry point exports it. Only re-export edges are followed: importing a name and using it
+ * doesn't publish it. Breadth-first over sorted edges, so the shortest path wins, the same every run.
+ */
+export function publicPathOf(graph: ImportGraph, origin: string, name: string, entries: Set<string>): PathStep[] | undefined {
+  const start: State = { file: origin, name, path: [{ file: origin, name, role: 'origin' }] };
+  const seen = new Set([`${origin}#${name}`]);
+  const queue = [start];
+  while (queue.length > 0) {
+    const state = queue.shift()!;
+    if (entries.has(state.file)) return state.path;
+    for (const edge of graph.importersOf.get(state.file) ?? []) {
+      if (edge.kind !== 're-export') continue;
+      const nextName = nameThroughEdge(edge, state.name);
+      if (nextName === undefined) continue;
+      const stepName = nextName === '*' ? state.name : nextName;
+      const key = `${edge.importer}#${stepName}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const role = graph.barrels.has(edge.importer) ? 'barrel' : 'importer';
+      queue.push({ file: edge.importer, name: stepName, path: [...state.path, { file: edge.importer, name: stepName, role, specifier: edge.specifier }] });
+    }
+  }
+  return undefined;
+}
+
+/**
  * The name the export has on the other side of `edge`, or undefined if the edge doesn't carry it.
  * '*' means the whole module is taken (namespace import, `import()`, `require()`).
  */

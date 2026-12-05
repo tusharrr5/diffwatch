@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/format.ts#formatPrice",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/format.ts",
         "name": "formatPrice",

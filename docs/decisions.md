@@ -210,3 +210,19 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** Every test hit gets `importsChangedName`: true when stage 4's walk reaches the test, i.e. the test imports the changed export itself, by name, through barrels and re-exports. Tests are sorted by that flag first, then distance, then path. The text report lists the first 5 and a line "+N more (all are listed in --json)"; the JSON keeps every test.
 - **Why:** On ky (problem G), every test imports `source/index.ts`. That file has its own code *and* re-exports types, so it is not a pure barrel and counts as a hop. A test that imports `Options` through it and a test that only imports `ky` both end up at distance 2, and the alphabetical tie-break put them in random-looking order. Distance measures how far away a test is; it doesn't say whether the test touches the changed export. The name walk already knows that, so this costs nothing. In the fixture's pure-barrel setup the flag is true exactly at distance 1, which is why the old order looked fine there.
 - **Revisit if:** two tests both import the name and we want to order them by how much they use it (e.g. count call sites). That needs per-test usage scanning, which is a bigger step.
+
+### 34. Public vs internal comes from package.json entry points and re-exports
+
+- **Decision:** Every finding gets `visibility`:
+  - `public` if an entry point of its package re-exports it, with the re-export path as evidence (`publicVia`);
+  - `internal` if none does, or if the package's package.json names no entry point at all (an app publishes nothing);
+  - `unknown` if package.json names entry points but none maps to a source file.
+
+  The package is the nearest package.json above the file, so monorepos work. Entry points are every relative path in `exports` (all conditions and subpaths), `main`, `types` and `typings`, read at **base**. They usually name build output, so `entryPoints.ts` guesses the source, first match wins: the path itself, then with a source extension (`.js`/`.d.ts` → `.ts`), then without its first folder, then under `src/` or `source/`. Only re-export edges are walked: importing a name and using it doesn't publish it.
+- **Why:** "Breaking" means something different for code outside the repo. A public break can hit users DiffWatch can't see, while an internal break is fully covered by the consumer list. package.json is the only place a package says what it publishes. Reading it as text keeps the hard rule: nothing is built or run.
+- **Known approximations:**
+  - Subpath patterns (`./*`) are skipped.
+  - `tsconfig` `outDir`/`rootDir` aren't read; the folder guesses cover `dist/`→`src/`, `distribution/`→`source/` and source-pointing conditions like zod's `@zod/source`.
+  - A type that public signatures use but no entry point exports by name is labelled `internal`, although users can still reach it structurally.
+  - An export first added in this PR and re-exported by name only at head is labelled from base, so `internal`.
+- **Revisit if:** the held-out repos show `unknown` often (then read `outDir`/`rootDir`), or structurally reachable types matter in practice.

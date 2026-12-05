@@ -155,6 +155,14 @@ export type Finding = {
   /** The worst severity among `changes`. */
   severity: Severity;
   changes: ContractChange[];
+  /**
+   * public: an entry point in the package's package.json re-exports it, so users outside the repo
+   * may depend on it. internal: nothing published exports it (or the package publishes nothing).
+   * unknown: package.json names entry points, but none could be mapped to a source file (decision #34).
+   */
+  visibility: 'public' | 'internal' | 'unknown';
+  /** Evidence for 'public': the re-export path from the export to the entry point. */
+  publicVia?: PathStep[];
   consumers: Consumer[];
   tests: TestHit[];
 };

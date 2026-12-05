@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/format.ts#formatPrice",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/format.ts",
         "name": "formatPrice",
@@ -50,6 +51,7 @@
     },
     {
       "id": "src/services/profile.ts#describeUser",
+      "visibility": "internal",
       "export": {
         "file": "src/services/profile.ts",
         "name": "describeUser",

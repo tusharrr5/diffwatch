@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/api/range.ts#clamp",
+      "visibility": "internal",
       "export": {
         "file": "src/api/range.ts",
         "name": "clamp",

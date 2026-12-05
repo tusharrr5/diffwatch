@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/settings.ts#Settings",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/settings.ts",
         "name": "Settings",
@@ -31,6 +32,7 @@
     },
     {
       "id": "src/lib/settings.ts#applySettings",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/settings.ts",
         "name": "applySettings",

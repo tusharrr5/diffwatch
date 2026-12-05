@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/plugins/greeter.ts#default",
+      "visibility": "internal",
       "export": {
         "file": "src/plugins/greeter.ts",
         "name": "default",

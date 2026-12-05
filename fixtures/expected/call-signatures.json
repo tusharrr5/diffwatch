@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/hooks.ts#RequestHook",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/hooks.ts",
         "name": "RequestHook",
@@ -31,6 +32,7 @@
     },
     {
       "id": "src/lib/hooks.ts#isFinalFailure",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/hooks.ts",
         "name": "isFinalFailure",
@@ -52,6 +54,7 @@
     },
     {
       "id": "src/lib/hooks.ts#noopHook",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/hooks.ts",
         "name": "noopHook",

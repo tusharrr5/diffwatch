@@ -5,6 +5,7 @@
   "findings": [
     {
       "id": "src/lib/request.ts#RequestOptions",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/request.ts",
         "name": "RequestOptions",
@@ -26,6 +27,7 @@
     },
     {
       "id": "src/lib/request.ts#ResponseHook",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/request.ts",
         "name": "ResponseHook",
@@ -48,6 +50,7 @@
     },
     {
       "id": "src/lib/request.ts#ResponseInfo",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/request.ts",
         "name": "ResponseInfo",
@@ -69,6 +72,7 @@
     },
     {
       "id": "src/lib/request.ts#request",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/request.ts",
         "name": "request",
@@ -90,6 +94,7 @@
     },
     {
       "id": "src/lib/request.ts#statusText",
+      "visibility": "internal",
       "export": {
         "file": "src/lib/request.ts",
         "name": "statusText",

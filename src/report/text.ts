@@ -42,6 +42,7 @@ function formatFinding(finding: Finding): string[] {
     lines.push(`- ${label}: \`${changed.headSignature}\``);
   }
   for (const change of finding.changes) lines.push(`- ${change.severity}: ${change.detail}`);
+  lines.push(`- API: ${formatVisibility(finding)}`);
 
   lines.push('', `### Affected files (${finding.consumers.length})`, '');
   if (finding.consumers.length === 0) lines.push('- none found');
@@ -54,6 +55,12 @@ function formatFinding(finding: Finding): string[] {
   const hidden = finding.tests.length - TESTS_SHOWN;
   if (hidden > 0) lines.push(`- +${hidden} more (all are listed in --json)`);
   return lines;
+}
+
+function formatVisibility(finding: Finding): string {
+  if (finding.visibility === 'public') return `public, exported via ${formatPath(finding.publicVia ?? [])}`;
+  if (finding.visibility === 'unknown') return "unknown (package.json names entry points, but none map to a source file)";
+  return "internal (no entry point in package.json exports it)";
 }
 
 /** Tests listed in the text report; the JSON report keeps every one (decision #33). */
