@@ -36,7 +36,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
 | | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
-| 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text |
+| 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text; anything callable is read from the checker's call signature, incl. type predicates |
 | | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table; a second pass adds **indirect** findings for same-file exports that use a changed one |
 | 4 Consumers | `src/graph/resolve.ts` | snapshot | `(fromFile, specifier) → file` using TypeScript's resolver |
 | | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |

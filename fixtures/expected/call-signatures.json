@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "call-signatures-before", "sha": "8a4985ab81d60831ef6fbdc375be2e4e99a61189" },
+  "head": { "ref": "call-signatures", "sha": "c494d6b06b7a09d0a691e18622f66a7419d1f0bb" },
+  "findings": [
+    {
+      "id": "src/lib/hooks.ts#RequestHook",
+      "export": {
+        "file": "src/lib/hooks.ts",
+        "name": "RequestHook",
+        "kind": "type",
+        "status": "modified",
+        "baseSignature": "(url: string, attempt: number) => void",
+        "headSignature": "(state: RequestState) => void"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "param-removed",
+          "severity": "breaking",
+          "detail": "parameter `attempt` was removed"
+        },
+        {
+          "rule": "param-type-changed",
+          "severity": "breaking",
+          "detail": "parameter `state` type changed from `string` to `RequestState`"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/hooks.ts#isFinalFailure",
+      "export": {
+        "file": "src/lib/hooks.ts",
+        "name": "isFinalFailure",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(value: unknown) => value is NotFound | Timeout",
+        "headSignature": "(value: unknown) => value is NotFound | Timeout | Retry"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "return-type-changed",
+          "severity": "breaking",
+          "detail": "return type changed from `value is NotFound | Timeout` to `value is NotFound | Timeout | Retry`"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/hooks.ts#noopHook",
+      "export": {
+        "file": "src/lib/hooks.ts",
+        "name": "noopHook",
+        "kind": "const",
+        "status": "modified",
+        "indirectVia": ["RequestHook"],
+        "baseSignature": "(url: string, attempt: number) => void",
+        "headSignature": "(state: RequestState) => void"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "param-removed",
+          "severity": "breaking",
+          "detail": "parameter `attempt` was removed"
+        },
+        {
+          "rule": "param-type-changed",
+          "severity": "breaking",
+          "detail": "parameter `state` type changed from `string` to `RequestState`"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 3, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
+}

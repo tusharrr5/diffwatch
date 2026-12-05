@@ -108,6 +108,25 @@ describe('compareContracts rules', () => {
     ]);
   });
 
+  it('reads call signatures from the checker: predicates, asserts, function-type aliases', () => {
+    expect(contractsForCode('export function ok(x: unknown): asserts x is string {}', 'export function ok(x: unknown): asserts x {}')).toEqual([
+      'ok: return-type-changed (breaking): return type changed from `asserts x is string` to `asserts x`',
+    ]);
+    expect(contractsForCode('export type F = (a: string, b?: number) => void;', 'export type F = (a: string, b: number) => void;')).toEqual([
+      'F: param-made-required (breaking): parameter `b` is now required',
+    ]);
+  });
+
+  it('compares every call signature of overloads and of callable object types', () => {
+    const overloads = (ret: string) => `export function f(a: string): ${ret};\nexport function f(a: number): ${ret};\nexport function f(a: unknown) { return a as never; }`;
+    expect(contractsForCode(overloads('string'), overloads('number'))).toEqual([
+      'f: type-changed (possibly-breaking): type changed from `{ (a: string) => string; (a: number) => string }` to `{ (a: string) => number; (a: number) => number }`',
+    ]);
+    expect(contractsForCode('export type T = { (a: string): void; label: string };', 'export type T = { (a: number): void; label: string };')).toEqual([
+      'T: member-type-changed (breaking): member `(call)` changed from `(call): (a: string) => void` to `(call): (a: number) => void`',
+    ]);
+  });
+
   it('does not pair a removal and an addition with different signatures as a rename', () => {
     expect(contractsForCode('export function a(x: number) {}', 'export function b(x: string) {}')).toEqual([
       'a: export-removed (breaking): export `a` was removed',

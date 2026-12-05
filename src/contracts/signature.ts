@@ -1,14 +1,8 @@
 // Extracts the public "shape" of one exported declaration using the TypeScript type checker.
 // Takes: a Declaration from stage 2. Returns: a Signature (function / object / value) and its text.
 // Types are printed relative to the declaring file, so `User` prints as `User`, not `import("...").User`.
-import {
-  Node,
-  ts,
-  type ArrowFunction,
-  type FunctionDeclaration,
-  type FunctionExpression,
-  type Symbol as TsSymbol,
-} from 'ts-morph';
+// Anything callable is read from the checker's call signature, never from how it is written (decision #29).
+import { Node, ts, type Signature as TsSignature, type Symbol as TsSymbol } from 'ts-morph';
 import type { Declaration } from '../symbols/declarations.js';
 
 export type Param = { name: string; type: string; optional: boolean; rest: boolean };
@@ -21,22 +15,22 @@ export type Signature =
 
 export function signatureOf(declaration: Declaration): Signature {
   const node = declaration.nodes[0]!;
-  // Overloaded functions have several public signatures; Phase 1 compares them as one type.
-  if (declaration.nodes.length > 1) return valueSignature(node);
+  // Overloads (or merged declarations) are compared as one type: the list of call signatures.
+  if (declaration.nodes.length > 1) return overloadSignature(node);
 
-  if (Node.isFunctionDeclaration(node)) return functionSignature(node);
-  if (Node.isVariableDeclaration(node)) {
-    const init = node.getInitializer();
-    // An explicit annotation (`const f: Handler = ...`) is the contract, not the function behind it.
-    const isPlainFunction = !node.getTypeNode() && (Node.isArrowFunction(init) || Node.isFunctionExpression(init));
-    return isPlainFunction ? functionSignature(init) : valueSignature(node);
-  }
   if (Node.isInterfaceDeclaration(node)) return { kind: 'object', members: propertyMembers(node) };
+  if (Node.isTypeAliasDeclaration(node) && Node.isTypeLiteral(node.getTypeNodeOrThrow())) {
+    return { kind: 'object', members: propertyMembers(node) };
+  }
+  // Functions, `const f = () => ...`, `const f: Handler = ...` and `type Hook = (state) => void`
+  // all have exactly one call signature in the checker, however they are written.
+  if (!Node.isClassDeclaration(node) && !Node.isEnumDeclaration(node)) {
+    const call = singleCallSignature(node);
+    if (call !== undefined) return functionSignature(call, node);
+  }
   if (Node.isTypeAliasDeclaration(node)) {
-    const typeNode = node.getTypeNodeOrThrow();
-    if (Node.isTypeLiteral(typeNode)) return { kind: 'object', members: propertyMembers(node) };
     // InTypeAlias prints the aliased type itself (`string | number`) instead of the alias name.
-    return { kind: 'value', type: typeNode.getType().getText(node, ts.TypeFormatFlags.InTypeAlias) };
+    return { kind: 'value', type: node.getTypeNodeOrThrow().getType().getText(node, ts.TypeFormatFlags.InTypeAlias) };
   }
   if (Node.isClassDeclaration(node)) return { kind: 'object', members: propertyMembers(node, true) };
   if (Node.isEnumDeclaration(node)) {
@@ -65,34 +59,81 @@ export function printMember(member: Member): string {
   return `${member.name}${member.optional ? '?' : ''}: ${member.type}`;
 }
 
-type FunctionLike = FunctionDeclaration | ArrowFunction | FunctionExpression;
+/** The same flags ts-morph uses for `Type.getText()`, so predicates print like every other type. */
+const TYPE_FORMAT =
+  ts.TypeFormatFlags.UseTypeOfFunction | ts.TypeFormatFlags.NoTruncation |
+  ts.TypeFormatFlags.UseFullyQualifiedType | ts.TypeFormatFlags.WriteTypeArgumentsOfSignature;
 
-function functionSignature(fn: FunctionLike): Signature {
-  const params = fn.getParameters().map((param) => {
+/**
+ * The one call signature of a plain callable, or undefined. Overloads (several signatures) and
+ * callables that also have properties (`fn.displayName = ...`) are compared as one type instead.
+ */
+function singleCallSignature(node: Node): TsSignature | undefined {
+  const type = node.getType();
+  const signatures = type.getCallSignatures();
+  return signatures.length === 1 && type.getProperties().length === 0 ? signatures[0] : undefined;
+}
+
+/** `enclosing` is the exported declaration: types print relative to it. */
+function functionSignature(signature: TsSignature, enclosing: Node): Signature {
+  const params = signature.getParameters().map((symbol) => {
+    const declaration = symbol.getValueDeclaration();
+    if (!Node.isParameterDeclaration(declaration)) {
+      return { name: symbol.getName(), type: symbol.getTypeAtLocation(enclosing).getText(enclosing), optional: false, rest: false };
+    }
     // Use the written annotation when there is one: for `x?: string` the checker would
     // otherwise report `string | undefined`, mixing optionality into the type.
-    const typeNode = param.getTypeNode();
-    const type = (typeNode ? typeNode.getType() : param.getType()).getText(fn);
-    return { name: param.getName(), type, optional: param.isOptional(), rest: param.isRestParameter() };
+    const typeNode = declaration.getTypeNode();
+    const type = (typeNode ? typeNode.getType() : declaration.getType()).getText(enclosing);
+    return { name: symbol.getName(), type, optional: declaration.isOptional(), rest: declaration.isRestParameter() };
   });
-  return { kind: 'function', params, returnType: fn.getReturnType().getText(fn) };
+  return { kind: 'function', params, returnType: returnTypeText(signature, enclosing) };
+}
+
+/**
+ * `value is A | B` for a type guard: its return type alone is just `boolean`, which would hide
+ * a widened or narrowed predicate. Same for `asserts value is A`.
+ */
+function returnTypeText(signature: TsSignature, enclosing: Node): string {
+  const checker = enclosing.getProject().getTypeChecker().compilerObject;
+  const predicate = checker.getTypePredicateOfSignature(signature.compilerSignature);
+  if (predicate !== undefined) return checker.typePredicateToString(predicate, enclosing.compilerNode, TYPE_FORMAT);
+  return signature.getReturnType().getText(enclosing);
+}
+
+/** `{ (a: string) => string; (a: number) => number }`: each overload, printed like a function. */
+function overloadSignature(node: Node): Signature {
+  const signatures = node.getType().getCallSignatures();
+  if (signatures.length < 2) return valueSignature(node);
+  const printed = signatures.map((signature) => printSignature(functionSignature(signature, node)));
+  return { kind: 'value', type: `{ ${printed.join('; ')} }` };
 }
 
 function valueSignature(node: Node): Signature {
   return { kind: 'value', type: node.getType().getText(node) };
 }
 
-/** Properties of an interface, type literal or class (classes: public instance members only). */
+/**
+ * Properties of an interface, type literal or class (classes: public instance members only).
+ * A callable object type (`{ (url: string): Response; get: ... }`) also gets one `(call)`
+ * member per call signature, so a changed call isn't hidden behind unchanged properties.
+ */
 function propertyMembers(node: Node, publicOnly = false): Member[] {
-  return node
-    .getType()
+  const type = node.getType();
+  const calls = Node.isClassDeclaration(node) ? [] : type.getCallSignatures();
+  const callMembers = calls.map((signature, i) => ({
+    name: calls.length === 1 ? '(call)' : `(call ${i + 1})`,
+    type: printSignature(functionSignature(signature, node)),
+    optional: false,
+  }));
+  return [...callMembers, ...type
     .getProperties()
     .filter((property) => !publicOnly || isPublic(property))
     .map((property) => ({
       name: property.getName(),
       type: memberType(property, node),
       optional: property.isOptional(),
-    }));
+    }))];
 }
 
 function memberType(property: TsSymbol, enclosing: Node): string {

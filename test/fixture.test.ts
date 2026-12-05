@@ -29,6 +29,7 @@ const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
 
 // Scenarios: a setup commit (`<tag>-before`) then the change (`<tag>`). Files each one touches.
 const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
+  'call-signatures': { before: ['src/lib/hooks.ts'], after: ['src/lib/hooks.ts'] },
   'same-file-dependent': {
     before: ['src/lib/pricing.ts', 'src/services/checkout.ts', 'test/checkout.test.ts'],
     after: ['src/lib/pricing.ts'],
