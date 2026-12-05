@@ -67,13 +67,16 @@ export type ContractRule =
   | 'export-renamed'
   | 'param-removed'
   | 'param-added-required'
+  | 'param-made-required'
   | 'param-added-optional'
+  | 'param-made-optional'
   | 'param-type-changed'
   | 'return-type-changed'
   | 'member-removed'
   | 'member-added-required'
   | 'member-added-optional'
   | 'member-type-changed'
+  | 'type-changed'
   | 'body-only'
   | 'internal-helper-changed';
 

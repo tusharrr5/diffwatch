@@ -87,3 +87,27 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** If a PR edits a consumer's exported function body (e.g. `describeUser` in `callers-updated`), that export gets its own `body-only`, `non-breaking` finding.
 - **Why:** Its behaviour did change, and its own callers and tests are worth listing. Rules stay uniform: every changed export is analyzed the same way.
 - **Revisit if:** this makes "update the callers" PRs too noisy.
+
+### 15. Every contract rule has one fixed severity
+
+- **Decision:** `RULE_SEVERITY` in `src/contracts/compare.ts` maps each rule to one severity. Three rules were added while building: `param-made-required` (breaking), `param-made-optional` (non-breaking) and `type-changed` (possibly-breaking, for type aliases and values whose shape isn't a function or object).
+- **Why:** A fixed table is easy to read, test and explain. A changed parameter or return type is always `breaking`, even when it only narrows or widens safely (e.g. `number` → `1 | 2` as a return type).
+- **Revisit if:** real PRs show many false "breaking" results from safe narrowing/widening (then check assignability with the type checker).
+
+### 16. Newly added exports produce no finding
+
+- **Decision:** An export that exists only at head (and isn't one half of a rename) is not reported.
+- **Why:** Nothing in the repo can depend on it yet, so it can't break anything.
+- **Revisit if:** we want a "public API grew" summary.
+
+### 17. Only the root `tsconfig.json` is read, and `extends` is not followed
+
+- **Decision:** `src/repo/snapshot.ts` reads `compilerOptions` from the repo's root `tsconfig.json` only.
+- **Why:** Enough for path aliases in single-package repos, and simple. Following `extends` means resolving other files (possibly in `node_modules`, which we never install).
+- **Revisit if:** we analyze monorepos or repos whose aliases live in an extended config.
+
+### 18. Parameters are compared by position; members by name
+
+- **Decision:** Function parameters are matched by index; renaming a parameter is not a change. Object/interface/class/enum members are matched by name.
+- **Why:** Callers pass arguments by position, so a parameter's name isn't part of the contract; object members are accessed by name, so theirs is.
+- **Revisit if:** we support named-argument patterns (options objects are already covered as object types).
