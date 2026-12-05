@@ -1,0 +1,54 @@
+// Pipeline stage 5: finds the test files that reach a changed export, nearest first.
+// Takes: the ImportGraph and the direct importers from stage 4. Returns: one Reach per test file,
+// with its distance. Beyond the first hop the walk is file-level (docs/decisions.md #6).
+import { isTestFile } from '../git/categorize.js';
+import { compareText, type Edge, type ImportGraph } from '../graph/buildGraph.js';
+import type { Reach } from '../graph/consumers.js';
+import { distanceOf, isBetterPath } from '../graph/paths.js';
+
+export type TestReach = Reach & { distance: number };
+
+export function findTests(graph: ImportGraph, directImporters: Reach[]): TestReach[] {
+  const best = new Map<string, Reach>();
+  const queue: Reach[] = [];
+  const offer = (reach: Reach) => {
+    if (!isBetterPath(reach.path, best.get(reach.file)?.path)) return;
+    best.set(reach.file, reach);
+    queue.push(reach);
+  };
+  directImporters.forEach(offer);
+
+  while (queue.length > 0) {
+    const reach = queue.shift()!;
+    if (best.get(reach.file) !== reach) continue; // a better path to this file was found meanwhile
+    for (const edge of graph.importersOf.get(reach.file) ?? []) {
+      if (reach.path.some((step) => step.file === edge.importer)) continue; // don't walk in a cycle
+      offer({
+        file: edge.importer,
+        path: [
+          ...reach.path,
+          {
+            file: edge.importer,
+            name: namesTaken(edge),
+            role: graph.barrels.has(edge.importer) ? 'barrel' : 'importer',
+            specifier: edge.specifier,
+          },
+        ],
+        edge,
+        localNames: edge.kind === 'import' ? edge.bindings.map((b) => b.local) : [],
+      });
+    }
+  }
+
+  return [...best.values()]
+    .filter((reach) => isTestFile(reach.file))
+    .map((reach) => ({ ...reach, distance: distanceOf(reach.path) }))
+    .sort((a, b) => a.distance - b.distance || compareText(a.file, b.file));
+}
+
+/** What a file takes from the previous one, for the evidence path: "cartTotal", "a, b", "*", or "" (side effect). */
+function namesTaken(edge: Edge): string {
+  if (edge.exportsAll) return '*';
+  const names = [...new Set(edge.bindings.map((binding) => binding.imported))].sort();
+  return names.join(', ');
+}
