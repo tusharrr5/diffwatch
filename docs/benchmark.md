@@ -4,7 +4,7 @@ First run of DiffWatch on a real repository, to see where Phase 1 holds up and w
 Every verdict below was checked by hand against the PR's actual diff.
 
 - **Repo:** [sindresorhus/ky](https://github.com/sindresorhus/ky) (HTTP client, ~25 source files, plain TS, `source/index.ts` entry point, tests in `test/*.ts`)
-- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `a0a45d3` (first run) → `925094f` (after fixing problems 1–4 and 6, same 8 PRs)
+- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `a0a45d3` (first run) → `925094f` (after fixing problems 1–4 and 6) → `2d194fb` (after variance, problem 5), same 8 PRs
 - **How:** each PR is a squash-merged commit, analyzed as `--base <sha>~1 --head <sha>`. Clone is `--no-checkout`; nothing in ky was installed or run.
 - **Speed:** 0.7–0.9 s per PR at `a0a45d3`; 0.5–1.1 s after the fixes.
 
@@ -31,7 +31,7 @@ The last column is the rerun after the fixes. Problems 1–6 are rows A–F of t
 |---|---|---|
 | PRs where the main change was found | 7 / 8 (the miss: #801 type predicate) | **8 / 8** |
 | PRs where the main change got the right rule | 6 / 8 (#801 body-only, #827 hooks as `type-changed`) | **8 / 8** |
-| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) | 7 / 8 (same: problem 5 is still open) |
+| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) | 7 / 8 (same; variance keeps it, because `Options` flows both ways in ky) |
 | Docs/test-only PRs correctly silent | 2 / 2 (plus one noisy `untraced` readme entry) | 2 / 2, no noise |
 | PRs where DiffWatch suggested any test | **0 / 6** that changed source | **6 / 6** |
 | Test files wrongly listed as consumers | 3 PRs (`test/retry.ts` in #606, #801, #827) | 0 |
@@ -45,8 +45,25 @@ The last column is the rerun after the fixes. Problems 1–6 are rows A–F of t
 | B | **Impact stops at the file boundary.** An export that uses a changed export *in the same file* isn't followed: `Options extends KyOptions`, `validateAndMerge` calls `deepMerge` | #606, #781, #867 | Extend the internal-helper idea (decision #5) to exported dependents: when export X changes, also walk from same-file exports that reference X | ✅ fixed (problem 2, `d54672d`, decision #28) |
 | C | **Function-type aliases compared as plain text.** `type Hook = (state) => …` falls into `type-changed` (possibly-breaking) instead of the function rules | #827 | In `signature.ts`, treat a type alias whose type node is a function type like a function | ✅ fixed (problems 3+4, `925094f`, decision #29) |
 | D | **Type predicates printed as `boolean`.** `e is A \| B` → `e is A \| B \| C` looks like no change | #801 | Print the return type from the signature's type predicate when there is one | ✅ fixed (problems 3+4, `925094f`, decision #29) |
-| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) | open: design proposed, not built yet (problem 5) |
+| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) | ⚠️ built (problem 5, `aa0423f` + `2d194fb`, decision #30) and correct on the fixture, but **no effect on #781/#827**: in ky these types really flow both ways, so they keep the default (see below) |
 | F | **Docs files reported as untraced.** `readme.md` can't affect code | #606, #781, #827, #852 | Ignore `*.md` (or list docs separately) instead of marking them untraced | ✅ fixed (problem 6, `e96586b`, decision #25) |
+
+## Variance rerun (`2d194fb`)
+
+Same 8 PRs after building problem 5. Only one verdict changed:
+
+| PR | Change | Right? |
+|---|---|---|
+| #606 | `KyOptionsRegistry` possibly-breaking → **breaking**: it is read (output, through `kyOptionKeys`) and its old and new types are unrelated (`prefixUrl` key removed) | ✅ code reading `prefixUrl` from it breaks |
+
+Why #781 (widened `throwHttpErrors` option) is still breaking and #827's state types still possibly-breaking: DiffWatch finds that `Options`, `Hooks` and every hook state type flow **both** ways in ky, and a type used both ways keeps its rule's default (decision #30). This is true of ky, not a tracing error:
+
+- `Options` goes **in** through `Ky.create(input, options)`, and comes back **out** through `validateAndMerge(...)`, which returns merged options. In the public API the same happens through `ky.extend(parentDefaults => ...)`, which hands the parent options back to users.
+- `Hooks` sits inside `Options`, so the hook types flow both ways too, and so does the state each hook receives.
+
+For example, `ky.extend(parent => { const b: boolean = parent.throwHttpErrors ?? true; ... })` really stops compiling after #781, so "breaking" isn't strictly wrong. It's the rare case, though. Possible refinement (needs a decision): when a type flows both ways and the change is safe in one direction, report **possibly-breaking** with the reason, instead of the rule's default.
+
+A first attempt to take polarity only from the package's entry file found nothing: ky's only public value, `export default ky`, has no written type (decision #30's known approximation).
 
 ## New observations from the rerun
 
