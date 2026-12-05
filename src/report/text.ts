@@ -34,7 +34,8 @@ export function formatText(report: Report): string {
 
 function formatFinding(finding: Finding): string[] {
   const { export: changed } = finding;
-  const lines = [`## ${finding.severity.toUpperCase()}: \`${finding.id}\` (${changed.kind}, ${changed.status})`, ''];
+  const indirect = changed.indirectVia === undefined ? '' : `, indirect via ${changed.indirectVia.map((n) => `\`${n}\``).join(', ')}`;
+  const lines = [`## ${finding.severity.toUpperCase()}: \`${finding.id}\` (${changed.kind}, ${changed.status}${indirect})`, ''];
   if (changed.baseSignature !== undefined) lines.push(`- before: \`${changed.baseSignature}\``);
   if (changed.headSignature !== undefined) {
     const label = changed.newName === undefined ? 'after' : `after (as \`${changed.newName}\`)`;

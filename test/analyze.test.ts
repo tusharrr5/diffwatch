@@ -38,6 +38,12 @@ describe('text report', () => {
     expect(text).toContain('- `test/cart.test.ts` (needs review, distance 2)');
   });
 
+  it('marks indirect findings and names what they go through', () => {
+    const text = formatText(analyze({ repo, base: 'same-file-dependent-before', head: 'same-file-dependent' }));
+    expect(text).toContain('## NON-BREAKING: `src/lib/pricing.ts#finalPrice` (function, modified, indirect via `roundPrice`)');
+    expect(text).toContain('## BREAKING: `src/lib/pricing.ts#DisplayOptions` (interface, modified, indirect via `PriceOptions`)');
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });

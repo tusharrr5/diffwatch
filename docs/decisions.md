@@ -165,3 +165,9 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** Cases that need extra code to exist before the change live in `fixtures/sample/scenarios/<tag>/{before,after}/`. The build script commits `before/` on top of `base` as `<tag>-before`, then `after/` as `<tag>`. Their expected report has `base.ref: "<tag>-before"`.
 - **Why:** Tests and consumers come from the base graph, so a new test file must exist before the change. Adding it to the shared `base` would change every commit SHA and add new tests to existing expected reports, i.e. edit the spec of cases that have nothing to do with the new one.
 - **Revisit if:** scenarios start needing each other's setup code (then fold it into `base` in one deliberate spec update).
+
+### 28. Impact follows same-file dependents, marked as indirect
+
+- **Decision:** After stage 3, an export with no finding of its own that references a same-file export *with* a finding (itself, through private helpers, or through other such exports) gets an **indirect** finding with `export.indirectVia`. Its real signature is still compared base vs head (so `Options extends KyOptions` gets `member-removed` when `KyOptions` loses a member). If its signature is unchanged, it gets the new rule `uses-changed-export` (non-breaking). References are matched by identifier name inside the file, like helpers (decision #5).
+- **Why:** On ky, `KyOptions` and `deepMerge` changed but nothing imports them directly. Users import `Options` and `validateAndMerge` from the same files, so the reports showed 0 consumers and 0 tests. Propagating only from exports that *really* changed (not comment-only touches) keeps the noise down, and the checker is still asked only about exports the change can reach.
+- **Revisit if:** files with many exports that all use one changed type produce long lists of `uses-changed-export` findings (then group them under the direct finding).

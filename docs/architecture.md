@@ -34,10 +34,10 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/repo/glob.ts` | a glob | a RegExp (small subset of glob syntax, no dependency) |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
-| | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, or changed helper) |
+| | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
 | | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
 | 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text |
-| | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table |
+| | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table; a second pass adds **indirect** findings for same-file exports that use a changed one |
 | 4 Consumers | `src/graph/resolve.ts` | snapshot | `(fromFile, specifier) → file` using TypeScript's resolver |
 | | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
 | | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |

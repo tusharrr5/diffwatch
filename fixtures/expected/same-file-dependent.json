@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "same-file-dependent-before", "sha": "8054ab411ede6fbe495547231d805c2f188ce9ab" },
+  "head": { "ref": "same-file-dependent", "sha": "4687f3e07d870ef7d9f879ba122c5e3f79c262ef" },
+  "findings": [
+    {
+      "id": "src/lib/pricing.ts#DisplayOptions",
+      "export": {
+        "file": "src/lib/pricing.ts",
+        "name": "DisplayOptions",
+        "kind": "interface",
+        "status": "modified",
+        "indirectVia": ["PriceOptions"],
+        "baseSignature": "{ label: string; currency: string; decimals?: number }",
+        "headSignature": "{ label: string; currencyCode: string; decimals?: number }"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "member-removed",
+          "severity": "breaking",
+          "detail": "member `currency` was removed"
+        },
+        {
+          "rule": "member-added-required",
+          "severity": "possibly-breaking",
+          "detail": "required member `currencyCode: string` was added"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/checkout.ts",
+          "path": [
+            { "file": "src/lib/pricing.ts", "name": "DisplayOptions", "role": "origin" },
+            { "file": "src/services/checkout.ts", "name": "DisplayOptions", "role": "importer", "specifier": "../lib/pricing" }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/checkout.test.ts",
+          "path": [
+            { "file": "src/lib/pricing.ts", "name": "DisplayOptions", "role": "origin" },
+            { "file": "src/services/checkout.ts", "name": "DisplayOptions", "role": "importer", "specifier": "../lib/pricing" },
+            { "file": "test/checkout.test.ts", "name": "checkoutLine", "role": "importer", "specifier": "../src/services/checkout" }
+          ],
+          "status": "needs-review",
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "id": "src/lib/pricing.ts#PriceOptions",
+      "export": {
+        "file": "src/lib/pricing.ts",
+        "name": "PriceOptions",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ currency: string; decimals?: number }",
+        "headSignature": "{ currencyCode: string; decimals?: number }"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "member-removed",
+          "severity": "breaking",
+          "detail": "member `currency` was removed"
+        },
+        {
+          "rule": "member-added-required",
+          "severity": "possibly-breaking",
+          "detail": "required member `currencyCode: string` was added"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/pricing.ts#finalPrice",
+      "export": {
+        "file": "src/lib/pricing.ts",
+        "name": "finalPrice",
+        "kind": "function",
+        "status": "modified",
+        "indirectVia": ["roundPrice"],
+        "baseSignature": "(amount: number, taxRate: number) => number",
+        "headSignature": "(amount: number, taxRate: number) => number"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `roundPrice`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/checkout.ts",
+          "path": [
+            { "file": "src/lib/pricing.ts", "name": "finalPrice", "role": "origin" },
+            { "file": "src/services/checkout.ts", "name": "finalPrice", "role": "importer", "specifier": "../lib/pricing" }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/checkout.test.ts",
+          "path": [
+            { "file": "src/lib/pricing.ts", "name": "finalPrice", "role": "origin" },
+            { "file": "src/services/checkout.ts", "name": "finalPrice", "role": "importer", "specifier": "../lib/pricing" },
+            { "file": "test/checkout.test.ts", "name": "checkoutLine", "role": "importer", "specifier": "../src/services/checkout" }
+          ],
+          "status": "needs-review",
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "id": "src/lib/pricing.ts#roundPrice",
+      "export": {
+        "file": "src/lib/pricing.ts",
+        "name": "roundPrice",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(amount: number) => number",
+        "headSignature": "(amount: number) => number"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 2, "possiblyBreaking": 0, "nonBreaking": 2, "filesChanged": 1 }
+}

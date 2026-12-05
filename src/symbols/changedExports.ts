@@ -1,6 +1,7 @@
 // Pipeline stage 2: maps changed lines to the exported declarations they belong to.
 // Takes: one FileChange plus the file parsed at base and at head. Returns: TouchedExport[].
 // "Touched" means the export may have changed; stage 3 decides whether it really did.
+// Also returns same-file exports that USE a touched one, so stage 3 can mark them indirect.
 import { Node, type SourceFile } from 'ts-morph';
 import type { FileChange } from '../types.js';
 import { fileDeclarations, overlaps, type Declaration, type FileDeclarations } from './declarations.js';
@@ -15,6 +16,13 @@ export type TouchedExport = {
   directlyChanged: boolean;
   /** Private helpers this export uses (directly or through other helpers) that have changed lines. */
   changedHelpers: string[];
+  /**
+   * Not touched itself, but it uses (maybe through helpers or other exports) a touched export
+   * of this file. Stage 3 reports it only if one of those really changed (decision #28).
+   */
+  indirectCandidate: boolean;
+  /** Same-file exports this one references, directly or through private helpers. Sorted. */
+  usesExports: string[];
   /** The helper declarations at base/head, so stage 3 can check whether they really changed. */
   baseHelpers: Map<string, Declaration>;
   headHelpers: Map<string, Declaration>;
@@ -53,13 +61,24 @@ export function findTouchedExports(
     if (changed.length > 0) helpersByExport.set(name, changed);
   }
 
-  const names = new Set([...direct, ...helpersByExport.keys()]);
+  // 4. Exports that use a touched export of this file, directly or through other exports.
+  const usesByExport = new Map<string, string[]>();
+  for (const name of new Set([...base.exports.keys(), ...head.exports.keys()])) {
+    const side = head.exports.has(name) ? head : base;
+    usesByExport.set(name, exportsUsedBy(side.exports.get(name)!, side));
+  }
+  const touchedNames = new Set([...direct, ...helpersByExport.keys()]);
+  const candidates = usersOf(touchedNames, usesByExport, (name) => base.exports.has(name) && head.exports.has(name));
+
+  const names = new Set([...touchedNames, ...candidates]);
   return [...names].sort().map((name) => {
     const touched: TouchedExport = {
       file: change.path,
       name,
       directlyChanged: direct.has(name),
       changedHelpers: helpersByExport.get(name) ?? [],
+      indirectCandidate: !touchedNames.has(name),
+      usesExports: usesByExport.get(name) ?? [],
       baseHelpers: base.helpers,
       headHelpers: head.helpers,
     };
@@ -95,6 +114,40 @@ function helpersUsedBy(declaration: Declaration, helpers: Map<string, Declaratio
     }
   }
   return found;
+}
+
+/**
+ * Other exports of this file that `declaration` references, itself or through the private
+ * helpers it uses (`finalPrice` -> helper `withTax` -> export `roundPrice`). Name-based, like
+ * helpersUsedBy: a false match adds a finding, never hides one.
+ */
+function exportsUsedBy(declaration: Declaration, side: FileDeclarations): string[] {
+  const exportByLocalName = new Map([...side.exports.values()].map((d) => [d.localName, d.name]));
+  const identifiers = new Set(identifiersIn(declaration));
+  for (const helper of helpersUsedBy(declaration, side.helpers)) {
+    for (const name of identifiersIn(side.helpers.get(helper)!)) identifiers.add(name);
+  }
+  const used = [...identifiers]
+    .map((identifier) => exportByLocalName.get(identifier))
+    .filter((name): name is string => name !== undefined && name !== declaration.name);
+  return [...new Set(used)].sort();
+}
+
+/** Every export that reaches one of `start` through `uses`, transitively. `start` itself is excluded. */
+function usersOf(start: Set<string>, uses: Map<string, string[]>, eligible: (name: string) => boolean): Set<string> {
+  const reached = new Set(start);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [name, used] of uses) {
+      if (reached.has(name) || !eligible(name)) continue;
+      if (used.some((u) => reached.has(u))) {
+        reached.add(name);
+        grew = true;
+      }
+    }
+  }
+  return new Set([...reached].filter((name) => !start.has(name)));
 }
 
 function identifiersIn(declaration: Declaration): Set<string> {

@@ -1,6 +1,7 @@
 // Pipeline stage 3: decides how each touched export's contract changed, and how badly.
 // Takes: the TouchedExport[] of ONE file (from stage 2). Returns: ChangedExport + ContractChange[]
 // for every export that really changed. Comment-only edits and newly added exports return nothing.
+// A second pass adds INDIRECT findings: same-file exports that use one that changed.
 import type { ChangedExport, ContractChange, ContractRule, Severity } from '../types.js';
 import type { TouchedExport } from '../symbols/changedExports.js';
 import { codeDiffers } from '../symbols/tokens.js';
@@ -25,6 +26,7 @@ export const RULE_SEVERITY: Record<ContractRule, Severity> = {
   'type-changed': 'possibly-breaking',
   'body-only': 'non-breaking',
   'internal-helper-changed': 'non-breaking',
+  'uses-changed-export': 'non-breaking',
 };
 
 export type ContractResult = { export: ChangedExport; changes: ContractChange[] };
@@ -33,6 +35,7 @@ export function compareContracts(touchedInFile: TouchedExport[]): ContractResult
   const renames = findRename(touchedInFile);
   const results: ContractResult[] = [];
   for (const touched of touchedInFile) {
+    if (touched.indirectCandidate) continue; // handled by indirectResults, once we know what changed
     if (touched.base === undefined) continue; // new export (or the new half of a rename): nobody depends on it yet
     const baseSignature = signatureOf(touched.base);
 
@@ -60,7 +63,59 @@ export function compareContracts(touchedInFile: TouchedExport[]): ContractResult
       results.push({ export: changedExport(touched, 'modified', baseSignature, printSignature(headSignature)), changes });
     }
   }
+  return [...results, ...indirectResults(touchedInFile, results)];
+}
+
+/**
+ * Exports with no finding of their own that use (through helpers or other exports) one that
+ * has a finding. Their real signature is still compared: `interface Options extends KyOptions`
+ * loses a member when KyOptions does. If it didn't change, they get `uses-changed-export`.
+ * Decision #28.
+ */
+function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[]): ContractResult[] {
+  const reported = new Set(direct.map((result) => result.export.name));
+  // A renamed export is used under its NEW name at head.
+  const changed = new Set(direct.flatMap((result) => [result.export.name, ...(result.export.newName ? [result.export.newName] : [])]));
+  const pending = touchedInFile.filter((t) => !reported.has(t.name) && t.base !== undefined && t.head !== undefined);
+
+  // Names only, no type checker: grow `changed` until no pending export uses anything new.
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const touched of pending) {
+      if (!changed.has(touched.name) && touched.usesExports.some((name) => changed.has(name))) {
+        changed.add(touched.name);
+        grew = true;
+      }
+    }
+  }
+
+  const results: ContractResult[] = [];
+  for (const touched of pending) {
+    const via = touched.usesExports.filter((name) => changed.has(name));
+    if (via.length === 0) continue;
+    const baseSignature = signatureOf(touched.base!);
+    const headSignature = signatureOf(touched.head!);
+    const changes = compareSignatures(baseSignature, headSignature);
+    if (changes.length === 0) {
+      const list = via.map((name) => `\`${name}\``).join(', ');
+      changes.push(change('uses-changed-export', `uses ${list}, which changed in this PR; the signature is the same`));
+    }
+    const exported = changedExport(touched, 'modified', baseSignature, printSignature(headSignature));
+    results.push({ export: { ...withIndirect(exported, via) }, changes });
+  }
   return results;
+}
+
+/** Inserts `indirectVia` right after `status`, so the JSON reads in a natural order. */
+function withIndirect(exported: ChangedExport, via: string[]): ChangedExport {
+  const { baseSignature, headSignature, ...head } = exported;
+  return {
+    ...head,
+    indirectVia: via,
+    ...(baseSignature !== undefined && { baseSignature }),
+    ...(headSignature !== undefined && { headSignature }),
+  };
 }
 
 /** Builds the object with its keys in the same order as the report JSON, so output reads consistently. */

@@ -61,3 +61,4 @@ and `after/` (the change, tagged `<tag>`). Their expected report compares `<tag>
 | Tag | Setup (`before/`) | Change (`after/`) | Expected outcome |
 |---|---|---|---|
 | `test-detection` | `test/integration/math-check.ts` (a test by folder only) imports `multiply`; `checks/report.check.ts` (a test only by the `vitest.config.ts` include pattern) imports `report.ts` | body of `multiply` | both new files are **tests** (distance 1 and 2), and `math-check.ts` is **not** a consumer |
+| `same-file-dependent` | `src/lib/pricing.ts`: `DisplayOptions extends PriceOptions`; `finalPrice` → private `withTax` → `roundPrice`; `checkout.ts` imports only `DisplayOptions`, `finalPrice`, `freeShippingLabel` | `PriceOptions.currency` → `currencyCode`; body of `roundPrice` | `PriceOptions`, `roundPrice`: direct, 0 consumers. `DisplayOptions` (breaking) and `finalPrice` (`uses-changed-export`) **indirect**, with `checkout.ts` and its test. `freeShippingLabel`: nothing |

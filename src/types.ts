@@ -55,6 +55,11 @@ export type ChangedExport = {
   status: 'added' | 'removed' | 'modified' | 'renamed';
   /** Only set when status is 'renamed'. */
   newName?: string;
+  /**
+   * Only set for an INDIRECT finding: this export's own code didn't change, but it uses these
+   * same-file exports, which did (e.g. `interface Options extends KyOptions`). Sorted.
+   */
+  indirectVia?: string[];
   baseSignature?: string;
   headSignature?: string;
 };
@@ -79,7 +84,8 @@ export type ContractRule =
   | 'member-type-changed'
   | 'type-changed'
   | 'body-only'
-  | 'internal-helper-changed';
+  | 'internal-helper-changed'
+  | 'uses-changed-export';
 
 export type ContractChange = {
   rule: ContractRule;
