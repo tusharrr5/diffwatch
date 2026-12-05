@@ -81,3 +81,5 @@ pnpm diffwatch analyze --repo <path-to-repo> --base main --head my-branch
 ```
 
 Design choices and their reasons: see `docs/decisions.md`.
+
+Real-world results (ky, 8 merged PRs) and the problems they exposed: see `docs/benchmark.md`.
