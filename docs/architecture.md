@@ -80,6 +80,7 @@ All shared data shapes are in `src/types.ts`.
 - `fixtures/sample/scenarios/<tag>/{before,after}/` holds changes that need extra code to exist *before* the change (a test in a new folder, a same-file dependent). Each gets a setup commit `<tag>-before` and its expected report compares against that, so the shared `base` never changes.
 - `fixtures/build-fixture.sh` turns it into a git repo with deterministic SHAs; `test/global-setup.ts` runs it into a temp folder before tests.
 - `fixtures/expected/<tag>.json` is the exact report DiffWatch must produce for `--base base --head <tag>`. These were written before the analyzer and are the spec.
+- **CI** (`.github/workflows/ci.yml`): on every push and pull request, GitHub Actions runs `pnpm install --frozen-lockfile`, `pnpm typecheck` and `pnpm test` on Node 20 and 24. The fixture script pins its own git identity and dates, so the SHAs match on CI too.
 
 ## Running it
 
