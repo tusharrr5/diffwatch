@@ -35,35 +35,51 @@ export function compareContracts(touchedInFile: TouchedExport[]): ContractResult
   for (const touched of touchedInFile) {
     if (touched.base === undefined) continue; // new export (or the new half of a rename): nobody depends on it yet
     const baseSignature = signatureOf(touched.base);
-    const changed: ChangedExport = {
-      file: touched.file,
-      name: touched.name,
-      kind: (touched.head ?? touched.base).kind,
-      status: 'modified',
-      baseSignature: printSignature(baseSignature),
-    };
 
     const renamedTo = renames.get(touched.name);
     if (renamedTo !== undefined) {
-      changed.status = 'renamed';
-      changed.newName = renamedTo.name;
-      changed.headSignature = printSignature(signatureOf(renamedTo.head!));
-      results.push({ export: changed, changes: [change('export-renamed', `export \`${touched.name}\` was renamed to \`${renamedTo.name}\``)] });
+      const headText = printSignature(signatureOf(renamedTo.head!));
+      results.push({
+        export: changedExport(touched, 'renamed', baseSignature, headText, renamedTo.name),
+        changes: [change('export-renamed', `export \`${touched.name}\` was renamed to \`${renamedTo.name}\``)],
+      });
       continue;
     }
     if (touched.head === undefined) {
-      changed.status = 'removed';
-      results.push({ export: changed, changes: [change('export-removed', `export \`${touched.name}\` was removed`)] });
+      results.push({
+        export: changedExport(touched, 'removed', baseSignature),
+        changes: [change('export-removed', `export \`${touched.name}\` was removed`)],
+      });
       continue;
     }
 
     const headSignature = signatureOf(touched.head);
-    changed.headSignature = printSignature(headSignature);
     const changes = compareSignatures(baseSignature, headSignature);
     if (changes.length === 0) changes.push(...behaviourChanges(touched));
-    if (changes.length > 0) results.push({ export: changed, changes });
+    if (changes.length > 0) {
+      results.push({ export: changedExport(touched, 'modified', baseSignature, printSignature(headSignature)), changes });
+    }
   }
   return results;
+}
+
+/** Builds the object with its keys in the same order as the report JSON, so output reads consistently. */
+function changedExport(
+  touched: TouchedExport,
+  status: ChangedExport['status'],
+  baseSignature: Signature,
+  headText?: string,
+  newName?: string,
+): ChangedExport {
+  return {
+    file: touched.file,
+    name: touched.name,
+    kind: (touched.head ?? touched.base)!.kind,
+    status,
+    ...(newName !== undefined && { newName }),
+    baseSignature: printSignature(baseSignature),
+    ...(headText !== undefined && { headSignature: headText }),
+  };
 }
 
 /**

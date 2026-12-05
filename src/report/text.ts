@@ -1,0 +1,75 @@
+// Formats a Report for people: plain text that is also valid Markdown.
+// Takes: a (sorted) Report. Returns: the text. No colours, so it reads the same in a terminal,
+// a file or a PR comment. Each finding answers: what changed, who is affected, which tests to run.
+import type { Consumer, Finding, PathStep, Report, TestHit } from '../types.js';
+
+export function formatText(report: Report): string {
+  const lines: string[] = [];
+  const { summary } = report;
+  lines.push(`# DiffWatch: ${report.base.ref} (${short(report.base.sha)}) → ${report.head.ref} (${short(report.head.sha)})`);
+  lines.push('');
+  lines.push(
+    `${summary.breaking} breaking · ${summary.possiblyBreaking} possibly breaking · ` +
+      `${summary.nonBreaking} non-breaking · ${summary.filesChanged} file(s) changed`,
+  );
+
+  if (report.findings.length === 0) {
+    lines.push('', 'No exported contract changed.');
+  }
+  for (const finding of report.findings) lines.push('', ...formatFinding(finding));
+
+  if (report.globalImpact.length > 0) {
+    lines.push('', '## Global impact', '');
+    for (const entry of report.globalImpact) lines.push(`- \`${entry.file}\`: ${entry.reason}`);
+  }
+  if (report.untraced.length > 0) {
+    lines.push('', '## Untraced (blind spots)', '');
+    for (const entry of report.untraced) {
+      const where = entry.line === undefined ? entry.file : `${entry.file}:${entry.line}`;
+      lines.push(`- \`${where}\`: ${entry.reason}`);
+    }
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+function formatFinding(finding: Finding): string[] {
+  const { export: changed } = finding;
+  const lines = [`## ${finding.severity.toUpperCase()}: \`${finding.id}\` (${changed.kind}, ${changed.status})`, ''];
+  if (changed.baseSignature !== undefined) lines.push(`- before: \`${changed.baseSignature}\``);
+  if (changed.headSignature !== undefined) {
+    const label = changed.newName === undefined ? 'after' : `after (as \`${changed.newName}\`)`;
+    lines.push(`- ${label}: \`${changed.headSignature}\``);
+  }
+  for (const change of finding.changes) lines.push(`- ${change.severity}: ${change.detail}`);
+
+  lines.push('', `### Affected files (${finding.consumers.length})`, '');
+  if (finding.consumers.length === 0) lines.push('- none found');
+  for (const consumer of finding.consumers) lines.push(...formatConsumer(consumer));
+
+  lines.push('', `### Tests to run (${finding.tests.length})`, '');
+  if (finding.tests.length === 0) lines.push('- none found');
+  for (const test of finding.tests) lines.push(...formatConsumer(test));
+  return lines;
+}
+
+function formatConsumer(consumer: Consumer | TestHit): string[] {
+  const distance = 'distance' in consumer ? `, distance ${consumer.distance}` : '';
+  const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
+  return [`- \`${consumer.file}\` (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
+}
+
+/** e.g. src/lib/format.ts#formatPrice → [barrel] src/lib/index.ts → src/services/profile.ts ('../lib') */
+function formatPath(path: PathStep[]): string {
+  return path
+    .map((step) => {
+      if (step.role === 'origin') return `\`${step.file}#${step.name}\``;
+      const barrel = step.role === 'barrel' ? '[barrel] ' : '';
+      const how = step.specifier === undefined ? '' : ` ('${step.specifier}')`;
+      return `${barrel}\`${step.file}\`${how}`;
+    })
+    .join(' → ');
+}
+
+function short(sha: string): string {
+  return sha.slice(0, 7);
+}

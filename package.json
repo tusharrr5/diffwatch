@@ -13,7 +13,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "diffwatch": "node dist/cli.js"
   },
   "dependencies": {
     "commander": "^15.1.0",

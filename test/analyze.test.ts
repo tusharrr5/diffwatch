@@ -1,0 +1,42 @@
+// End-to-end tests: for every fixture change, DiffWatch must produce exactly the expected
+// report in fixtures/expected/<tag>.json (the spec), and produce it identically every time.
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, inject, it } from 'vitest';
+import { analyze } from '../src/analyze.js';
+import { formatJson } from '../src/report/json.js';
+import { formatText } from '../src/report/text.js';
+
+const repo = inject('fixtureRepo');
+const EXPECTED_DIR = resolve(import.meta.dirname, '../fixtures/expected');
+const tags = readdirSync(EXPECTED_DIR).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+
+describe('analyze matches the expected report', () => {
+  it.each(tags)('%s', (tag) => {
+    const expected: unknown = JSON.parse(readFileSync(resolve(EXPECTED_DIR, `${tag}.json`), 'utf8'));
+    // Round-trip through JSON so the comparison is about the printed report, not JS objects.
+    const actual: unknown = JSON.parse(formatJson(analyze({ repo, base: 'base', head: tag })));
+    expect(actual).toStrictEqual(expected);
+  });
+});
+
+describe('determinism', () => {
+  it('gives byte-identical JSON on repeated runs', () => {
+    const run = () => formatJson(analyze({ repo, base: 'base', head: 'callers-updated' }));
+    expect(run()).toBe(run());
+  });
+});
+
+describe('text report', () => {
+  it('shows what changed, who is affected, the path and the tests', () => {
+    const text = formatText(analyze({ repo, base: 'base', head: 'return-type' }));
+    expect(text).toContain('## BREAKING: `src/lib/math.ts#add` (function, modified)');
+    expect(text).toContain('- breaking: return type changed from `number` to `string`');
+    expect(text).toContain("- `src/services/cart.ts` (needs review)\n  - via: `src/lib/math.ts#add` → `src/services/cart.ts` ('@lib/math')");
+    expect(text).toContain('- `test/cart.test.ts` (needs review, distance 2)');
+  });
+
+  it('says so when nothing changed', () => {
+    expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
+  });
+});

@@ -3,10 +3,23 @@
 // Nothing is checked out, so the working tree of the target repo is never touched.
 import { runGit, runGitWithInput } from './git.js';
 
+/** Throws a clear error if `repo` isn't a git repository (otherwise every later step fails confusingly). */
+export function assertGitRepo(repo: string): void {
+  try {
+    runGit(repo, ['rev-parse', '--git-dir']);
+  } catch {
+    throw new Error(`not a git repository: ${repo}`);
+  }
+}
+
 /** Turns a branch/tag/SHA into a full commit SHA. Throws if the ref doesn't exist. */
 export function resolveCommit(repo: string, ref: string): string {
-  // --end-of-options stops a ref like "--output=x" from being read as a flag.
-  return runGit(repo, ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).trim();
+  try {
+    // --end-of-options stops a ref like "--output=x" from being read as a flag.
+    return runGit(repo, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`]).trim();
+  } catch {
+    throw new Error(`unknown ref '${ref}' (not a branch, tag or commit in ${repo})`);
+  }
 }
 
 /** All file paths tracked at `sha`, relative to the repo root. */
