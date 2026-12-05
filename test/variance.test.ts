@@ -48,7 +48,6 @@ describe('varianceVerdict', () => {
     ['member-type-changed', 'in', 'narrowed', 'breaking'],
     ['return-type-changed', 'out', 'narrowed', 'non-breaking'],
     ['return-type-changed', 'out', 'widened', 'breaking'],
-    ['param-type-changed', 'both', 'widened', 'breaking'],
     ['type-changed', 'out', 'equivalent', 'non-breaking'],
     ['type-changed', 'in', 'unrelated', 'breaking'],
   ] as const)('%s, %s position, %s: %s', (rule, position, relation, severity) => {
@@ -60,7 +59,9 @@ describe('varianceVerdict', () => {
     expect(varianceVerdict('member-added-required', 'out', undefined)?.severity).toBe('non-breaking');
   });
 
-  it('keeps the default when the direction or the types are unknown, and for other rules', () => {
+  it('keeps the default when the type is used both ways, the direction or types are unknown, or for other rules', () => {
+    expect(varianceVerdict('member-type-changed', 'both', 'widened')).toBeUndefined();
+    expect(varianceVerdict('member-added-required', 'both', undefined)).toBeUndefined();
     expect(varianceVerdict('member-type-changed', 'unknown', 'widened')).toBeUndefined();
     expect(varianceVerdict('member-type-changed', 'in', undefined)).toBeUndefined();
     expect(varianceVerdict('member-removed', 'in', 'widened')).toBeUndefined();

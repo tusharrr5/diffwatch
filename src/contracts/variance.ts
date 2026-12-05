@@ -30,17 +30,19 @@ const TYPE_RULES: ContractRule[] = ['param-type-changed', 'return-type-changed',
 /**
  * The variance table (decision #30):
  *
- *   change \ position   in (callers pass it)   out (callers read it)   both
- *   widened             non-breaking           breaking                breaking
- *   narrowed            breaking               non-breaking            breaking
- *   equivalent          non-breaking           non-breaking            non-breaking
- *   unrelated           breaking               breaking                breaking
- *   required member +   breaking               non-breaking            breaking
+ *   change \ position   in (callers pass it)   out (callers read it)
+ *   widened             non-breaking           breaking
+ *   narrowed            breaking               non-breaking
+ *   equivalent          non-breaking           non-breaking
+ *   unrelated           breaking               breaking
+ *   required member +   breaking               non-breaking
  *
- * Unknown position, or no types to compare: undefined (keep the fixed severity).
+ * Used BOTH ways, unknown position, or no types to compare: undefined, i.e. keep the rule's
+ * default. A type that flows both ways is only safe for some of its users, and the default
+ * already says that as well as we can.
  */
 export function varianceVerdict(rule: ContractRule, position: Polarity, relation: Relation | undefined): Verdict | undefined {
-  if (position === 'unknown') return undefined;
+  if (position === 'unknown' || position === 'both') return undefined;
   if (rule === 'member-added-required') {
     const severity: Severity = position === 'out' ? 'non-breaking' : 'breaking';
     return { severity, reason: memberReason(position) };
@@ -51,14 +53,14 @@ export function varianceVerdict(rule: ContractRule, position: Polarity, relation
   }
   if (relation === 'unrelated') return { severity: 'breaking', reason: 'the old and new types are unrelated' };
   const safe = (relation === 'widened' && position === 'in') || (relation === 'narrowed' && position === 'out');
-  const where = position === 'in' ? 'where callers pass it in' : position === 'out' ? 'where callers read it' : 'where callers both pass it in and read it';
+  const where = position === 'in' ? 'where callers pass it in' : 'where callers read it';
   return safe
     ? { severity: 'non-breaking', reason: `${relation} ${where}, so existing code still compiles` }
     : { severity: 'breaking', reason: `${relation} ${where}, so existing code may stop compiling` };
 }
 
-function memberReason(position: Polarity): string {
-  if (position === 'out') return 'callers only read this type, so existing code still compiles';
-  if (position === 'in') return 'callers build this type, so they must now provide it';
-  return 'callers both build and read this type, so builders must now provide it';
+function memberReason(position: 'in' | 'out'): string {
+  return position === 'out'
+    ? 'callers only read this type, so existing code still compiles'
+    : 'callers build this type, so they must now provide it';
 }
