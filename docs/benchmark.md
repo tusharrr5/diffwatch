@@ -4,9 +4,9 @@ First run of DiffWatch on a real repository, to see where Phase 1 holds up and w
 Every verdict below was checked by hand against the PR's actual diff.
 
 - **Repo:** [sindresorhus/ky](https://github.com/sindresorhus/ky) (HTTP client, ~25 source files, plain TS, `source/index.ts` entry point, tests in `test/*.ts`)
-- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `589549b` (first run) → `0695d5b` (after fixing problems 1–4 and 6) → `f3f380d` (after variance, problem 5), same 8 PRs
+- **ky at:** `3541888` (tag 2.2.0) · **DiffWatch at:** `ce8f947` (first run) → `5d96cd4` (after fixing problems 1–4 and 6) → `7ff3bb2` (after variance, problem 5), same 8 PRs
 - **How:** each PR is a squash-merged commit, analyzed as `--base <sha>~1 --head <sha>`. Clone is `--no-checkout`; nothing in ky was installed or run.
-- **Speed:** 0.7–0.9 s per PR at `589549b`; 0.5–1.1 s after the fixes.
+- **Speed:** 0.7–0.9 s per PR at `ce8f947`; 0.5–1.1 s after the fixes.
 
 ## Results
 
@@ -14,7 +14,7 @@ Verdicts: ✅ right finding · ❌ missed (false negative) · ⚠️ wrong or no
 
 The last column is the rerun after the fixes. Problems 1–6 are rows A–F of the problems table below (1 = A … 6 = F).
 
-| PR | Category | What really changed | Before: what DiffWatch reported (`589549b`) | Before: verdict | After fixes (`0695d5b`) |
+| PR | Category | What really changed | Before: what DiffWatch reported (`ce8f947`) | Before: verdict | After fixes (`5d96cd4`) |
 |---|---|---|---|---|---|
 | [#606](https://github.com/sindresorhus/ky/pull/606) `1f2ad7f` | Public: renamed option | `prefixUrl` option renamed to `prefix`; new `baseUrl` option | **breaking** `KyOptions`: `prefixUrl` removed, `prefix`/`baseUrl` added (optional). **breaking** `NormalizedOptions`: `prefixUrl` removed, `prefix` added. Body-only on `Ky` and `kyOptionKeys`; `InternalOptions` type-changed | ✅ the break is found and correctly called breaking. ❌ the public `Options` interface (which `extends KyOptions` in the same file) is not flagged and `KyOptions` shows **0 consumers**, so users of `Options` are missing. ❌ no tests suggested | ✅ `Options` now reported: **breaking**, indirect via `KyOptions` (problem 2), with 5 consumers and 14 tests (`test/hooks.ts` at distance 1). ✅ `test/retry.ts` no longer a consumer. ✅ `readme.md` no longer untraced. New: `KyOptionsRegistry` (a mapped type over `KyOptions`'s keys) possibly-breaking, indirect: correct, its keys changed |
 | [#801](https://github.com/sindresorhus/ky/pull/801) `5791b66` | Public: signature | `isKyError(e): e is HTTPError \| TimeoutError` widened to `… \| ForceRetryError` | non-breaking **body-only** on `isKyError` | ❌ the signature change was missed: the type predicate is printed as `boolean`, so the widened return type looks unchanged. Right export, wrong rule | ✅ **breaking** `return-type-changed`: `error is HTTPError<unknown> \| TimeoutError` → `… \| ForceRetryError` (problems 3+4). `test/retry.ts` moved from consumers to tests; 14 tests |
@@ -27,11 +27,11 @@ The last column is the rerun after the fixes. Problems 1–6 are rows A–F of t
 
 ### Tally
 
-| | Before (`589549b`) | After (`0695d5b`) |
+| | Before (`ce8f947`) | After (`5d96cd4`) |
 |---|---|---|
 | PRs where the main change was found | 7 / 8 (the miss: #801 type predicate) | **8 / 8** |
 | PRs where the main change got the right rule | 6 / 8 (#801 body-only, #827 hooks as `type-changed`) | **8 / 8** |
-| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) | 7 / 8 at `0695d5b`; **8 / 8** after variance (`f3f380d`) |
+| PRs with zero false "breaking" | 7 / 8 (the wrong one: #781 widened input option) | 7 / 8 at `5d96cd4`; **8 / 8** after variance (`7ff3bb2`) |
 | Docs/test-only PRs correctly silent | 2 / 2 (plus one noisy `untraced` readme entry) | 2 / 2, no noise |
 | PRs where DiffWatch suggested any test | **0 / 6** that changed source | **6 / 6** |
 | Test files wrongly listed as consumers | 3 PRs (`test/retry.ts` in #606, #801, #827) | 0 |
@@ -41,14 +41,14 @@ The last column is the rerun after the fixes. Problems 1–6 are rows A–F of t
 
 | # | Problem | Seen in | Likely fix | Status |
 |---|---|---|---|---|
-| A | **Test files not recognized.** ky's tests are `test/*.ts` (no `.test.` suffix), so none were suggested, and some showed up as *consumers* instead (e.g. `test/retry.ts`) | all source PRs | Also treat files under top-level `test/`, `tests/`, `__tests__/`, `test-d/` folders as tests; later, read the test runner's config | ✅ fixed (problem 1, `2dbd67a`, decision #26) |
-| B | **Impact stops at the file boundary.** An export that uses a changed export *in the same file* isn't followed: `Options extends KyOptions`, `validateAndMerge` calls `deepMerge` | #606, #781, #867 | Extend the internal-helper idea (decision #5) to exported dependents: when export X changes, also walk from same-file exports that reference X | ✅ fixed (problem 2, `f3422c8`, decision #28) |
-| C | **Function-type aliases compared as plain text.** `type Hook = (state) => …` falls into `type-changed` (possibly-breaking) instead of the function rules | #827 | In `signature.ts`, treat a type alias whose type node is a function type like a function | ✅ fixed (problems 3+4, `0695d5b`, decision #29) |
-| D | **Type predicates printed as `boolean`.** `e is A \| B` → `e is A \| B \| C` looks like no change | #801 | Print the return type from the signature's type predicate when there is one | ✅ fixed (problems 3+4, `0695d5b`, decision #29) |
-| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) | ✅ fixed (problem 5, `1a8fba9` + `55092f9` + `f3f380d`, decision #30): input/output from a walk over written types, widened/narrowed from the type checker; a type used both ways gets possibly-breaking with the reason |
-| F | **Docs files reported as untraced.** `readme.md` can't affect code | #606, #781, #827, #852 | Ignore `*.md` (or list docs separately) instead of marking them untraced | ✅ fixed (problem 6, `48976d0`, decision #25) |
+| A | **Test files not recognized.** ky's tests are `test/*.ts` (no `.test.` suffix), so none were suggested, and some showed up as *consumers* instead (e.g. `test/retry.ts`) | all source PRs | Also treat files under top-level `test/`, `tests/`, `__tests__/`, `test-d/` folders as tests; later, read the test runner's config | ✅ fixed (problem 1, `9594fe0`, decision #26) |
+| B | **Impact stops at the file boundary.** An export that uses a changed export *in the same file* isn't followed: `Options extends KyOptions`, `validateAndMerge` calls `deepMerge` | #606, #781, #867 | Extend the internal-helper idea (decision #5) to exported dependents: when export X changes, also walk from same-file exports that reference X | ✅ fixed (problem 2, `c8ce0d1`, decision #28) |
+| C | **Function-type aliases compared as plain text.** `type Hook = (state) => …` falls into `type-changed` (possibly-breaking) instead of the function rules | #827 | In `signature.ts`, treat a type alias whose type node is a function type like a function | ✅ fixed (problems 3+4, `5d96cd4`, decision #29) |
+| D | **Type predicates printed as `boolean`.** `e is A \| B` → `e is A \| B \| C` looks like no change | #801 | Print the return type from the signature's type predicate when there is one | ✅ fixed (problems 3+4, `5d96cd4`, decision #29) |
+| E | **Severity ignores direction.** Widening an *input* type (options) is safe; adding members to an *output* type (hook state) is safe; both were flagged | #781, #827 | Revisit decision #15: classify by whether the type flows in (params/options) or out (return values) | ✅ fixed (problem 5, `b575886` + `be8a7f0` + `7ff3bb2`, decision #30): input/output from a walk over written types, widened/narrowed from the type checker; a type used both ways gets possibly-breaking with the reason |
+| F | **Docs files reported as untraced.** `readme.md` can't affect code | #606, #781, #827, #852 | Ignore `*.md` (or list docs separately) instead of marking them untraced | ✅ fixed (problem 6, `36d8065`, decision #25) |
 
-## Variance rerun (`f3f380d`)
+## Variance rerun (`7ff3bb2`)
 
 Same 8 PRs after building problem 5 (decision #30), including the rule that a one-way-safe change to a type used **both** ways is possibly-breaking:
 
@@ -79,4 +79,4 @@ pnpm build
 pnpm diffwatch analyze --repo /tmp/ky --base 1f2ad7f~1 --head 1f2ad7f
 ```
 
-The 8 PR SHAs: `1f2ad7f 5791b66 84ff3b9 ecdd45e 836feb4 06375ef 6d12e2d b324279`. For the before → after column, both `589549b` and `0695d5b` were built and run with `--json` on each.
+The 8 PR SHAs: `1f2ad7f 5791b66 84ff3b9 ecdd45e 836feb4 06375ef 6d12e2d b324279`. For the before → after column, both `ce8f947` and `5d96cd4` were built and run with `--json` on each.
