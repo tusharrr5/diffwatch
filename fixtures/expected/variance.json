@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "variance-before", "sha": "507c307e9a18ce9be82518841059315afd18e2d6" },
+  "head": { "ref": "variance", "sha": "88b4eefb6726dabe380b4cbc9697d5818140b8fb" },
+  "findings": [
+    {
+      "id": "src/lib/request.ts#RequestOptions",
+      "export": {
+        "file": "src/lib/request.ts",
+        "name": "RequestOptions",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ retries?: number; throwOnError?: boolean }",
+        "headSignature": "{ retries?: number; throwOnError?: boolean | ((status: number) => boolean) }"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "member-type-changed",
+          "severity": "non-breaking",
+          "detail": "member `throwOnError` changed from `throwOnError?: boolean` to `throwOnError?: boolean | ((status: number) => boolean)`; widened where callers pass it in, so existing code still compiles"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/request.ts#ResponseHook",
+      "export": {
+        "file": "src/lib/request.ts",
+        "name": "ResponseHook",
+        "kind": "type",
+        "status": "modified",
+        "indirectVia": ["ResponseInfo"],
+        "baseSignature": "(info: ResponseInfo) => void",
+        "headSignature": "(info: ResponseInfo) => void"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `ResponseInfo`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/request.ts#ResponseInfo",
+      "export": {
+        "file": "src/lib/request.ts",
+        "name": "ResponseInfo",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ status: number }",
+        "headSignature": "{ status: number; url: string }"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "member-added-required",
+          "severity": "non-breaking",
+          "detail": "required member `url: string` was added; callers only read this type, so existing code still compiles"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/request.ts#request",
+      "export": {
+        "file": "src/lib/request.ts",
+        "name": "request",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(url: string, options?: RequestOptions, onResponse?: ResponseHook) => ResponseInfo",
+        "headSignature": "(url: string, options?: RequestOptions, onResponse?: ResponseHook) => ResponseInfo"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/request.ts#statusText",
+      "export": {
+        "file": "src/lib/request.ts",
+        "name": "statusText",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(code: number) => string",
+        "headSignature": "(code: 200 | 404) => \"OK\" | \"Not Found\""
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "param-type-changed",
+          "severity": "breaking",
+          "detail": "parameter `code` type changed from `number` to `200 | 404`"
+        },
+        {
+          "rule": "return-type-changed",
+          "severity": "non-breaking",
+          "detail": "return type changed from `string` to `\"OK\" | \"Not Found\"`; narrowed where callers read it, so existing code still compiles"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 4, "filesChanged": 1 }
+}

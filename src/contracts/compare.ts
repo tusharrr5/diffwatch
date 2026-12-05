@@ -2,12 +2,20 @@
 // Takes: the TouchedExport[] of ONE file (from stage 2). Returns: ChangedExport + ContractChange[]
 // for every export that really changed. Comment-only edits and newly added exports return nothing.
 // A second pass adds INDIRECT findings: same-file exports that use one that changed.
+// Given a VarianceContext, type changes are judged by which way data flows (decision #30).
+import type { ts } from 'ts-morph';
+import type { Declaration } from '../symbols/declarations.js';
 import type { ChangedExport, ContractChange, ContractRule, Severity } from '../types.js';
 import type { TouchedExport } from '../symbols/changedExports.js';
 import { codeDiffers } from '../symbols/tokens.js';
+import { flip, type Polarity } from './polarity.js';
 import { printMember, printSignature, signatureOf, type Signature } from './signature.js';
+import { relate, varianceVerdict } from './variance.js';
 
-/** Every rule has one fixed severity, so the classification is easy to read and to test. */
+/**
+ * Every rule has one DEFAULT severity. With variance, the type rules and `member-added-required`
+ * can move away from it when the direction of data flow is known (see variance.ts).
+ */
 export const RULE_SEVERITY: Record<ContractRule, Severity> = {
   'export-removed': 'breaking',
   'export-renamed': 'breaking',
@@ -31,7 +39,18 @@ export const RULE_SEVERITY: Record<ContractRule, Severity> = {
 
 export type ContractResult = { export: ChangedExport; changes: ContractChange[] };
 
-export function compareContracts(touchedInFile: TouchedExport[]): ContractResult[] {
+/** What stage 3 needs to judge type changes by variance. Without it, every rule keeps its default. */
+export type VarianceContext = {
+  /** Which way data flows through this export (from its BASE declaration). */
+  polarityOf(declaration: Declaration): Polarity;
+  /** The same export parsed from the base text but inside the HEAD program, so types are comparable. */
+  baseCopy(name: string): Declaration | undefined;
+};
+
+/** Per export: its position, the base types (from the base copy) and the checker that owns them. */
+type Judge = { position: Polarity; baseTypes: Signature | undefined; checker: ts.TypeChecker };
+
+export function compareContracts(touchedInFile: TouchedExport[], variance?: VarianceContext): ContractResult[] {
   const renames = findRename(touchedInFile);
   const results: ContractResult[] = [];
   for (const touched of touchedInFile) {
@@ -57,13 +76,23 @@ export function compareContracts(touchedInFile: TouchedExport[]): ContractResult
     }
 
     const headSignature = signatureOf(touched.head);
-    const changes = compareSignatures(baseSignature, headSignature);
+    const changes = compareSignatures(baseSignature, headSignature, judgeFor(touched, variance));
     if (changes.length === 0) changes.push(...behaviourChanges(touched));
     if (changes.length > 0) {
       results.push({ export: changedExport(touched, 'modified', baseSignature, printSignature(headSignature)), changes });
     }
   }
-  return [...results, ...indirectResults(touchedInFile, results)];
+  return [...results, ...indirectResults(touchedInFile, results, variance)];
+}
+
+function judgeFor(touched: TouchedExport, variance: VarianceContext | undefined): Judge | undefined {
+  if (variance === undefined || touched.base === undefined || touched.head === undefined) return undefined;
+  const copy = variance.baseCopy(touched.name);
+  return {
+    position: variance.polarityOf(touched.base),
+    baseTypes: copy === undefined ? undefined : signatureOf(copy),
+    checker: touched.head.nodes[0]!.getProject().getTypeChecker().compilerObject,
+  };
 }
 
 /**
@@ -72,7 +101,7 @@ export function compareContracts(touchedInFile: TouchedExport[]): ContractResult
  * loses a member when KyOptions does. If it didn't change, they get `uses-changed-export`.
  * Decision #28.
  */
-function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[]): ContractResult[] {
+function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[], variance?: VarianceContext): ContractResult[] {
   const reported = new Set(direct.map((result) => result.export.name));
   // A renamed export is used under its NEW name at head.
   const changed = new Set(direct.flatMap((result) => [result.export.name, ...(result.export.newName ? [result.export.newName] : [])]));
@@ -96,7 +125,7 @@ function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[
     if (via.length === 0) continue;
     const baseSignature = signatureOf(touched.base!);
     const headSignature = signatureOf(touched.head!);
-    const changes = compareSignatures(baseSignature, headSignature);
+    const changes = compareSignatures(baseSignature, headSignature, judgeFor(touched, variance));
     if (changes.length === 0) {
       const list = via.map((name) => `\`${name}\``).join(', ');
       changes.push(change('uses-changed-export', `uses ${list}, which changed in this PR; the signature is the same`));
@@ -153,18 +182,24 @@ function findRename(touched: TouchedExport[]): Map<string, TouchedExport> {
   return sameKind && sameShape ? new Map([[oldOne.name, newOne]]) : new Map();
 }
 
-function compareSignatures(base: Signature, head: Signature): ContractChange[] {
-  if (base.kind === 'function' && head.kind === 'function') return compareFunctions(base, head);
-  if (base.kind === 'object' && head.kind === 'object') return compareObjects(base, head);
+/** Text decides WHETHER something changed; `judge` (if any) decides how bad it is. */
+function compareSignatures(base: Signature, head: Signature, judge?: Judge): ContractChange[] {
+  if (base.kind === 'function' && head.kind === 'function') return compareFunctions(base, head, judge);
+  if (base.kind === 'object' && head.kind === 'object') return compareObjects(base, head, judge);
   const before = printSignature(base);
   const after = printSignature(head);
-  return before === after ? [] : [change('type-changed', `type changed from \`${before}\` to \`${after}\``)];
+  if (before === after) return [];
+  const baseType = judge?.baseTypes?.kind === 'value' ? judge.baseTypes.typeRef : undefined;
+  const headType = head.kind === 'value' ? head.typeRef : undefined;
+  return [judged('type-changed', `type changed from \`${before}\` to \`${after}\``, judge, judge?.position, baseType, headType)];
 }
 
 function compareFunctions(
   base: Extract<Signature, { kind: 'function' }>,
   head: Extract<Signature, { kind: 'function' }>,
+  judge?: Judge,
 ): ContractChange[] {
+  const baseTypes = judge?.baseTypes?.kind === 'function' ? judge.baseTypes : undefined;
   const changes: ContractChange[] = [];
   // Parameters are matched by position: callers pass arguments by position, not by name.
   for (let i = 0; i < Math.max(base.params.length, head.params.length); i++) {
@@ -179,14 +214,17 @@ function compareFunctions(
         : change('param-added-required', `required parameter \`${after.name}: ${after.type}\` was added`));
     } else if (before && after) {
       if (before.type !== after.type) {
-        changes.push(change('param-type-changed', `parameter \`${after.name}\` type changed from \`${before.type}\` to \`${after.type}\``));
+        // Callers SUPPLY arguments, so a parameter flows the opposite way to the function itself.
+        const detail = `parameter \`${after.name}\` type changed from \`${before.type}\` to \`${after.type}\``;
+        changes.push(judged('param-type-changed', detail, judge, flip(judge?.position ?? 'unknown'), baseTypes?.params[i]?.typeRef, after.typeRef));
       }
       if (before.optional && !after.optional) changes.push(change('param-made-required', `parameter \`${after.name}\` is now required`));
       if (!before.optional && after.optional) changes.push(change('param-made-optional', `parameter \`${after.name}\` is now optional`));
     }
   }
   if (base.returnType !== head.returnType) {
-    changes.push(change('return-type-changed', `return type changed from \`${base.returnType}\` to \`${head.returnType}\``));
+    const detail = `return type changed from \`${base.returnType}\` to \`${head.returnType}\``;
+    changes.push(judged('return-type-changed', detail, judge, judge?.position, baseTypes?.returnTypeRef, head.returnTypeRef));
   }
   return changes;
 }
@@ -194,7 +232,9 @@ function compareFunctions(
 function compareObjects(
   base: Extract<Signature, { kind: 'object' }>,
   head: Extract<Signature, { kind: 'object' }>,
+  judge?: Judge,
 ): ContractChange[] {
+  const baseTypes = judge?.baseTypes?.kind === 'object' ? new Map(judge.baseTypes.members.map((m) => [m.name, m])) : undefined;
   const changes: ContractChange[] = [];
   const headByName = new Map(head.members.map((m) => [m.name, m]));
   const baseNames = new Set(base.members.map((m) => m.name));
@@ -203,14 +243,19 @@ function compareObjects(
     if (after === undefined) {
       changes.push(change('member-removed', `member \`${before.name}\` was removed`));
     } else if (printMember(before) !== printMember(after)) {
-      changes.push(change('member-type-changed', `member \`${before.name}\` changed from \`${printMember(before)}\` to \`${printMember(after)}\``));
+      const detail = `member \`${before.name}\` changed from \`${printMember(before)}\` to \`${printMember(after)}\``;
+      // typeRef leaves out the `undefined` of `x?:`, so if only `?` changed the types look equal:
+      // then don't judge by variance and keep the default severity.
+      const sameOptional = before.optional === after.optional;
+      const baseType = sameOptional ? baseTypes?.get(before.name)?.typeRef : undefined;
+      changes.push(judged('member-type-changed', detail, judge, judge?.position, baseType, after.typeRef));
     }
   }
   for (const after of head.members) {
     if (baseNames.has(after.name)) continue;
     changes.push(after.optional
       ? change('member-added-optional', `optional member \`${after.name}: ${after.type}\` was added`)
-      : change('member-added-required', `required member \`${after.name}: ${after.type}\` was added`));
+      : judged('member-added-required', `required member \`${after.name}: ${after.type}\` was added`, judge, judge?.position));
   }
   return changes;
 }
@@ -236,4 +281,23 @@ function behaviourChanges(touched: TouchedExport): ContractChange[] {
 
 function change(rule: ContractRule, detail: string): ContractChange {
   return { rule, severity: RULE_SEVERITY[rule], detail };
+}
+
+/**
+ * A change whose severity may depend on variance. The reason is added to the detail only when
+ * variance moved the severity away from the rule's default, so a reader sees why.
+ */
+function judged(
+  rule: ContractRule,
+  detail: string,
+  judge: Judge | undefined,
+  position: Polarity | undefined,
+  before?: ts.Type,
+  after?: ts.Type,
+): ContractChange {
+  if (judge === undefined || position === undefined) return change(rule, detail);
+  const relation = before !== undefined && after !== undefined ? relate(judge.checker, before, after) : undefined;
+  const verdict = varianceVerdict(rule, position, relation);
+  if (verdict === undefined || verdict.severity === RULE_SEVERITY[rule]) return change(rule, detail);
+  return { rule, severity: verdict.severity, detail: `${detail}; ${verdict.reason}` };
 }

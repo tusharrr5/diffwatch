@@ -1,6 +1,7 @@
 // Loads the analyzed repo, as it was at one commit, into an in-memory TypeScript project.
 // Takes: repo path and a commit SHA. Returns: a Snapshot (ts-morph Project + list of code files).
 // Files come from git's object store, so the target repo is never checked out or executed.
+import { posix } from 'node:path';
 import { Project, ts, type CompilerOptions, type SourceFile } from 'ts-morph';
 import { isCodeFile } from '../git/categorize.js';
 import { listFiles, readFiles } from '../git/readAtRef.js';
@@ -69,4 +70,16 @@ export function toRepoPath(virtualPath: string): string | undefined {
 
 export function getSourceFile(snapshot: Snapshot, repoPath: string): SourceFile | undefined {
   return snapshot.project.getSourceFile(toVirtualPath(repoPath));
+}
+
+/**
+ * Adds the BASE text of a changed file to the HEAD program, next to the head file
+ * (`src/a.ts` -> `src/a.__diffwatch_base__.ts`), so its relative imports resolve the same way.
+ * Types from two programs can't be compared; inside one program the checker can tell whether
+ * the old type fits the new one (decision #30). Nothing imports the copy, so head files are unaffected.
+ */
+export function addBaseCopy(head: Snapshot, repoPath: string, baseText: string): SourceFile {
+  const extension = /(\.d)?\.[cm]?[jt]sx?$/.exec(repoPath)?.[0] ?? '';
+  const copyPath = `${repoPath.slice(0, repoPath.length - extension.length)}.__diffwatch_base__${extension}`;
+  return head.project.createSourceFile(toVirtualPath(posix.normalize(copyPath)), baseText, { overwrite: true });
 }

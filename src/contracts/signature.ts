@@ -5,13 +5,18 @@
 import { Node, ts, type Signature as TsSignature, type Symbol as TsSymbol } from 'ts-morph';
 import type { Declaration } from '../symbols/declarations.js';
 
-export type Param = { name: string; type: string; optional: boolean; rest: boolean };
-export type Member = { name: string; type: string; optional: boolean };
+/**
+ * `typeRef` is the checker's type behind the printed `type`. Text decides WHETHER something
+ * changed; the type lets variance.ts ask HOW (widened or narrowed). Only comparable inside
+ * one program, so stage 3 takes it from the base copy in the head program (decision #30).
+ */
+export type Param = { name: string; type: string; optional: boolean; rest: boolean; typeRef?: ts.Type };
+export type Member = { name: string; type: string; optional: boolean; typeRef?: ts.Type };
 
 export type Signature =
-  | { kind: 'function'; params: Param[]; returnType: string }
+  | { kind: 'function'; params: Param[]; returnType: string; returnTypeRef?: ts.Type }
   | { kind: 'object'; members: Member[] }
-  | { kind: 'value'; type: string };
+  | { kind: 'value'; type: string; typeRef?: ts.Type };
 
 export function signatureOf(declaration: Declaration): Signature {
   const node = declaration.nodes[0]!;
@@ -30,7 +35,8 @@ export function signatureOf(declaration: Declaration): Signature {
   }
   if (Node.isTypeAliasDeclaration(node)) {
     // InTypeAlias prints the aliased type itself (`string | number`) instead of the alias name.
-    return { kind: 'value', type: node.getTypeNodeOrThrow().getType().getText(node, ts.TypeFormatFlags.InTypeAlias) };
+    const type = node.getTypeNodeOrThrow().getType();
+    return { kind: 'value', type: type.getText(node, ts.TypeFormatFlags.InTypeAlias), typeRef: type.compilerType };
   }
   if (Node.isClassDeclaration(node)) return { kind: 'object', members: propertyMembers(node, true) };
   if (Node.isEnumDeclaration(node)) {
@@ -79,26 +85,39 @@ function functionSignature(signature: TsSignature, enclosing: Node): Signature {
   const params = signature.getParameters().map((symbol) => {
     const declaration = symbol.getValueDeclaration();
     if (!Node.isParameterDeclaration(declaration)) {
-      return { name: symbol.getName(), type: symbol.getTypeAtLocation(enclosing).getText(enclosing), optional: false, rest: false };
+      const type = symbol.getTypeAtLocation(enclosing);
+      return { name: symbol.getName(), type: type.getText(enclosing), optional: false, rest: false, typeRef: type.compilerType };
     }
     // Use the written annotation when there is one: for `x?: string` the checker would
     // otherwise report `string | undefined`, mixing optionality into the type.
     const typeNode = declaration.getTypeNode();
-    const type = (typeNode ? typeNode.getType() : declaration.getType()).getText(enclosing);
-    return { name: symbol.getName(), type, optional: declaration.isOptional(), rest: declaration.isRestParameter() };
+    const type = typeNode ? typeNode.getType() : declaration.getType();
+    return {
+      name: symbol.getName(),
+      type: type.getText(enclosing),
+      optional: declaration.isOptional(),
+      rest: declaration.isRestParameter(),
+      typeRef: type.compilerType,
+    };
   });
-  return { kind: 'function', params, returnType: returnTypeText(signature, enclosing) };
+  const { text, typeRef } = returnTypeOf(signature, enclosing);
+  return { kind: 'function', params, returnType: text, ...(typeRef !== undefined && { returnTypeRef: typeRef }) };
 }
 
 /**
  * `value is A | B` for a type guard: its return type alone is just `boolean`, which would hide
  * a widened or narrowed predicate. Same for `asserts value is A`.
  */
-function returnTypeText(signature: TsSignature, enclosing: Node): string {
+function returnTypeOf(signature: TsSignature, enclosing: Node): { text: string; typeRef?: ts.Type } {
   const checker = enclosing.getProject().getTypeChecker().compilerObject;
   const predicate = checker.getTypePredicateOfSignature(signature.compilerSignature);
-  if (predicate !== undefined) return checker.typePredicateToString(predicate, enclosing.compilerNode, TYPE_FORMAT);
-  return signature.getReturnType().getText(enclosing);
+  if (predicate !== undefined) {
+    // For variance, a guard's "return type" is the type it narrows to (`asserts x` has none).
+    const text = checker.typePredicateToString(predicate, enclosing.compilerNode, TYPE_FORMAT);
+    return predicate.type === undefined ? { text } : { text, typeRef: predicate.type };
+  }
+  const type = signature.getReturnType();
+  return { text: type.getText(enclosing), typeRef: type.compilerType };
 }
 
 /** `{ (a: string) => string; (a: number) => number }`: each overload, printed like a function. */
@@ -106,11 +125,12 @@ function overloadSignature(node: Node): Signature {
   const signatures = node.getType().getCallSignatures();
   if (signatures.length < 2) return valueSignature(node);
   const printed = signatures.map((signature) => printSignature(functionSignature(signature, node)));
-  return { kind: 'value', type: `{ ${printed.join('; ')} }` };
+  return { kind: 'value', type: `{ ${printed.join('; ')} }`, typeRef: node.getType().compilerType };
 }
 
 function valueSignature(node: Node): Signature {
-  return { kind: 'value', type: node.getType().getText(node) };
+  const type = node.getType();
+  return { kind: 'value', type: type.getText(node), typeRef: type.compilerType };
 }
 
 /**
@@ -125,25 +145,28 @@ function propertyMembers(node: Node, publicOnly = false): Member[] {
     name: calls.length === 1 ? '(call)' : `(call ${i + 1})`,
     type: printSignature(functionSignature(signature, node)),
     optional: false,
+    // No typeRef: TypeScript has no public API to turn one signature into a function type,
+    // so a changed `(call)` keeps its rule's fixed severity.
   }));
   return [...callMembers, ...type
     .getProperties()
     .filter((property) => !publicOnly || isPublic(property))
-    .map((property) => ({
-      name: property.getName(),
-      type: memberType(property, node),
-      optional: property.isOptional(),
-    }))];
+    .map((property) => {
+      const type = memberType(property, node);
+      return { name: property.getName(), type: type.getText(node), optional: property.isOptional(), typeRef: type.compilerType };
+    })];
 }
 
-function memberType(property: TsSymbol, enclosing: Node): string {
+/** The written annotation when there is one (so `x?: string` isn't `string | undefined`), else the checker's type. */
+function memberType(property: TsSymbol, enclosing: Node) {
   const declaration = property.getDeclarations()[0];
   if (Node.isPropertySignature(declaration) || Node.isPropertyDeclaration(declaration)) {
     const typeNode = declaration.getTypeNode();
-    if (typeNode) return typeNode.getType().getText(enclosing);
+    if (typeNode) return typeNode.getType();
   }
-  return property.getTypeAtLocation(enclosing).getText(enclosing);
+  return property.getTypeAtLocation(enclosing);
 }
+
 
 function isPublic(property: TsSymbol): boolean {
   const declaration = property.getDeclarations()[0];

@@ -37,6 +37,8 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
 | | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
 | 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text; anything callable is read from the checker's call signature, incl. type predicates |
+| | `src/contracts/polarity.ts` | base snapshot, isTest | `PolarityMap`: is each exported type an input, output, both or unknown |
+| | `src/contracts/variance.ts` | position + old/new types | widened/narrowed/equivalent/unrelated, and the severity table |
 | | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table; a second pass adds **indirect** findings for same-file exports that use a changed one |
 | 4 Consumers | `src/graph/resolve.ts` | snapshot | `(fromFile, specifier) → file` using TypeScript's resolver |
 | | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
@@ -55,6 +57,7 @@ All shared data shapes are in `src/types.ts`.
 
 - **Two snapshots, one graph.** Base and head are both loaded (stage 2 and 3 need both versions of a file), but the import graph is built only from **base**: that's where the code that depended on the old contract lives (decision #9, #23).
 - **Tests are decided once, from base.** `loadTestMatcher` runs before stage 1; the same `isTest` is used to categorize changed files, to keep tests out of consumers, and to pick tests in stage 5.
+- **Variance needs one program.** Before stage 3, `analyze.ts` adds each changed file's base text to the head program (`addBaseCopy` in `snapshot.ts`), so old and new types can be compared with `isTypeAssignableTo`. All copies are added first, so the head program is rebuilt once.
 - **The checker is used only on changed exports.** Building the program parses every file, but types are only asked for the exports stage 2 flagged. No `findReferences`.
 - **Determinism** comes from: sorted file lists, sorted graph edges, a total order on paths (`paths.ts`), and one final `sortReport`.
 
@@ -69,6 +72,7 @@ All shared data shapes are in `src/types.ts`.
 | `test/contracts.test.ts` | stage 3, on the fixture and on small before/after snippets |
 | `test/graph.test.ts` | stage 4, incl. renaming re-exports, namespace imports, cycles |
 | `test/impact.test.ts` | stage 5 |
+| `test/variance.test.ts` | polarity of fixture types, the variance table |
 | `test/testFiles.test.ts` | test-file detection: globs, reading runner configs |
 | `test/analyze.test.ts` | end to end: every `fixtures/expected/<tag>.json` matches exactly; repeated runs are byte-identical |
 

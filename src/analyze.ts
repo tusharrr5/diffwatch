@@ -1,7 +1,8 @@
 // Runs the whole pipeline: diff -> symbols -> contracts -> consumers -> tests -> report.
 // Takes: repo path and two refs. Returns: a sorted, deterministic Report.
 // This is the only file that knows about every stage; each stage only knows its own input and output.
-import { compareContracts, type ContractResult } from './contracts/compare.js';
+import { compareContracts, type ContractResult, type VarianceContext } from './contracts/compare.js';
+import { computePolarity, polarityOf, type PolarityMap } from './contracts/polarity.js';
 import { globalImpactReason } from './git/categorize.js';
 import { diffCommits } from './git/diff.js';
 import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
@@ -9,10 +10,11 @@ import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
 import { findDirectImporters, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
 import { findTests } from './impact/tests.js';
-import { getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
+import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
 import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
 import { sortReport, worstSeverity } from './report/sort.js';
 import { findTouchedExports } from './symbols/changedExports.js';
+import { fileDeclarations } from './symbols/declarations.js';
 import type { Consumer, FileChange, Finding, Report } from './types.js';
 
 export type AnalyzeOptions = { repo: string; base: string; head: string };
@@ -38,13 +40,19 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   const changeAtBase = new Map<string, FileChange>();
   for (const change of changes) changeAtBase.set(change.oldPath ?? change.path, change);
 
+  // For stage 3's variance check: which way data flows through each type (from base, like the
+  // graph), and a copy of every changed file's base text inside the head program. All copies
+  // are added before any type is asked for, so the head program is rebuilt only once.
+  const polarity = computePolarity(baseSnapshot, isTest);
+  const sourceChanges = changes.filter((change) => change.category === 'source');
+  const variances = new Map(sourceChanges.map((change) => [change.path, varianceFor(change, baseSnapshot, headSnapshot, polarity)]));
+
   const findings: Finding[] = [];
-  for (const change of changes) {
-    if (change.category !== 'source') continue;
+  for (const change of sourceChanges) {
     const basePath = change.oldPath ?? change.path;
     // Stages 2 and 3
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
-    for (const result of compareContracts(touched)) {
+    for (const result of compareContracts(touched, variances.get(change.path))) {
       // Stages 4 and 5
       findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest }));
     }
@@ -68,6 +76,22 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   };
   // Stage 6 (formatting) happens in report/text.ts and report/json.ts.
   return sortReport(report);
+}
+
+/** Adds the base copy of one changed file to the head program and returns its VarianceContext. */
+function varianceFor(change: FileChange, base: Snapshot, head: Snapshot, polarity: PolarityMap): VarianceContext {
+  const baseFile = getSourceFile(base, change.oldPath ?? change.path);
+  const copy = baseFile && getSourceFile(head, change.path) ? addBaseCopy(head, change.path, baseFile.getFullText()) : undefined;
+  let copyExports: ReturnType<typeof fileDeclarations>['exports'] | undefined;
+  return {
+    polarityOf: (declaration) => polarityOf(polarity, declaration),
+    // Read lazily: by then every copy is in the program, so it is built only once.
+    baseCopy: (name) => {
+      if (copy === undefined) return undefined;
+      copyExports ??= fileDeclarations(copy).exports;
+      return copyExports.get(name);
+    },
+  };
 }
 
 /** What every finding is looked up in; built once per analysis. */

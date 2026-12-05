@@ -23,8 +23,8 @@
         },
         {
           "rule": "member-added-required",
-          "severity": "possibly-breaking",
-          "detail": "required member `currencyCode: string` was added"
+          "severity": "breaking",
+          "detail": "required member `currencyCode: string` was added; callers build this type, so they must now provide it"
         }
       ],
       "consumers": [
@@ -69,8 +69,8 @@
         },
         {
           "rule": "member-added-required",
-          "severity": "possibly-breaking",
-          "detail": "required member `currencyCode: string` was added"
+          "severity": "breaking",
+          "detail": "required member `currencyCode: string` was added; callers build this type, so they must now provide it"
         }
       ],
       "consumers": [],

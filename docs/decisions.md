@@ -92,7 +92,7 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 
 - **Decision:** `RULE_SEVERITY` in `src/contracts/compare.ts` maps each rule to one severity. Three rules were added while building: `param-made-required` (breaking), `param-made-optional` (non-breaking) and `type-changed` (possibly-breaking, for type aliases and values whose shape isn't a function or object).
 - **Why:** A fixed table is easy to read, test and explain. A changed parameter or return type is always `breaking`, even when it only narrows or widens safely (e.g. `number` → `1 | 2` as a return type).
-- **Revisit if:** real PRs show many false "breaking" results from safe narrowing/widening (then check assignability with the type checker).
+- **Revisit if:** real PRs show many false "breaking" results from safe narrowing/widening (then check assignability with the type checker). **Done in decision #30:** the table is now the default, and variance can override it.
 
 ### 16. Newly added exports produce no finding
 
@@ -177,3 +177,14 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `signature.ts` asks the checker for the export's call signatures. Exactly one call signature and no properties → compared with the function rules, whether it is a `function`, an arrow `const`, a `const f: Hook = ...` or a `type Hook = (state) => void`. A type guard's return is its predicate (`value is A | B`, `asserts x is T`), not `boolean`. Overloads are printed as the list of their signatures (`{ (a: string) => string; (a: number) => number }`) and compared as one type. Callable object types get one `(call)` member per call signature. Updates decision #12's "Revisit if".
 - **Why:** On ky, `isKyError`'s widened predicate printed as `boolean` (missed), and the 4 hook aliases were compared as plain text (`type-changed`, possibly-breaking) even though they lost parameters. The printed text of a typed const (`RequestHook`) hid its real signature too. The checker already knows the real call signature; asking it is simpler and covers every way of writing one.
 - **Revisit if:** generic signatures produce noisy diffs (type parameter renames), or overloads need per-overload rules instead of one `type-changed`.
+
+### 30. Type changes are judged by variance: which way data flows
+
+- **Decision:** `RULE_SEVERITY` is now each rule's *default*. For `param-type-changed`, `return-type-changed`, `member-type-changed`, `type-changed` and `member-added-required`, stage 3 replaces it when two things are known:
+  1. **Position** (`polarity.ts`): one walk over the written type annotations of every exported value in non-test files at base. Exported values are outputs; a function parameter flips the direction, a return type keeps it; a named type takes the direction of every place it's used, and passes it on to its members and `extends`. Used both ways = `both`; never used = `unknown`.
+  2. **Relation** (`variance.ts`): the checker's `isTypeAssignableTo` both ways gives widened / narrowed / equivalent / unrelated. Base and head are separate programs, so the base text of each changed file is added to the head program as a sibling (`a.__diffwatch_base__.ts`) and compared there.
+
+  Table: input + widened, output + narrowed, and equivalent → non-breaking; the opposite, unrelated or `both` → breaking. A new required member is breaking for inputs, non-breaking for outputs. Unknown position or no types → the default. The reason is appended to `detail` only when variance moved the severity away from the default. This replaces decision #15's "a changed type is always breaking".
+- **Why:** On ky, widening the `throwHttpErrors` *option* was called breaking (#781), and adding members to hook *state* that users only read was called possibly-breaking (#827). Data direction is what decides whether old code still compiles. Using the checker's own assignability gets unions, literals and function types right without hand-written rules. Polarity uses only written annotations and symbol lookup (no `findReferences`, no inferred types), so it stays one cheap pass.
+- **Known approximations:** generic type arguments keep the outer direction (`Promise<T>` is right, `(x: T) => void` inside a generic isn't); exports without written types (e.g. `export default createInstance()`) add no polarity; a base copy's imports resolve to the *head* versions of other changed files; changing only `?` on a member keeps the default; `(call)` members and enums keep their defaults.
+- **Revisit if:** many findings stay `unknown` on real repos (then infer types of unannotated exported values with the checker), or generic containers produce wrong verdicts.

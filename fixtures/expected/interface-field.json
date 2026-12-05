@@ -13,12 +13,12 @@
         "baseSignature": "{ id: string; name: string }",
         "headSignature": "{ id: string; name: string; email: string }"
       },
-      "severity": "possibly-breaking",
+      "severity": "breaking",
       "changes": [
         {
           "rule": "member-added-required",
-          "severity": "possibly-breaking",
-          "detail": "required member `email: string` was added"
+          "severity": "breaking",
+          "detail": "required member `email: string` was added; callers build this type, so they must now provide it"
         }
       ],
       "consumers": [
@@ -59,5 +59,5 @@
   ],
   "globalImpact": [],
   "untraced": [],
-  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 0, "filesChanged": 1 }
+  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
 }
