@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "internal-helper", "sha": "35c65c7a5ab265c6777b6c341047ae905aba0f13" },
+  "findings": [
+    {
+      "id": "src/lib/math.ts#average",
+      "export": {
+        "file": "src/lib/math.ts",
+        "name": "average",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(values: number[]) => number",
+        "headSignature": "(values: number[]) => number"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "internal-helper-changed",
+          "severity": "non-breaking",
+          "detail": "internal helper `roundTo` changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": [
+        {
+          "file": "test/math.test.ts",
+          "path": [
+            { "file": "src/lib/math.ts", "name": "average", "role": "origin" },
+            { "file": "test/math.test.ts", "name": "average", "role": "importer", "specifier": "../src/lib/math" }
+          ],
+          "status": "needs-review",
+          "distance": 1
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 1 }
+}

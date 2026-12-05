@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "css-change", "sha": "4ffa4727a831bc6bd61e7f9944a5e7388274bcee" },
+  "findings": [],
+  "globalImpact": [],
+  "untraced": [
+    {
+      "file": "src/styles.css",
+      "reason": "non-JS file changed: what uses it cannot be traced"
+    }
+  ],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
+}

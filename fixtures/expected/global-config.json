@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "global-config", "sha": "51d369d97045c5f97f1bbec2403d2f1d2ced60ea" },
+  "findings": [],
+  "globalImpact": [
+    {
+      "file": "package.json",
+      "reason": "package manifest changed: can affect how every file is resolved, built or run"
+    }
+  ],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
+}

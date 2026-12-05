@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "comment-only", "sha": "6165e702dd28af0e6dce323ba4857d8cc15b8825" },
+  "findings": [],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
+}

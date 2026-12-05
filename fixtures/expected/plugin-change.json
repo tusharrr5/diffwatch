@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "plugin-change", "sha": "013b91331a7ab4e0024152dfceec1cedc76b0aa4" },
+  "findings": [
+    {
+      "id": "src/plugins/greeter.ts#default",
+      "export": {
+        "file": "src/plugins/greeter.ts",
+        "name": "default",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(name: string) => string",
+        "headSignature": "(name: string) => string"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [
+    {
+      "file": "src/loader.ts",
+      "line": 4,
+      "reason": "dynamic import `./plugins/${name}` may load changed file src/plugins/greeter.ts"
+    }
+  ],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 1 }
+}

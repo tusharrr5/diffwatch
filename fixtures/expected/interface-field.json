@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "interface-field", "sha": "3afbfdd4c8c24d593d43f4238b6466dd26363926" },
+  "findings": [
+    {
+      "id": "src/lib/format.ts#User",
+      "export": {
+        "file": "src/lib/format.ts",
+        "name": "User",
+        "kind": "interface",
+        "status": "modified",
+        "baseSignature": "{ id: string; name: string }",
+        "headSignature": "{ id: string; name: string; email: string }"
+      },
+      "severity": "possibly-breaking",
+      "changes": [
+        {
+          "rule": "member-added-required",
+          "severity": "possibly-breaking",
+          "detail": "required member `email: string` was added"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/profile.ts",
+          "path": [
+            { "file": "src/lib/format.ts", "name": "User", "role": "origin" },
+            { "file": "src/lib/index.ts", "name": "User", "role": "barrel", "specifier": "./format" },
+            { "file": "src/services/profile.ts", "name": "User", "role": "importer", "specifier": "../lib" }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/format.test.ts",
+          "path": [
+            { "file": "src/lib/format.ts", "name": "User", "role": "origin" },
+            { "file": "src/lib/index.ts", "name": "User", "role": "barrel", "specifier": "./format" },
+            { "file": "test/format.test.ts", "name": "User", "role": "importer", "specifier": "../src/lib" }
+          ],
+          "status": "needs-review",
+          "distance": 1
+        },
+        {
+          "file": "test/profile.test.ts",
+          "path": [
+            { "file": "src/lib/format.ts", "name": "User", "role": "origin" },
+            { "file": "src/lib/index.ts", "name": "User", "role": "barrel", "specifier": "./format" },
+            { "file": "src/services/profile.ts", "name": "User", "role": "importer", "specifier": "../lib" },
+            { "file": "test/profile.test.ts", "name": "describeUser", "role": "importer", "specifier": "../src/services/profile" }
+          ],
+          "status": "needs-review",
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 0, "filesChanged": 1 }
+}

@@ -50,4 +50,4 @@ Barrel files only re-export, so they do **not** count as a hop.
 | `css-change` | `styles.css` colour change | no findings; one `untraced` entry |
 | `plugin-change` | body of `src/plugins/greeter.ts` changes | no static consumers; `untraced` entry for `loader.ts`'s dynamic import (its prefix `./plugins/` matches) |
 
-This column is only a sketch. The real spec is `fixtures/expected/<tag>.json`, written by Tushar.
+This column is only a sketch. The real spec is `fixtures/expected/<tag>.json`.

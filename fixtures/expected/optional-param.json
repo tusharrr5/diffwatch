@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "optional-param", "sha": "91e992c9bdeeaca3f328d694505efaa8c775aaaa" },
+  "findings": [
+    {
+      "id": "src/lib/format.ts#formatPrice",
+      "export": {
+        "file": "src/lib/format.ts",
+        "name": "formatPrice",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(amount: number) => string",
+        "headSignature": "(amount: number, currency?: string) => string"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "param-added-optional",
+          "severity": "non-breaking",
+          "detail": "optional parameter `currency: string` was added"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/profile.ts",
+          "path": [
+            { "file": "src/lib/format.ts", "name": "formatPrice", "role": "origin" },
+            { "file": "src/lib/index.ts", "name": "formatPrice", "role": "barrel", "specifier": "./format" },
+            { "file": "src/services/profile.ts", "name": "formatPrice", "role": "importer", "specifier": "../lib" }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/profile.test.ts",
+          "path": [
+            { "file": "src/lib/format.ts", "name": "formatPrice", "role": "origin" },
+            { "file": "src/lib/index.ts", "name": "formatPrice", "role": "barrel", "specifier": "./format" },
+            { "file": "src/services/profile.ts", "name": "formatPrice", "role": "importer", "specifier": "../lib" },
+            { "file": "test/profile.test.ts", "name": "describeUser", "role": "importer", "specifier": "../src/services/profile" }
+          ],
+          "status": "needs-review",
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 1 }
+}
