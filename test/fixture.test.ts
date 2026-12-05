@@ -1,0 +1,63 @@
+// Sanity checks on the fixture itself. If these fail, every analyzer test built on the
+// fixture would be meaningless, so they run first and fail loudly.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ts } from 'ts-morph';
+import { describe, expect, inject, it } from 'vitest';
+import { BUILD_SCRIPT } from './global-setup.js';
+
+const git = (repo: string, ...args: string[]): string =>
+  execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+
+// Which files each change tag is expected to touch, relative to `base`.
+const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
+  'callers-updated': ['src/lib/format.ts', 'src/services/profile.ts'],
+  'comment-only': ['src/lib/math.ts'],
+  'css-change': ['src/styles.css'],
+  'global-config': ['package.json'],
+  'interface-field': ['src/lib/format.ts'],
+  'internal-helper': ['src/lib/math.ts'],
+  'optional-param': ['src/lib/format.ts'],
+  'plugin-change': ['src/plugins/greeter.ts'],
+  'rename-export': ['src/lib/format.ts'],
+  'return-type': ['src/lib/math.ts'],
+};
+
+describe('fixture repo', () => {
+  const repo = inject('fixtureRepo');
+
+  it('has a base tag plus exactly one tag per known change', () => {
+    const tags = git(repo, 'tag', '--list').split('\n').sort();
+    expect(tags).toEqual(['base', ...Object.keys(EXPECTED_CHANGED_FILES)].sort());
+  });
+
+  it.each(Object.entries(EXPECTED_CHANGED_FILES))('%s touches only its own files', (tag, files) => {
+    expect(git(repo, 'diff', '--name-only', 'base', tag).split('\n')).toEqual(files);
+    // One commit on top of base, not stacked on another change.
+    expect(git(repo, 'rev-parse', `${tag}~1`)).toBe(git(repo, 'rev-parse', 'base'));
+  });
+
+  it('produces identical commit SHAs on every build', () => {
+    const second = mkdtempSync(join(tmpdir(), 'diffwatch-fixture-'));
+    try {
+      execFileSync(BUILD_SCRIPT, [second], { stdio: 'pipe' });
+      const shas = (r: string) => git(r, 'show-ref', '--tags');
+      expect(shas(second)).toBe(shas(repo));
+    } finally {
+      rmSync(second, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('toolchain', () => {
+  // tsc and the analyzer must agree on types, so the pinned `typescript` has to be the
+  // same version ts-morph bundles. This fails if a dependency upgrade lets them drift.
+  it('pins typescript to the version ts-morph bundles', () => {
+    const require = createRequire(import.meta.url);
+    const installed = (require('typescript/package.json') as { version: string }).version;
+    expect(installed).toBe(ts.version);
+  });
+});

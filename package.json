@@ -1,0 +1,27 @@
+{
+  "name": "diffwatch",
+  "version": "0.0.1",
+  "description": "Reports what a TypeScript pull request could break, with evidence.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "diffwatch": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "ts-morph": "^28.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

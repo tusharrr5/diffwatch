@@ -1,0 +1,53 @@
+# Fixture: `fixture-shop`
+
+A tiny TS project with known changes. `../build-fixture.sh <dir>` turns it into a git repo:
+`base/` becomes the `base` tag, and each folder in `changes/` becomes one commit on top of
+`base`, tagged with the folder's name. A change folder holds only the files it overwrites.
+Vitest builds it automatically (see `test/global-setup.ts`). You never run the script by hand.
+
+This project is only ever read by DiffWatch. Its tests are never run.
+
+## Import graph (base)
+
+```
+src/lib/math.ts ──┬── src/lib/index.ts (barrel: add, multiply as times) ──┬── src/services/report.ts (times)
+                  │                                                       └── test/format.test.ts (times, User)
+                  ├── src/services/cart.ts (add, via @lib/math alias) ── src/app.ts
+                  │                                                    └── test/cart.test.ts
+                  └── test/math.test.ts (add, average; direct)
+
+src/lib/format.ts ── src/lib/index.ts (barrel: export *) ──┬── src/services/profile.ts (formatPrice, User) ── src/app.ts
+                                                           │                                              └── test/profile.test.ts
+                                                           └── test/format.test.ts (User)
+
+src/loader.ts ·· import(`./plugins/${name}`) ·· src/plugins/greeter.ts   (dynamic: untraced)
+src/styles.css                                                            (non-JS: untraced)
+```
+
+## How each test reaches the code
+
+Barrel files only re-export, so they do **not** count as a hop.
+
+| Test | Imports | Distance to math.ts | Distance to format.ts |
+|---|---|---|---|
+| `test/math.test.ts` | `src/lib/math.ts` directly | 1 | — |
+| `test/format.test.ts` | via the barrel `src/lib/index.ts` | 1 (`times` only) | 1 (`User` only) |
+| `test/cart.test.ts` | `src/services/cart.ts` directly | 2 (`add`) | — |
+| `test/profile.test.ts` | `src/services/profile.ts` directly | — | 2 (`formatPrice`, `User`) |
+
+## Known changes
+
+| Tag | What changes | Expected outcome |
+|---|---|---|
+| `rename-export` | `formatPrice` → `formatCurrency`; callers NOT updated | breaking; `profile.ts` still uses the old name |
+| `callers-updated` | same rename, `profile.ts` updated in the same commit | breaking contract, but the `profile.ts` consumer is marked as updated in this PR |
+| `return-type` | `add()` returns `string` | breaking; `cart.ts` via alias; tests `math.test.ts` (1), `cart.test.ts` (2) |
+| `optional-param` | `formatPrice(amount, currency?)` | non-breaking; consumers still listed |
+| `interface-field` | `User` gains required `email` | possibly-breaking |
+| `internal-helper` | only private `roundTo()` changes | non-breaking `internal-helper-changed` on `average` |
+| `comment-only` | a comment and whitespace inside `add()` | **zero findings** |
+| `global-config` | `package.json` version bump | no findings; one `globalImpact` entry |
+| `css-change` | `styles.css` colour change | no findings; one `untraced` entry |
+| `plugin-change` | body of `src/plugins/greeter.ts` changes | no static consumers; `untraced` entry for `loader.ts`'s dynamic import (its prefix `./plugins/` matches) |
+
+This column is only a sketch. The real spec is `fixtures/expected/<tag>.json`, written by Tushar.
