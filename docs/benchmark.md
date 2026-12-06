@@ -220,7 +220,7 @@ Two good signs. The adapter tests import Hono by package name (`'hono/basic-auth
 | PRs with ≥ 5 noisy extra findings | 0/8 |
 | Public/internal label right | **3/8** |
 
-### Hono problems, with proposed fixes in priority order (not fixed yet)
+### Hono problems, with proposed fixes in priority order (P, R, Q fixed: decisions #43–#45; S kept as is)
 
 Ordered by the same categories as before: (1) wrong verdicts, (2) blocking measurement, (3) noise, (4) cosmetic.
 
@@ -230,6 +230,53 @@ Ordered by the same categories as before: (1) wrong verdicts, (2) blocking measu
 | R | 1 wrong verdict | **Import-then-export isn't a re-export.** `import { jsx } from './base'` + `export { jsx }` publishes `jsx`, but the public walk (decision #34) only follows `export … from` edges | #5678 | In the graph, mark an import edge whose bindings the importing file exports again under some name. Let the public walk follow those, under the exported name |
 | Q | 2 measurement | **The colocated test loses ties.** When many tests import the name at the same distance, the alphabetical tie-break wins. The test in the *same folder* as the changed file is the most likely to be its test, but `index.test.ts` (stopword stem) and `sse.test.tsx` (3-letter stem) get no name match. And `runtime-tests/deno/stream.test.ts` was promoted because `streamSSE` contains `stream` | #5676, #5680, #5679 | Add "same folder as the changed file" as a ranking signal above `nameMatch` (decision #40). It is deterministic, free, and printed as a reason. Separately, consider matching only the changed *file* stem for `nameMatch`, not words inside the export name, which caused the `stream` promotion |
 | S | 3 noise | One private helper gave 7 shown findings (4 real callers + 3 cascades that each add files) | #5678 | Keep for now. Each finding adds files, so decision #41 rightly keeps them. Revisit only if reviewers find it long |
+
+## Packaging corpus: public-surface resolution on 26 libraries (decision #48)
+
+Not a PR benchmark: it checks only the public/internal label's foundation, i.e. whether every subpath a package publishes maps to a source file. The 26 libraries in [`bench/corpus.json`](../bench/corpus.json) were picked for varied packaging, and their expected style was written down before the first run. `node scripts/corpus.mjs` clones each one shallowly (no checkout, nothing run), runs `diffwatch surface --json` on it and prints the table. No hand-checking: a failure is a published code subpath with no source file, or a repo with no published package at all. Private packages are not counted.
+
+### Before fixes (frozen, DiffWatch at `c8e3296`)
+
+| Repo | Style (expected) | SHA | Published packages | Subpaths | Unmapped | Public files |
+|---|---|---|---|---|---|---|
+| honojs/hono | explicit subpaths + subpath pattern | `717dc17c` | 9 | 85 | 0 | 199 |
+| colinhacks/zod | monorepo, custom source condition | `9758cb66` | 2 | 11 | 0 | 210 |
+| sindresorhus/ky | single entry, conditional exports | `35418888` | 1 | 1 | 0 | 18 |
+| date-fns/date-fns | hundreds of explicit subpaths | `a9739fb3` | 4 | 753 | 3 | 765 |
+| trpc/trpc | monorepo, explicit subpaths | `1aea2ef6` | 8 | 39 | 37 | 3 |
+| TanStack/query | monorepo, conditional exports | `47bd4ff8` | 26 | 39 | 4 | 345 |
+| pmndrs/zustand | explicit subpaths | `e76346b3` | 0 | 0 | 0 | 0 |
+| pmndrs/jotai | explicit subpaths | `cee57633` | 1 | 7 | 0 | 31 |
+| vitejs/vite | monorepo, conditional exports | `c126c33a` | 11 | 16 | 3 | 164 |
+| vuejs/core | monorepo, main/module/types + exports | `5cef53d1` | 10 | 15 | 2 | 654 |
+| remeda/remeda | single entry | `871241ca` | 1 | 1 | 0 | 164 |
+| sindresorhus/got | single entry, exports string | `c196ad00` | 1 | 1 | 0 | 15 |
+| supermacro/neverthrow | main/module/types only | `5ef3a018` | 0 | 0 | 0 | 0 |
+| fabian-hiller/valibot | monorepo | `24fd586c` | 6 | 74 | 74 | 0 |
+| drizzle-team/drizzle-orm | monorepo, many subpaths | `3bcb6a27` | 7 | 8 | 8 | 0 |
+| h3js/h3 | conditional exports | `2f29b875` | 1 | 12 | 12 | 0 |
+| unjs/ofetch | conditional exports, runtime-specific subpaths | `1dbc37fd` | 1 | 1 | 1 | 0 |
+| Effect-TS/effect | monorepo, subpath patterns | `61f5f286` | 43 | 124 | 3 | 1485 |
+| immerjs/immer | main/module/types + exports | `b80ac347` | 1 | 1 | 0 | 16 |
+| reduxjs/redux-toolkit | monorepo, subpaths, typesVersions | `78e9a12f` | 7 | 11 | 4 | 67 |
+| mswjs/msw | conditional exports + typesVersions | `77c08f3e` | 1 | 12 | 1 | 46 |
+| vercel/swr | explicit subpaths + typesVersions | `8148ef01` | 1 | 6 | 0 | 34 |
+| sindresorhus/type-fest | types only (.d.ts source) | `50dae0b4` | 1 | 2 | 2 | 0 |
+| elysiajs/elysia | subpath patterns | `e212071a` | 1 | 30 | 0 | 32 |
+| jquense/yup | main/module/types | `ff31eee8` | 0 | 0 | 0 | 0 |
+| statelyai/xstate | monorepo, subpaths | `8d42e248` | 17 | 36 | 36 | 36 |
+
+**Result: 9 of 26 repos fully mapped; 57 failures (packages with an unmapped subpath, or repos with no published package).** All failures share the same weakness: the guess from build output back to source (decision #34) only knew `dist/x.js` → `src/x.ts`. Grouped by cause:
+
+| # | Cause | Example | Repos | Fix |
+|---|---|---|---|---|
+| T | `main`/`types` written without `./` were ignored (`"main": "lib/index.js"`). Node accepts them | yup, neverthrow: no package found at all | yup, neverthrow, redux-toolkit, vue | Accept them in `main`/`types`/`typings` (not in `exports`, where Node requires `./`) |
+| U | `.mjs`/`.cjs`/`.d.mts`/`.d.cts` output was only mapped to `.mts`/`.cts`, never to `.ts` | `./dist/index.mjs` → `src/index.ts` | trpc, valibot, h3, ofetch, drizzle, redux-toolkit | Every JS output extension can come from `.ts`/`.tsx` (and its own `.mts`/`.cts`) |
+| V | Bundler format names: `index.cjs.js`, `index.esm.js`, `xstate.development.esm.js` | `dist/index.es.js` → `src/index.ts` | neverthrow, xstate, vue | Strip a known format word before the extension |
+| W | Output not one folder deep: `build/modern/production.js`, root `./index.cjs`, `dist/node/module-runner.js` from `src/module-runner/index.ts` | `./index.mjs` → `src/index.ts` | TanStack, drizzle, vite | Try stripping every leading folder, `src/` for root files, and `x/index` for `x` |
+| X | A hand-written `.d.ts` *is* the source | type-fest `./index.d.ts` | type-fest, vite, msw, effect, vue | A `.d.ts` target that exists in the repo maps to itself |
+| Y | The bundle is named after the package, not a source file | xstate `dist/xstate-fsm.cjs.js` (from `preconstruct.entrypoints`), vue `dist/compiler-sfc.cjs.js` | xstate, vue | Read Preconstruct's `entrypoints`; otherwise, `.` falls back to `src/index.ts` |
+| Z | Unguessable from package.json alone: the repo publishes a generated package.json (zustand's root is `private`), or the output is renamed (vite `./internal` from `src/node/internalIndex.ts`) | | zustand, vite | Not guessed: `.diffwatch.yml` (decision #47) is the answer, and `surface` makes it visible |
 
 ## Reproduce
 
