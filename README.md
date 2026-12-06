@@ -97,7 +97,9 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 
 The contract engine held up. Test selection did not: zod's tests import zod by its own package name, which DiffWatch can't resolve yet.
 
-**Held-out set 2, before fixes (frozen): 8 [Hono](https://github.com/honojs/hono) PRs**, pre-registered before running, at `68aec8a`. All 8 changed exports were found with the right rule, with no false "breaking". The PR's own test was listed in 7/7 PRs and in the top 5 in 6/7. The **public/internal label was right in only 3/8**, because Hono publishes `./utils/*` patterns and import-then-export barrels, which DiffWatch doesn't follow yet.
+**Held-out set 2, before fixes (frozen): 8 [Hono](https://github.com/honojs/hono) PRs**, pre-registered before running, at `68aec8a`. All 8 changed exports were found with the right rule, with no false "breaking". The PR's own test was listed in 7/7 PRs and in the top 5 in 6/7. The **public/internal label was right in only 3/8**, because Hono publishes `./utils/*` patterns and import-then-export barrels, which DiffWatch didn't follow then. Both are now supported, each with a fixture, but the 8 Hono PRs have not been rerun.
+
+**Packaging corpus: 26 popular TypeScript libraries, no hand-checking.** `diffwatch surface` was run on each one to check that every subpath a package publishes maps to a source file. Before fixes: 9/26 libraries fully mapped. After fixes for the conventions it found (`.mjs`/`.cjs` output, bundler format names, Preconstruct, hand-written `.d.ts`, …): **21/26**. The other 5 publish files that no guess from package.json can trace (generated or renamed entries); `.diffwatch.yml` covers those. Tables and the remaining failures: [docs/benchmark.md](docs/benchmark.md#packaging-corpus-public-surface-resolution-on-26-libraries-decision-48).
 
 **Development set.** 8 other merged ky PRs, also checked by hand. This is a **development set** (the problems it exposed were fixed against it), so treat it as a progress report, not an accuracy claim. Full write-up: [docs/benchmark.md](docs/benchmark.md).
 
@@ -120,14 +122,14 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: working.** 277 tests across a fixture repo with 26 scripted changes. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8; those problems are open. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: complete.** 310 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 21/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
 
 Known limitations: root `tsconfig.json` only (`extends` not followed). See the open items in [docs/benchmark.md](docs/benchmark.md).
 
 ## Roadmap
 
 1. ✅ CLI: contract changes, consumers, tests, variance-aware severity
-2. Finish the CLI: ✅ test ranking, ✅ public/internal labels, ✅ held-out benchmark on ky + zod, ✅ package self-imports, ✅ quieter cascades; ✅ held-out set 2 on Hono; next: subpath-pattern exports, import-then-export barrels, colocated-test ranking
+2. ✅ Finish the CLI: test ranking, public/internal labels, held-out benchmark on ky + zod, package self-imports, quieter cascades, held-out set 2 on Hono, subpath-pattern exports, import-then-export barrels, colocated-test ranking, `diffwatch surface` + `.diffwatch.yml`, packaging corpus (26 libraries)
 3. GitHub Action, then a GitHub App: one Check Run and one updated PR comment, files read via the API
 4. Reproducible public benchmark with baselines (`vitest related`, dependency-cruiser) and mutation testing
 5. Evidence-based risk score — shipped only if it beats a simple baseline
