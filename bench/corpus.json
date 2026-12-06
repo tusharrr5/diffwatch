@@ -1,0 +1,31 @@
+{
+  "about": "Packaging corpus (decision #48): popular TypeScript libraries chosen for varied packaging, not for their code. 'style' is what we expected before running, from their published package.json.",
+  "repos": [
+    { "repo": "honojs/hono", "style": "explicit subpaths + subpath pattern" },
+    { "repo": "colinhacks/zod", "style": "monorepo, custom source condition" },
+    { "repo": "sindresorhus/ky", "style": "single entry, conditional exports" },
+    { "repo": "date-fns/date-fns", "style": "hundreds of explicit subpaths" },
+    { "repo": "trpc/trpc", "style": "monorepo, explicit subpaths" },
+    { "repo": "TanStack/query", "style": "monorepo, conditional exports" },
+    { "repo": "pmndrs/zustand", "style": "explicit subpaths" },
+    { "repo": "pmndrs/jotai", "style": "explicit subpaths" },
+    { "repo": "vitejs/vite", "style": "monorepo, conditional exports" },
+    { "repo": "vuejs/core", "style": "monorepo, main/module/types + exports" },
+    { "repo": "remeda/remeda", "style": "single entry" },
+    { "repo": "sindresorhus/got", "style": "single entry, exports string" },
+    { "repo": "supermacro/neverthrow", "style": "main/module/types only" },
+    { "repo": "fabian-hiller/valibot", "style": "monorepo" },
+    { "repo": "drizzle-team/drizzle-orm", "style": "monorepo, many subpaths" },
+    { "repo": "h3js/h3", "style": "conditional exports" },
+    { "repo": "unjs/ofetch", "style": "conditional exports, runtime-specific subpaths" },
+    { "repo": "Effect-TS/effect", "style": "monorepo, subpath patterns" },
+    { "repo": "immerjs/immer", "style": "main/module/types + exports" },
+    { "repo": "reduxjs/redux-toolkit", "style": "monorepo, subpaths, typesVersions" },
+    { "repo": "mswjs/msw", "style": "conditional exports + typesVersions" },
+    { "repo": "vercel/swr", "style": "explicit subpaths + typesVersions" },
+    { "repo": "sindresorhus/type-fest", "style": "types only (.d.ts source)" },
+    { "repo": "elysiajs/elysia", "style": "subpath patterns" },
+    { "repo": "jquense/yup", "style": "main/module/types" },
+    { "repo": "statelyai/xstate", "style": "monorepo, subpaths" }
+  ]
+}
