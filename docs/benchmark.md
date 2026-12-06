@@ -73,6 +73,73 @@ How the directions were found (traced from the code, not assumed): `Options` goe
 
 Not a problem in practice here: ky's `tsconfig.json` `extends` an npm package (decision #17 says we don't follow it), but every relative `./x.js` import still resolved correctly.
 
+## Held-out set: results (`cba394c`)
+
+16 PRs that were **not looked at** while building DiffWatch: 8 more from ky and 8 from [colinhacks/zod](https://github.com/colinhacks/zod) (a pnpm monorepo with heavy generic types). The PRs were picked by a fixed rule before any were run, and **nothing was fixed during this run**. The problems it exposed are listed at the end of this section as proposals, not fixes.
+
+- **DiffWatch at:** `cba394c` (after fixes G, H, I and the public/internal label)
+- **Selection rule:** the 8 most recent squash-merged `(#N)` commits that touch source code (`source/` in ky; `packages/zod/src` or `packages/mini/src` in zod), skipping the 8 dev-set ky PRs
+- **ky** clone includes commits up to `e68ea7a`. **zod** is at `9758cb66`. Both clones are `--no-checkout`, and nothing in either repo was installed or run.
+- **Speed:** ky 0.9–1.1 s per PR, zod 2.3–3.1 s per PR (zod has about 600 code files)
+- **Test rank:** for each test file the PR itself changed, its position in DiffWatch's sorted test list. The text report shows the top 5.
+
+Verdicts: ✅ correct · ❌ missed · ⚠️ noisy (true but unhelpful, or the wrong severity)
+
+### ky (8 PRs)
+
+| PR | What really changed | What DiffWatch reported | Correct | Missed | Noisy | PR's tests: rank |
+|---|---|---|---|---|---|---|
+| [#883](https://github.com/sindresorhus/ky/pull/883) `e68ea7a` | Logic inside `Ky` | `Ky` body-only (internal) | ✅ the change, right rule | — | — | 8, 10 of 16 |
+| [#881](https://github.com/sindresorhus/ky/pull/881) `99644d0` | New `withProgress` helper used by stream code; JSDoc in `options.ts` | `streamRequest` / `streamResponse` internal-helper-changed; no options finding | ✅ both; ✅ JSDoc silent | the behaviour change behind the JSDoc can't be seen statically (expected) | — | 2, 15 |
+| [#880](https://github.com/sindresorhus/ky/pull/880) `0bda554` | `deepMerge` gets a private helper; `KyInstance` JSDoc | `deepMerge` internal-helper-changed; `mergeHooks`, `validateAndMerge` uses-changed-export | ✅ | — | ⚠️ `mergeHooks` (mild) | 10 |
+| [#877](https://github.com/sindresorhus/ky/pull/877) `294fe63` | `Ky` body; `ResponsePromise` doc | `Ky` body-only | ✅ | — | — | 10, 14 |
+| [#874](https://github.com/sindresorhus/ky/pull/874) `3419113` | New file `core/retry-timing.ts` with new exports; `Ky` uses them | `Ky` body + internal-helper | ✅ | new exports in a new file have no finding (by design, decision #16) | — | 10, 14 |
+| [#873](https://github.com/sindresorhus/ky/pull/873) `6edddd9` | New `QUERY` HTTP method: `requestMethods` tuple, `KyInstance.query`, `RequestHttpMethod` widened | `requestMethods` **breaking** type-changed (internal); `KyInstance` possibly-breaking member-added-required (public); `RequestHttpMethod` possibly-breaking (internal); `normalizeRetryOptions` helper; hidden: `HttpMethod`, `InternalOptions`, `NormalizedOptions`, `Options` | ✅ `KyInstance`, `RequestHttpMethod` rules, helper | ❌ the public impact is hard to see: `Options` (public) is **hidden** as mention-only, and `RequestHttpMethod` is labelled *internal* even though users reach it through `Options.method` | ⚠️ `requestMethods` called **breaking**: an internal const tuple gaining an element, which is only iterated | 2, 2, 10, 12 |
+| [#870](https://github.com/sindresorhus/ky/pull/870) `b101251` | Comment only | 0 findings | ✅ | — | — | — |
+| [#861](https://github.com/sindresorhus/ky/pull/861) `346f898` | New private helper in `Ky` | `Ky` internal-helper-changed | ✅ | — | — | 8 |
+
+### zod (8 PRs)
+
+| PR | What really changed | What DiffWatch reported | Correct | Missed | Noisy | PR's tests: rank |
+|---|---|---|---|---|---|---|
+| [#6790](https://github.com/colinhacks/zod/pull/6790) `c2f77758` | `ParsePayload` gains optional `stopped`; set in `$ZodType`'s run loop and in union/intersection/pipe helpers | **78 findings**: `ParsePayload` and `$ZodCatchCtx` member-added-optional (public), `$ZodType` body-only, `$ZodIntersection`/`$ZodPipe`/`$ZodUnion`/`$ZodXor` helper-changed, plus **70** `$Zod*` constructors with `uses-changed-export` (they all call `$ZodType.init`) | ✅ all 8 real changes, right rules, labelled public | ❌ no test of the PR | ⚠️ **70 findings** that only say "calls `$ZodType`, whose body changed" | intersection.test ❌ not listed; bundle-size.test ❌ |
+| [#6789](https://github.com/colinhacks/zod/pull/6789) `d0e9ecbe` | `$ZodIntersectionDef.independent?`; new `allOf()` helper in `fromJSONSchema`; `ToJSONSchemaContext.independent` (required) | `$ZodIntersectionDef` member-added-optional; `ToJSONSchemaContext` possibly-breaking member-added-required; `fromJSONSchema` helper; `intersectionProcessor` body; `$ZodIntersection` body+helper; 5 uses-changed-export (`toJSONSchema`, `finalize`, …) | ✅ every change; possibly-breaking on `ToJSONSchemaContext` is fair (it is exported and public) | — | ⚠️ 5 cascade findings (`initializeContext` body change → its callers) | from-json-schema.test **1** |
+| [#6765](https://github.com/colinhacks/zod/pull/6765) `d40c3299` | `memoizer` unwinds its stack on throw (private helper) | `memoizer` internal-helper-changed (public) | ✅ | ❌ cyclic-data.test not listed | — | ❌ |
+| [#6772](https://github.com/colinhacks/zod/pull/6772) `43f0ef43` | Union issue reporting (private helpers) | `$ZodUnion`, `$ZodXor` helper-changed; `$ZodDiscriminatedUnion` uses-changed-export | ✅ | ❌ union.test, cyclic-data.test not listed | — | ❌ ❌ |
+| [#6768](https://github.com/colinhacks/zod/pull/6768) `5c2b41f2` | `memoizer` rework (private helpers) | `memoizer`, `isBackEdge`, `isRecursiveSchema` helper-changed | ✅ | ❌ cyclic-data.test | — | ❌ |
+| [#6764](https://github.com/colinhacks/zod/pull/6764) `2a343ed2` | `mergeValues(a, b)` gains optional `depth`, `open`; intersection uses it | `mergeValues` 2× param-added-optional (non-breaking); `$ZodIntersection` uses-changed-export; `$ZodTypes` hidden | ✅ right rule and severity | ❌ cyclic-data.test | — | ❌ |
+| [#6763](https://github.com/colinhacks/zod/pull/6763) `41e286c2` | `memoizer` issue counting (private helper) | `memoizer` helper-changed | ✅ | ❌ cyclic-data.test | — | ❌ |
+| [#6760](https://github.com/colinhacks/zod/pull/6760) `90bf57b8` | `__proto__` key guard: new `util.toPropertyKey`, generated code in `compile.ts`, `$ZodRecord` body, v3 `ParseStatus` body | `ParseStatus` body (v3), `$ZodRecord` body, `compileFn` helper, `compile` uses-changed-export | ✅ | new export `toPropertyKey` has no finding (by design); ❌ v3 and v4 record.test not listed | — | compile-differential.test **1**; record.test ×2 ❌ |
+
+### Why zod's tests are missing
+
+167 of zod's 197 test files import zod by **its own package name**: `import * as z from "zod/v4"`. That resolves through zod's own `package.json` `exports` (the `@zod/source` condition, switched on by `customConditions` in tsconfig), not through a relative path or a tsconfig `paths` alias. DiffWatch's graph does not resolve package self-references or workspace package names, so those imports are dead ends. Only 26 tests are reachable at all, and those import relative paths (`../index.js`).
+
+### Tally
+
+| | ky held-out | zod held-out |
+|---|---|---|
+| Every real changed export found | 8 / 8 | 8 / 8 (new exports aside, by design) |
+| Right rule for the main change | 8 / 8 | 8 / 8 |
+| PRs with zero false "breaking" | 7 / 8 (#873 `requestMethods`) | 8 / 8 |
+| PRs where the PR's own test was listed at all | 7 / 7 source PRs | **2 / 8** |
+| …and in the top 5 shown in the text report | **2 / 7** | 2 / 8 |
+| PRs with noisy cascades (≥ 5 extra findings) | 0 / 8 | 2 / 8 (#6790: 70, #6789: 5) |
+| Public/internal label right | 7 / 8 (#873 `RequestHttpMethod`) | 8 / 8 |
+
+**Reading this honestly:** the contract engine (find the changed export, pick the rule and severity) held up on unseen PRs in both repos. The weak half is *test selection*. In ky the right test is listed but buried in an alphabetical tie. In zod it is mostly not reachable at all.
+
+### Held-out problems, with proposed fixes in priority order (not fixed yet)
+
+| # | Problem | Seen in | Proposed fix |
+|---|---|---|---|
+| J | **Package self-imports and workspace packages aren't resolved.** `"zod/v4"` from inside zod is a dead end, so only 26 of 197 tests are reachable | zod: 6 of 8 PRs | When a bare specifier names a `package.json` in the repo (the file's own package or a workspace sibling), resolve its subpath through that package's `exports` with the same source-file guessing as entry points (decision #34). Use tsconfig `customConditions` (e.g. `@zod/source`) first, since they usually point at source. Still read-only. |
+| K | **Test ranking ties.** When no test imports the changed name, all tests sit at the same distance and fall back to alphabetical order. Namespace imports (`import * as core`) also count as "imports the changed name", so 12 of 26 zod tests tie at the top | ky: 5 of 7 source PRs have the PR's test outside the top 5; zod: all | (1) Count only *named* imports for `importsChangedName`, not `*`/namespace. (2) Add a tie-breaker that is still deterministic: a test whose file name matches the changed file or export (`intersection.test.ts` ↔ `$ZodIntersection`, `retry.ts` ↔ `retry-timing.ts`) ranks first. This needs its own fixture before it is trusted. |
+| L | **Body-only cascades.** A change inside `$ZodType`'s body gives 70 `uses-changed-export` findings, one per subclass that calls it. They add no information: the signature is the same, and their consumers are mostly the same files | zod #6790, #6789 | Treat `uses-changed-export` where every changed export it uses has an unchanged signature like mention-only (decision #35): hide it by default, count it under "Hidden", and show it with `--show-mentions`. Keep it shown when a used export's *signature* changed. |
+| M | **Public impact through a public type is hidden.** `RequestHttpMethod` is used through `Options.method` but labelled internal. `Options` itself was hidden as mention-only | ky #873 | (1) Don't hide a mention-only finding that is *public* when the type it names had a possibly-breaking or breaking change. (2) Call an export "public via type" when a public export's signature names it. |
+| N | **Internal const tuple called breaking.** `requestMethods` gained an element: technically a type change, but nothing outside ky sees it | ky #873 | Low priority: an *internal* finding whose only consumers read it (iterate or index) could drop to possibly-breaking. It needs the variance walk from decision #30 to cover const tuples. |
+| O | **New exports are silent.** By design (decision #16). Seen twice; nothing broke either time | ky #874, zod #6760 | Keep. Maybe list them in one "Added" line so reviewers see the new public surface. |
+
 ## Reproduce
 
 ```bash
@@ -81,4 +148,4 @@ pnpm build
 pnpm diffwatch analyze --repo /tmp/ky --base 1f2ad7f~1 --head 1f2ad7f
 ```
 
-The 8 PR SHAs: `1f2ad7f 5791b66 84ff3b9 ecdd45e 836feb4 06375ef 6d12e2d b324279`. For the before → after column, both `ce8f947` and `5d96cd4` were built and run with `--json` on each.
+The 8 dev-set PR SHAs: `1f2ad7f 5791b66 84ff3b9 ecdd45e 836feb4 06375ef 6d12e2d b324279`. Held-out ky: `e68ea7a 99644d0 0bda554 294fe63 3419113 6edddd9 b101251 346f898`. Held-out zod (`git clone --no-checkout https://github.com/colinhacks/zod.git`): `c2f77758 d0e9ecbe d40c3299 43f0ef43 5c2b41f2 2a343ed2 41e286c2 90bf57b8`, run with DiffWatch at `cba394c`. For the before → after column, both `ce8f947` and `5d96cd4` were built and run with `--json` on each.
