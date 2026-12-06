@@ -30,15 +30,21 @@ for (const { repo, style } of corpus.repos) {
 writeFileSync(resolve(root, 'bench/repos/corpus-results.json'), `${JSON.stringify(results, null, 2)}\n`);
 
 // Only published packages count: private ones (apps, examples, test fixtures) are never imported by users.
+// Neither do packages inside an examples/benchmarks-style folder: they are apps, even when not
+// marked private (rule added after the second run; see docs/benchmark.md). They are listed, not hidden.
+const NOT_LIBRARY_FOLDER = /(^|\/)(examples?|benchmarks?|playgrounds?|demos?|fixtures)\//;
 const rows = ['| Repo | Style (expected) | SHA | Published packages | Subpaths | Unmapped | Public files | Time |', '|---|---|---|---|---|---|---|---|'];
 const failures = [];
+const skipped = [];
 for (const result of results) {
   if (result.error) {
     rows.push(`| ${result.repo} | ${result.style} | | ERROR: ${result.error} | | | | |`);
     failures.push(`${result.repo}: DiffWatch failed: ${result.error}`);
     continue;
   }
-  const published = result.packages.filter((pkg) => !pkg.private);
+  const notLibrary = result.packages.filter((pkg) => !pkg.private && NOT_LIBRARY_FOLDER.test(`${pkg.dir}/`));
+  if (notLibrary.length > 0) skipped.push(`${result.repo}: ${notLibrary.map((pkg) => `\`${pkg.dir}\``).join(', ')}`);
+  const published = result.packages.filter((pkg) => !pkg.private && !notLibrary.includes(pkg));
   const subpaths = published.reduce((sum, pkg) => sum + pkg.subpaths.length, 0);
   const unmapped = published.flatMap((pkg) => pkg.unmapped.map((subpath) => `${pkg.name ?? pkg.dir}:${subpath}`));
   const publicFiles = published.reduce((sum, pkg) => sum + pkg.publicFiles, 0);
@@ -50,5 +56,7 @@ for (const result of results) {
   }
 }
 console.log(rows.join('\n'));
+console.log(`\nNot counted: example/benchmark apps that aren't marked private (${skipped.length} repos):`);
+for (const line of skipped) console.log(`- ${line}`);
 console.log(`\nFailures (${failures.length}):`);
 for (const failure of failures) console.log(`- ${failure}`);
