@@ -4,6 +4,12 @@
 
 **Tells you what a TypeScript pull request could break — which exported contracts changed, who depends on them, and which tests to run — with the dependency path as evidence for every claim.**
 
+<p align="center">
+  <a href="https://github.com/tusharrr5/diffwatch/pull/1#issuecomment-7462600845"><img src="docs/images/pr-comment.png" width="520" alt="DiffWatch's comment on a pull request: one breaking change to reportTitle, two non-breaking findings, with the affected files, the dependency paths and the tests to run"></a>
+  <br>
+  <sub>DiffWatch commenting on its own test PR (<a href="https://github.com/tusharrr5/diffwatch/pull/1">#1</a>): an exported function's parameter type changed. Taken before the "Not useful?" links were added.</sub>
+</p>
+
 ## The problem
 
 A one-line change to an exported type or function can break code three files away, and code review rarely sees that far. Reviewers look at the diff; the damage is in the files that *aren't* in the diff. "Run all tests" is slow, "run the tests next to the changed file" misses things, and "it compiles" says nothing about published packages whose users aren't in your repo.
