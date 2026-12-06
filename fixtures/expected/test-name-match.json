@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "test-name-match-before",
+    "sha": "df55c57c52b7cdc1a14d5350d37f51bdcaf4f37c"
+  },
+  "head": {
+    "ref": "test-name-match",
+    "sha": "6874bd791a11b003ef345bb28eedfbeedc7f275e"
+  },
+  "findings": [
+    {
+      "id": "src/geo/circle.ts#circleArea",
+      "visibility": "internal",
+      "export": {
+        "file": "src/geo/circle.ts",
+        "name": "circleArea",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(radius: number) => number",
+        "headSignature": "(radius: number, scale?: number) => number"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "param-added-optional",
+          "severity": "non-breaking",
+          "detail": "optional parameter `scale: number` was added"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/geo/describe.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/describe.ts",
+              "name": "circleArea",
+              "role": "importer",
+              "specifier": "./circle"
+            }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/b-named.test.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/index.ts",
+              "name": "circleArea",
+              "role": "barrel",
+              "specifier": "./circle"
+            },
+            {
+              "file": "test/b-named.test.ts",
+              "name": "circleArea",
+              "role": "importer",
+              "specifier": "../src/geo"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "distance": 1
+        },
+        {
+          "file": "test/circle.test.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/describe.ts",
+              "name": "circleArea",
+              "role": "importer",
+              "specifier": "./circle"
+            },
+            {
+              "file": "test/circle.test.ts",
+              "name": "describeCircle",
+              "role": "importer",
+              "specifier": "../src/geo/describe"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2,
+          "nameMatch": "circle"
+        },
+        {
+          "file": "test/a-geo.test.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/index.ts",
+              "name": "circleArea",
+              "role": "barrel",
+              "specifier": "./circle"
+            },
+            {
+              "file": "test/a-geo.test.ts",
+              "name": "geo",
+              "role": "importer",
+              "specifier": "../src/geo"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 1
+        },
+        {
+          "file": "test/a-other.test.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/describe.ts",
+              "name": "circleArea",
+              "role": "importer",
+              "specifier": "./circle"
+            },
+            {
+              "file": "test/a-other.test.ts",
+              "name": "describeCircle",
+              "role": "importer",
+              "specifier": "../src/geo/describe"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": {
+    "breaking": 0,
+    "possiblyBreaking": 0,
+    "nonBreaking": 1,
+    "filesChanged": 1
+  }
+}

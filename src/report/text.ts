@@ -75,8 +75,14 @@ function formatVisibility(finding: Finding): string {
 /** Tests listed in the text report; the JSON report keeps every one (decision #33). */
 const TESTS_SHOWN = 5;
 
+/** Why a test ranks where it does: "imports it, name matches `math`, ". */
+function testReasons(test: TestHit): string {
+  const reasons = [...(test.importsChangedName ? ['imports it'] : []), ...(test.nameMatch !== undefined ? [`name matches \`${test.nameMatch}\``] : [])];
+  return reasons.map((reason) => `${reason}, `).join('');
+}
+
 function formatConsumer(consumer: Consumer | TestHit): string[] {
-  const distance = 'distance' in consumer ? `, ${consumer.importsChangedName ? 'imports it, ' : ''}distance ${consumer.distance}` : '';
+  const distance = 'distance' in consumer ? `, ${testReasons(consumer)}distance ${consumer.distance}` : '';
   const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
   return [`- \`${consumer.file}\` (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
 }

@@ -87,6 +87,7 @@
           ],
           "status": "needs-review",
           "importsChangedName": true,
+          "nameMatch": "profile",
           "distance": 1
         }
       ]

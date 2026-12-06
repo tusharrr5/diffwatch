@@ -42,6 +42,7 @@
           ],
           "status": "needs-review",
           "importsChangedName": true,
+          "nameMatch": "clamp",
           "distance": 2
         },
         {

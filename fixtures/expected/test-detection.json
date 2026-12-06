@@ -35,21 +35,22 @@
       ],
       "tests": [
         {
+          "file": "test/integration/math-check.ts",
+          "path": [
+            { "file": "src/lib/math.ts", "name": "multiply", "role": "origin" },
+            { "file": "test/integration/math-check.ts", "name": "multiply", "role": "importer", "specifier": "../../src/lib/math" }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "nameMatch": "math",
+          "distance": 1
+        },
+        {
           "file": "test/format.test.ts",
           "path": [
             { "file": "src/lib/math.ts", "name": "multiply", "role": "origin" },
             { "file": "src/lib/index.ts", "name": "times", "role": "barrel", "specifier": "./math" },
             { "file": "test/format.test.ts", "name": "times", "role": "importer", "specifier": "../src/lib" }
-          ],
-          "status": "needs-review",
-          "importsChangedName": true,
-          "distance": 1
-        },
-        {
-          "file": "test/integration/math-check.ts",
-          "path": [
-            { "file": "src/lib/math.ts", "name": "multiply", "role": "origin" },
-            { "file": "test/integration/math-check.ts", "name": "multiply", "role": "importer", "specifier": "../../src/lib/math" }
           ],
           "status": "needs-review",
           "importsChangedName": true,

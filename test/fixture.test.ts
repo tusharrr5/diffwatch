@@ -42,6 +42,18 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
     before: ['package.json', 'packages/cli/package.json', 'packages/cli/src/main.ts', 'test/self-math.test.ts', 'test/self-root.test.ts'],
     after: ['src/lib/math.ts'],
   },
+  'test-name-match': {
+    before: [
+      'src/geo/circle.ts',
+      'src/geo/describe.ts',
+      'src/geo/index.ts',
+      'test/a-geo.test.ts',
+      'test/a-other.test.ts',
+      'test/b-named.test.ts',
+      'test/circle.test.ts',
+    ],
+    after: ['src/geo/circle.ts'],
+  },
   'tuple-append': { before: ['src/lib/methods.ts'], after: ['src/lib/methods.ts'] },
   'public-type-chain': {
     before: ['package.json', 'src/lib/fetch-options.ts', 'src/lib/index.ts'],

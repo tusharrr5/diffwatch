@@ -95,6 +95,7 @@
           ],
           "status": "needs-review",
           "importsChangedName": true,
+          "nameMatch": "math",
           "distance": 1
         },
         {
@@ -114,6 +115,7 @@
           ],
           "status": "needs-review",
           "importsChangedName": true,
+          "nameMatch": "math",
           "distance": 1
         },
         {

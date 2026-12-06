@@ -9,6 +9,7 @@ import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
 import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
 import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
+import { nameMatch } from './impact/nameMatch.js';
 import { findTests } from './impact/tests.js';
 import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
@@ -217,11 +218,18 @@ function buildFinding(result: ContractResult, origin: string, visibility: Visibi
     consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
     tests: findTests(graph, direct, isTest).map((test) => ({
       ...toConsumer(test),
-      // Stage 4's walk follows the export's NAME, so a test in it imports the changed export itself.
-      importsChangedName: direct.some((reach) => reach.file === test.file),
+      // Stage 4's walk follows the export's NAME, so a test in it imports the changed export itself,
+      // unless it only took a whole namespace on the way (decision #40).
+      importsChangedName: direct.some((reach) => reach.file === test.file && !reach.viaNamespace),
+      ...nameMatchOf(test.file, result),
       distance: test.distance,
     })),
   };
+}
+
+function nameMatchOf(testFile: string, result: ContractResult): { nameMatch?: string } {
+  const word = nameMatch(testFile, result.export.name, result.export.file);
+  return word === undefined ? {} : { nameMatch: word };
 }
 
 /** Blind spots: changed non-JS files, and dynamic imports that could load a changed file (decision #11). */

@@ -11,10 +11,15 @@ export type Reach = {
   /** The edge into `file`, and the names `file` knows the export by: used to check "updated in this PR". */
   edge: Edge;
   localNames: string[];
+  /**
+   * True if some step took the whole module as a namespace (`import * as z`, `export * as core`)
+   * instead of naming the export: the file can use it, but doesn't name it (decision #40).
+   */
+  viaNamespace: boolean;
 };
 
 /** A place the export is visible under some name: its origin, or a file that re-exports it. */
-type State = { file: string; name: string; path: PathStep[] };
+type State = { file: string; name: string; path: PathStep[]; viaNamespace?: boolean };
 
 export function findDirectImporters(graph: ImportGraph, origin: string, name: string): Reach[] {
   const best = new Map<string, Reach>();
@@ -35,11 +40,12 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
         specifier: edge.specifier,
       };
       const path = [...state.path, step];
+      const viaNamespace = state.viaNamespace === true || takesNamespace(edge, state.name);
 
       // Importing it (or re-exporting it from a file that also has its own code) is a use.
       if (!isBarrel) {
         const current = best.get(edge.importer);
-        if (isBetterPath(path, current?.path)) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName] });
+        if (isBetterPath(path, current?.path)) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
       }
       // Re-exports make the export visible under a (maybe new) name in another file: keep walking.
       // A state is revisited only when a better path to it is found, so cycles can't loop forever.
@@ -47,7 +53,7 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
         const key = `${edge.importer}#${step.name}`;
         if (isBetterPath(path, bestState.get(key))) {
           bestState.set(key, path);
-          queue.push({ file: edge.importer, name: step.name, path });
+          queue.push({ file: edge.importer, name: step.name, path, viaNamespace });
         }
       }
     }
@@ -80,6 +86,12 @@ export function publicPathOf(graph: ImportGraph, origin: string, name: string, e
     }
   }
   return undefined;
+}
+
+/** True if `edge` carries the export only as part of a whole-module namespace binding. */
+function takesNamespace(edge: Edge, name: string): boolean {
+  if (edge.exportsAll || edge.bindings.some((binding) => binding.imported === name)) return false;
+  return edge.bindings.some((binding) => binding.imported === '*');
 }
 
 /**

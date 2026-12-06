@@ -133,9 +133,15 @@ export type Consumer = {
 export type TestHit = Consumer & {
   /**
    * True if the test imports the changed export by name (through barrels and re-exports),
-   * false if it only reaches the changed file through other imports. Ranked first (decision #33).
+   * false if it only reaches the changed file through other imports, or takes it only as part
+   * of a namespace (`import * as z`). Ranked first (decisions #33, #40).
    */
   importsChangedName: boolean;
+  /**
+   * Only set when the test's file name shares a word with the changed export or its file
+   * (`intersection.test.ts` and `$ZodIntersection` -> "intersection"). Ranked second (decision #40).
+   */
+  nameMatch?: string;
   /** Number of 'importer' steps in the path. Barrels don't count. Lower = run first. */
   distance: number;
 };

@@ -49,7 +49,7 @@ describe('text report', () => {
     const tests = text.slice(text.indexOf('### Tests to run (7)'));
     const listed = [...tests.matchAll(/^- `(test\/[^`]+)`/gm)].map((match) => match[1]);
     expect(listed).toEqual(['test/z-clamp.test.ts', 'test/api-1.test.ts', 'test/api-2.test.ts', 'test/api-3.test.ts', 'test/api-4.test.ts']);
-    expect(tests).toContain('- `test/z-clamp.test.ts` (needs review, imports it, distance 2)');
+    expect(tests).toContain('- `test/z-clamp.test.ts` (needs review, imports it, name matches `clamp`, distance 2)');
     expect(tests).toContain('- +2 more (all are listed in --json)');
   });
 

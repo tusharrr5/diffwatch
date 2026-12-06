@@ -36,6 +36,7 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
         ],
         edge,
         localNames: edge.kind === 'import' ? edge.bindings.map((b) => b.local) : [],
+        viaNamespace: reach.viaNamespace,
       });
     }
   }
