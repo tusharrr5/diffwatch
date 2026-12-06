@@ -1,6 +1,6 @@
 {
   "name": "diffwatch",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Reports what a TypeScript pull request could break, with evidence.",
   "type": "module",
   "license": "MIT",

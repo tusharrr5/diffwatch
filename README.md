@@ -77,8 +77,10 @@ jobs:
   diffwatch:
     runs-on: ubuntu-latest
     steps:
-      - uses: tusharrr5/diffwatch@main
+      - uses: tusharrr5/diffwatch@v0
 ```
+
+`@v0` follows the latest `v0.x.y` release, so you get fixes without editing the workflow. Pin `@v0.1.0` (or a commit SHA) for a version that never changes. Don't use `@main`: it is where unreleased work lands, and only this repo's own dogfood workflow runs it.
 
 Each PR gets a **DiffWatch** Check Run (neutral if something breaks; add `with: fail-on-breaking: 'true'` to fail it instead) and one comment with the report. The comment is edited in place on every push. The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
 

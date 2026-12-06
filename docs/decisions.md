@@ -379,3 +379,20 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** In the PR comment only (not the CLI output and not the Check Run), each finding heading is followed by `<sub>[Not useful?](…)</sub>`. The link opens a new issue on `tusharrr5/diffwatch` titled `Not useful: <finding id>`. The body names the finding id, its severity and rules, and its visibility, then asks why it wasn't useful. The PR link is included **only when the analyzed repo is public** (`repository.private === false` in the event). Nothing is sent until a person reads the prefilled issue and submits it.
 - **Why:** Precision has only been measured by hand on benchmark PRs. Real users' "this was noise" is the cheapest signal of false positives, and it needs to be one click from the finding. A prefilled issue needs no server, no tracking and no stored data, and the title format makes it countable: `gh issue list --repo tusharrr5/diffwatch --search "Not useful in:title"`. The finding id is stable across runs (decision #1), so repeats of the same noise group together. Private repos never put their name or PR into a link that leads to a public tracker. Their file paths are in the finding id, but the person sees the issue before submitting and can edit it.
 - **Revisit if:** the volume of feedback justifies a form or label automation, or private-repo users want feedback sent somewhere private (then make the target repo an Action input).
+
+### 54. Released as `v0.1.0` plus a moving `v0` tag; users pin `@v0`, the dogfood workflow stays on `@main`
+
+- **Decision:**
+  - Each release gets an immutable tag `vX.Y.Z` (first: `v0.1.0`), and the moving tag `v0` is force-moved to the newest `v0.x.y`. The `package.json` version matches the release tag.
+  - The README tells users to write `uses: tusharrr5/diffwatch@v0`, or pin `@v0.1.0` or a commit SHA for a version that never changes.
+  - This repo's own `.github/workflows/diffwatch.yml` keeps `@main`.
+  - Release steps:
+    1. Bump `package.json`.
+    2. Commit and push `main`.
+    3. Run `git tag -a vX.Y.Z` and `git tag -f v0` on that commit.
+    4. Run `git push origin vX.Y.Z` and `git push -f origin v0`.
+- **Why:**
+  - **Not `@main`.** `main` is where unreleased work lands, so anyone using `@main` would get every in-progress change on their next PR.
+  - **A moving major tag.** It is the usual convention for Actions: compatible fixes reach users without them editing their workflow, while breaking changes wait for `v1`.
+  - **Dogfood stays on `@main`.** That way each change is tried on DiffWatch's own PRs before it is released. A PR still can't change the code that analyzes it, because `@main` is read from the default branch, not from the PR.
+- **Revisit if:** releases become frequent enough to automate (a workflow on tag push), or users ask for prebuilt releases (a bundled `dist/` on the tag instead of building at run time, decision #51).
