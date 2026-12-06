@@ -26,29 +26,6 @@
       "tests": []
     },
     {
-      "id": "src/lib/request.ts#ResponseHook",
-      "visibility": "internal",
-      "export": {
-        "file": "src/lib/request.ts",
-        "name": "ResponseHook",
-        "kind": "type",
-        "status": "modified",
-        "indirectVia": ["ResponseInfo"],
-        "baseSignature": "(info: ResponseInfo) => void",
-        "headSignature": "(info: ResponseInfo) => void"
-      },
-      "severity": "non-breaking",
-      "changes": [
-        {
-          "rule": "uses-changed-export",
-          "severity": "non-breaking",
-          "detail": "uses `ResponseInfo`, which changed in this PR; the signature is the same"
-        }
-      ],
-      "consumers": [],
-      "tests": []
-    },
-    {
       "id": "src/lib/request.ts#ResponseInfo",
       "visibility": "internal",
       "export": {
@@ -122,5 +99,6 @@
   ],
   "globalImpact": [],
   "untraced": [],
-  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 4, "filesChanged": 1 }
+  "hiddenMentionOnly": ["src/lib/request.ts#ResponseHook"],
+  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 3, "filesChanged": 1 }
 }

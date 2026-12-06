@@ -178,6 +178,7 @@ export type GitRefInfo = { ref: string; sha: string };
  *   tests         importsChangedName first, then distance, then file
  *   globalImpact  file
  *   untraced      file, then line (missing = 0), then reason
+ *   hiddenMentionOnly  id
  */
 export type Report = {
   schemaVersion: 1;
@@ -191,6 +192,12 @@ export type Report = {
    * reach a changed file (their fixed prefix matches it, or they have no fixed prefix).
    */
   untraced: { file: string; line?: number; reason: string }[];
+  /**
+   * Ids of findings left out because they only NAME a changed type in their own types: same
+   * signature, nothing they run is affected (decision #35). Present only when not empty;
+   * `--show-mentions` reports them as findings instead.
+   */
+  hiddenMentionOnly?: string[];
   summary: {
     breaking: number;
     possiblyBreaking: number;

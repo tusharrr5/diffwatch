@@ -53,6 +53,19 @@ describe('text report', () => {
     expect(tests).toContain('- +2 more (all are listed in --json)');
   });
 
+  it('lists hidden mention-only findings, and --show-mentions reports them in full', () => {
+    const range = { repo, base: 'module-augmentation-before', head: 'module-augmentation' };
+    const text = formatText(analyze(range));
+    expect(text).toContain('## Hidden (1): only name a changed type, same signature');
+    expect(text).toContain('- `src/lib/registry.ts#lookup`');
+
+    const shown = analyze({ ...range, showMentions: true });
+    expect(shown.hiddenMentionOnly).toBeUndefined();
+    const lookup = shown.findings.find((finding) => finding.id === 'src/lib/registry.ts#lookup');
+    expect(lookup?.changes.map((change) => change.rule)).toEqual(['uses-changed-export']);
+    expect(shown.summary.nonBreaking).toBe(1);
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });

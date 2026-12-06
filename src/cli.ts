@@ -19,9 +19,10 @@ program
   .requiredOption('--base <ref>', 'the ref before the change (branch, tag or SHA)')
   .requiredOption('--head <ref>', 'the ref after the change')
   .option('--json', 'print the report as JSON')
-  .action((options: { repo: string; base: string; head: string; json?: boolean }) => {
+  .option('--show-mentions', 'also report exports that only name a changed type in their own types')
+  .action((options: { repo: string; base: string; head: string; json?: boolean; showMentions?: boolean }) => {
     try {
-      const report = analyze({ repo: resolve(options.repo), base: options.base, head: options.head });
+      const report = analyze({ repo: resolve(options.repo), base: options.base, head: options.head, showMentions: options.showMentions === true });
       process.stdout.write(options.json ? formatJson(report) : formatText(report));
     } catch (error) {
       // Git errors carry git's own message, which is usually the most useful thing to show.

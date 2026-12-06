@@ -29,32 +29,10 @@
       ],
       "consumers": [],
       "tests": []
-    },
-    {
-      "id": "src/lib/settings.ts#applySettings",
-      "visibility": "internal",
-      "export": {
-        "file": "src/lib/settings.ts",
-        "name": "applySettings",
-        "kind": "function",
-        "status": "modified",
-        "indirectVia": ["Settings"],
-        "baseSignature": "(settings: Settings) => Settings",
-        "headSignature": "(settings: Settings) => Settings"
-      },
-      "severity": "non-breaking",
-      "changes": [
-        {
-          "rule": "uses-changed-export",
-          "severity": "non-breaking",
-          "detail": "uses `Settings`, which changed in this PR; the signature is the same"
-        }
-      ],
-      "consumers": [],
-      "tests": []
     }
   ],
   "globalImpact": [],
   "untraced": [],
-  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 1, "filesChanged": 1 }
+  "hiddenMentionOnly": ["src/lib/settings.ts#applySettings"],
+  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 0, "filesChanged": 1 }
 }

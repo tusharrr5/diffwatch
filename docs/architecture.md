@@ -35,7 +35,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/repo/entryPoints.ts` | repo, SHA, code files | one `Package` per package.json: its entry points (`exports`, `main`, `types`) mapped to source files |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |
-| | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export) |
+| | `src/symbols/changedExports.ts` | `FileChange`, file at base/head | `TouchedExport[]` (lines touched, appeared/disappeared, changed helper, or *indirect candidate*: uses a touched same-file export); for each, which same-file exports it uses, and which of those as a *value* rather than only in a type) |
 | | `src/symbols/tokens.ts` | declaration nodes | code tokens without comments/whitespace |
 | | `src/symbols/augmentations.ts` | a file's text | its `declare global` / `declare module '...'` blocks; is it a script; the text with those blocks blanked |
 | 3 Contracts | `src/contracts/signature.ts` | a declaration | `Signature` (function / object / value) and its printed text; anything callable is read from the checker's call signature, incl. type predicates |
@@ -50,7 +50,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first; `analyze.ts` marks the ones that import the changed export by name (`importsChangedName`), and those rank first |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |
-| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text (top 5 tests + "+N more") / JSON (every test) |
+| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text (top 5 tests + "+N more"; a Hidden section for mention-only findings) / JSON (every test, `hiddenMentionOnly` ids) |
 | Glue | `src/analyze.ts` | repo, base, head | the full `Report` |
 | | `src/cli.ts` | command-line flags | prints the report; exit 2 on errors |
 

@@ -226,3 +226,9 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - A type that public signatures use but no entry point exports by name is labelled `internal`, although users can still reach it structurally.
   - An export first added in this PR and re-exported by name only at head is labelled from base, so `internal`.
 - **Revisit if:** the held-out repos show `unknown` often (then read `outDir`/`rootDir`), or structurally reachable types matter in practice.
+
+### 35. Mention-only findings are hidden by default
+
+- **Decision:** A same-file indirect finding is **mention-only** when its only change is `uses-changed-export` (its own signature is the same) and every use of the changed exports, in it and in the private helpers it runs, is in a type position. That means an annotation, an alias body, or `interface X extends Y`; `class X extends Y` counts as a value. These findings are left out of `findings` and the summary. Their ids go to `hiddenMentionOnly` (shown as a short "Hidden" section in text). `--show-mentions` reports them as normal findings.
+- **Why:** On ky (problem H), `NormalizedOptions` and `Hooks` were reported only because their declarations *name* a changed type. Anyone affected through them is affected through that type, and the direct finding for it already lists those consumers and tests. A function that *calls* a changed export is different: its behaviour can change while its signature doesn't (`finalPrice` → `roundPrice`, decision #28). So it stays.
+- **Revisit if:** users want hidden findings' consumers merged into the direct finding's consumer list instead (the "group them" idea from decision #28).

@@ -37,7 +37,12 @@ export const RULE_SEVERITY: Record<ContractRule, Severity> = {
   'uses-changed-export': 'non-breaking',
 };
 
-export type ContractResult = { export: ChangedExport; changes: ContractChange[] };
+export type ContractResult = {
+  export: ChangedExport;
+  changes: ContractChange[];
+  /** Its only change is `uses-changed-export`, and it names the changed exports only in types (decision #35). */
+  mentionOnly?: boolean;
+};
 
 /** What stage 3 needs to judge type changes by variance. Without it, every rule keeps its default. */
 export type VarianceContext = {
@@ -126,12 +131,15 @@ function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[
     const baseSignature = signatureOf(touched.base!);
     const headSignature = signatureOf(touched.head!);
     const changes = compareSignatures(baseSignature, headSignature, judgeFor(touched, variance));
+    let mentionOnly = false;
     if (changes.length === 0) {
       const list = via.map((name) => `\`${name}\``).join(', ');
       changes.push(change('uses-changed-export', `uses ${list}, which changed in this PR; the signature is the same`));
+      // Same signature, and nothing it runs touches the changed exports: only its types name them.
+      mentionOnly = via.every((name) => !touched.valueUses.includes(name));
     }
     const exported = changedExport(touched, 'modified', baseSignature, printSignature(headSignature));
-    results.push({ export: { ...withIndirect(exported, via) }, changes });
+    results.push({ export: { ...withIndirect(exported, via) }, changes, ...(mentionOnly ? { mentionOnly } : {}) });
   }
   return results;
 }

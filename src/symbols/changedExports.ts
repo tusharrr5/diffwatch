@@ -2,7 +2,7 @@
 // Takes: one FileChange plus the file parsed at base and at head. Returns: TouchedExport[].
 // "Touched" means the export may have changed; stage 3 decides whether it really did.
 // Also returns same-file exports that USE a touched one, so stage 3 can mark them indirect.
-import { Node, type SourceFile } from 'ts-morph';
+import { Node, SyntaxKind, type SourceFile } from 'ts-morph';
 import type { FileChange } from '../types.js';
 import { fileDeclarations, overlaps, type Declaration, type FileDeclarations } from './declarations.js';
 
@@ -23,6 +23,11 @@ export type TouchedExport = {
   indirectCandidate: boolean;
   /** Same-file exports this one references, directly or through private helpers. Sorted. */
   usesExports: string[];
+  /**
+   * The subset of usesExports used as a VALUE somewhere (called, read, `class extends`), not only
+   * named in a type. An export that only names a changed type is "mention-only" (decision #35).
+   */
+  valueUses: string[];
   /** The helper declarations at base/head, so stage 3 can check whether they really changed. */
   baseHelpers: Map<string, Declaration>;
   headHelpers: Map<string, Declaration>;
@@ -63,9 +68,12 @@ export function findTouchedExports(
 
   // 4. Exports that use a touched export of this file, directly or through other exports.
   const usesByExport = new Map<string, string[]>();
+  const valueUsesByExport = new Map<string, string[]>();
   for (const name of new Set([...base.exports.keys(), ...head.exports.keys()])) {
     const side = head.exports.has(name) ? head : base;
-    usesByExport.set(name, exportsUsedBy(side.exports.get(name)!, side));
+    const uses = exportsUsedBy(side.exports.get(name)!, side);
+    usesByExport.set(name, uses.all);
+    valueUsesByExport.set(name, uses.asValue);
   }
   const touchedNames = new Set([...direct, ...helpersByExport.keys()]);
   const candidates = usersOf(touchedNames, usesByExport, (name) => base.exports.has(name) && head.exports.has(name));
@@ -79,6 +87,7 @@ export function findTouchedExports(
       changedHelpers: helpersByExport.get(name) ?? [],
       indirectCandidate: !touchedNames.has(name),
       usesExports: usesByExport.get(name) ?? [],
+      valueUses: valueUsesByExport.get(name) ?? [],
       baseHelpers: base.helpers,
       headHelpers: head.helpers,
     };
@@ -121,16 +130,50 @@ function helpersUsedBy(declaration: Declaration, helpers: Map<string, Declaratio
  * helpers it uses (`finalPrice` -> helper `withTax` -> export `roundPrice`). Name-based, like
  * helpersUsedBy: a false match adds a finding, never hides one.
  */
-function exportsUsedBy(declaration: Declaration, side: FileDeclarations): string[] {
+function exportsUsedBy(declaration: Declaration, side: FileDeclarations): { all: string[]; asValue: string[] } {
   const exportByLocalName = new Map([...side.exports.values()].map((d) => [d.localName, d.name]));
-  const identifiers = new Set(identifiersIn(declaration));
-  for (const helper of helpersUsedBy(declaration, side.helpers)) {
-    for (const name of identifiersIn(side.helpers.get(helper)!)) identifiers.add(name);
+  const all = new Set<string>();
+  const asValue = new Set<string>();
+  // A helper reached from here runs as part of this export, so its uses count the same way.
+  const declarations = [declaration, ...[...helpersUsedBy(declaration, side.helpers)].map((h) => side.helpers.get(h)!)];
+  for (const current of declarations) {
+    for (const [identifier, isValue] of identifierUses(current)) {
+      const name = exportByLocalName.get(identifier);
+      if (name === undefined || name === declaration.name) continue;
+      all.add(name);
+      if (isValue) asValue.add(name);
+    }
   }
-  const used = [...identifiers]
-    .map((identifier) => exportByLocalName.get(identifier))
-    .filter((name): name is string => name !== undefined && name !== declaration.name);
-  return [...new Set(used)].sort();
+  return { all: [...all].sort(), asValue: [...asValue].sort() };
+}
+
+/** Each identifier in the declaration, and whether it appears at least once outside a type. */
+function identifierUses(declaration: Declaration): Map<string, boolean> {
+  const uses = new Map<string, boolean>();
+  for (const node of declaration.nodes) {
+    node.forEachDescendant((child) => {
+      if (!Node.isIdentifier(child)) return;
+      const name = child.getText();
+      uses.set(name, (uses.get(name) ?? false) || !isInTypePosition(child, node));
+    });
+  }
+  return uses;
+}
+
+/**
+ * True if `identifier` sits inside type syntax (an annotation, an alias body, `interface X extends Y`).
+ * `class X extends Y` is the exception: Y is a value there, and the class runs its code.
+ */
+function isInTypePosition(identifier: Node, root: Node): boolean {
+  for (let current = identifier.getParent(); current !== undefined && current !== root; current = current.getParent()) {
+    if (Node.isExpressionWithTypeArguments(current)) {
+      const clause = current.getParent();
+      const isClassExtends = Node.isHeritageClause(clause) && (Node.isClassDeclaration(clause.getParent()) || Node.isClassExpression(clause.getParent())) && clause.getToken() === SyntaxKind.ExtendsKeyword;
+      return !isClassExtends;
+    }
+    if (Node.isTypeNode(current)) return true;
+  }
+  return false;
 }
 
 /** Every export that reaches one of `start` through `uses`, transitively. `start` itself is excluded. */

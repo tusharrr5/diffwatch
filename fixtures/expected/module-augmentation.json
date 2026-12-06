@@ -29,29 +29,6 @@
       ],
       "consumers": [],
       "tests": []
-    },
-    {
-      "id": "src/lib/registry.ts#lookup",
-      "visibility": "internal",
-      "export": {
-        "file": "src/lib/registry.ts",
-        "name": "lookup",
-        "kind": "function",
-        "status": "modified",
-        "indirectVia": ["Registry"],
-        "baseSignature": "(registry: Registry) => Registry",
-        "headSignature": "(registry: Registry) => Registry"
-      },
-      "severity": "non-breaking",
-      "changes": [
-        {
-          "rule": "uses-changed-export",
-          "severity": "non-breaking",
-          "detail": "uses `Registry`, which changed in this PR; the signature is the same"
-        }
-      ],
-      "consumers": [],
-      "tests": []
     }
   ],
   "globalImpact": [],
@@ -62,5 +39,6 @@
       "reason": "changes `declare module './registry'`: it adds to types declared elsewhere, so code relying on it is not traced"
     }
   ],
-  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 2 }
+  "hiddenMentionOnly": ["src/lib/registry.ts#lookup"],
+  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 2 }
 }

@@ -1,5 +1,6 @@
 // Tests for stage 2: which exports a change touches, including through private helpers,
 // and the comment/whitespace-blind token comparison stage 3 relies on.
+import { Project } from 'ts-morph';
 import { describe, expect, inject, it } from 'vitest';
 import { diffCommits } from '../src/git/diff.js';
 import { resolveCommit } from '../src/git/readAtRef.js';
@@ -53,5 +54,32 @@ describe('findTouchedExports', () => {
 
   it('finds default exports', () => {
     expect(touched('plugin-change').map((t) => t.name)).toEqual(['src/plugins/greeter.ts#default']);
+  });
+});
+
+describe('value uses vs type mentions (decision #35)', () => {
+  // One in-memory file, compared with itself: only `usesExports` / `valueUses` matter here.
+  const code = [
+    'export interface Shape { size: number }',
+    'export class Base {}',
+    'export function area(shape: Shape): number { return shape.size; }',
+    'export type Mapper = (shape: Shape) => Shape;',
+    'export interface Box extends Shape {}',
+    'export class Square extends Base {}',
+    'export function measure(): number { return area({ size: 2 }); }',
+  ].join('\n');
+  const file = new Project({ useInMemoryFileSystem: true }).createSourceFile('/a.ts', code);
+  const change = { path: 'a.ts', status: 'modified' as const, category: 'source' as const, baseRanges: [{ start: 1, end: 2 }], headRanges: [{ start: 1, end: 3 }] };
+  const byName = new Map(findTouchedExports(change, file, file).map((t) => [t.name, t]));
+
+  it.each([
+    ['area', ['Shape'], []],
+    ['Mapper', ['Shape'], []],
+    ['Box', ['Shape'], []],
+    ['Square', ['Base'], ['Base']],
+    ['measure', ['area'], ['area']],
+  ])('%s uses %j, as a value %j', (name, uses, asValue) => {
+    expect(byName.get(name)?.usesExports).toEqual(uses);
+    expect(byName.get(name)?.valueUses).toEqual(asValue);
   });
 });

@@ -29,6 +29,11 @@ export function formatText(report: Report): string {
       lines.push(`- \`${where}\`: ${entry.reason}`);
     }
   }
+  if (report.hiddenMentionOnly !== undefined) {
+    lines.push('', `## Hidden (${report.hiddenMentionOnly.length}): only name a changed type, same signature`, '');
+    for (const id of report.hiddenMentionOnly) lines.push(`- \`${id}\``);
+    lines.push('', 'Their users are covered by the findings above. Run with --show-mentions to report them in full.');
+  }
   return `${lines.join('\n')}\n`;
 }
 

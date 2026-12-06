@@ -19,11 +19,18 @@ import { findTouchedExports } from './symbols/changedExports.js';
 import { fileDeclarations, overlaps } from './symbols/declarations.js';
 import type { Consumer, FileChange, Finding, Report } from './types.js';
 
-export type AnalyzeOptions = { repo: string; base: string; head: string };
+export type AnalyzeOptions = {
+  repo: string;
+  base: string;
+  head: string;
+  /** Also report exports that only name a changed type in their own types (decision #35). Default: off. */
+  showMentions?: boolean;
+};
 
 const NON_JS_REASON = 'non-JS file changed: what uses it cannot be traced';
 
-export function analyze({ repo, base, head }: AnalyzeOptions): Report {
+export function analyze(options: AnalyzeOptions): Report {
+  const { repo, base, head } = options;
   assertGitRepo(repo);
   const baseSha = resolveCommit(repo, base);
   const headSha = resolveCommit(repo, head);
@@ -52,11 +59,17 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
   const variances = new Map(sourceChanges.map((change) => [change.path, varianceFor(change, baseSnapshot, headSnapshot, polarity)]));
 
   const findings: Finding[] = [];
+  const hiddenMentionOnly: string[] = [];
   for (const change of sourceChanges) {
     const basePath = change.oldPath ?? change.path;
     // Stages 2 and 3
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
     for (const result of compareContracts(touched, variances.get(change.path))) {
+      // Its consumers are already covered by the finding for the type it names: hide it by default.
+      if (result.mentionOnly && !options.showMentions) {
+        hiddenMentionOnly.push(`${result.export.file}#${result.export.name}`);
+        continue;
+      }
       // Stages 4 and 5
       findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest, packages }));
     }
@@ -71,6 +84,7 @@ export function analyze({ repo, base, head }: AnalyzeOptions): Report {
       .filter((change) => change.category === 'global')
       .map((change) => ({ file: change.path, reason: globalImpactReason(change.path)! })),
     untraced: [...untracedEntries(changes, graph), ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot))],
+    ...(hiddenMentionOnly.length > 0 ? { hiddenMentionOnly } : {}),
     summary: {
       breaking: findings.filter((f) => f.severity === 'breaking').length,
       possiblyBreaking: findings.filter((f) => f.severity === 'possibly-breaking').length,

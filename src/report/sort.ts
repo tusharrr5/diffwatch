@@ -33,6 +33,7 @@ export function sortReport(report: Report): Report {
       }))
       .sort((a, b) => compareText(a.export.file, b.export.file) || compareText(a.export.name, b.export.name)),
     globalImpact: [...report.globalImpact].sort((a, b) => compareText(a.file, b.file)),
+    ...(report.hiddenMentionOnly ? { hiddenMentionOnly: [...report.hiddenMentionOnly].sort(compareText) } : {}),
     untraced: [...report.untraced].sort(
       (a, b) => compareText(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0) || compareText(a.reason, b.reason),
     ),
