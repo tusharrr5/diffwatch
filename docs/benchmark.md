@@ -10,6 +10,22 @@ Every verdict below was checked by hand against the PR's actual diff.
 - **How:** each PR is a squash-merged commit, analyzed as `--base <sha>~1 --head <sha>`. Clone is `--no-checkout`; nothing in ky was installed or run.
 - **Speed:** 0.7–0.9 s per PR at `ce8f947`; 0.5–1.1 s after the fixes.
 
+## Headline: held-out, before fixes (frozen)
+
+These are DiffWatch's numbers on 16 merged PRs it had never seen (8 ky, 8 zod), at `cba394c`, before any fix for what they exposed. **This table is frozen:** fixes J–O will not change it. After the fixes, a new held-out set from a third library gives the next honest number. Rerunning these 16 PRs after the fixes is a dev-set result, and is labelled that way.
+
+| Held-out, before fixes (`cba394c`) | ky (8) | zod (8) | Total |
+|---|---|---|---|
+| Every real changed export found | 8/8 | 8/8 | 16/16 |
+| Right rule for the main change | 8/8 | 8/8 | 16/16 |
+| PRs with no false "breaking" | 7/8 | 8/8 | 15/16 |
+| PR's own test listed at all | 7/7 | 2/8 | 9/15 |
+| PR's own test in the top 5 shown | 2/7 | 2/8 | 4/15 |
+| PRs with ≥ 5 noisy extra findings | 0/8 | 2/8 | 2/16 |
+| Public/internal label right | 7/8 | 8/8 | 15/16 |
+
+(The test rows count only PRs that change source code; ky #870 changed only a comment.)
+
 ## Dev set: results
 
 Verdicts: ✅ right finding · ❌ missed (false negative) · ⚠️ wrong or noisy (false positive / wrong severity)

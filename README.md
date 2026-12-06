@@ -75,7 +75,19 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 
 ## Benchmark
 
-8 merged PRs from [sindresorhus/ky](https://github.com/sindresorhus/ky), every result checked by hand against the real diff. This is a **development set** (the problems it exposed were fixed against it), so treat it as a progress report, not an accuracy claim. Full write-up: [docs/benchmark.md](docs/benchmark.md).
+**Held-out, before fixes (frozen).** 16 merged PRs DiffWatch had never seen: 8 from [ky](https://github.com/sindresorhus/ky) and 8 from [zod](https://github.com/colinhacks/zod). Every result was checked by hand against the real diff, at `cba394c`, before fixing anything they exposed.
+
+| | ky (8) | zod (8) |
+|---|---|---|
+| Every real changed export found | 8/8 | 8/8 |
+| Right rule for the main change | 8/8 | 8/8 |
+| PRs with no false "breaking" | 7/8 | 8/8 |
+| PR's own test listed at all | 7/7 | 2/8 |
+| PR's own test in the top 5 shown | 2/7 | 2/8 |
+
+The contract engine held up. Test selection did not: zod's tests import zod by its own package name, which DiffWatch can't resolve yet.
+
+**Development set.** 8 other merged ky PRs, also checked by hand. This is a **development set** (the problems it exposed were fixed against it), so treat it as a progress report, not an accuracy claim. Full write-up: [docs/benchmark.md](docs/benchmark.md).
 
 | | First run | Now |
 |---|---|---|
