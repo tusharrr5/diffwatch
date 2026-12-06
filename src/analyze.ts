@@ -10,7 +10,7 @@ import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
 import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
 import { isColocated, nameMatch } from './impact/nameMatch.js';
-import { allCallersUpdated } from './impact/callersUpdated.js';
+import { everyCallerUpdated } from './impact/callersUpdated.js';
 import { findTests } from './impact/tests.js';
 import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
@@ -87,7 +87,7 @@ export function analyze(options: AnalyzeOptions): Report {
       // Stages 4 and 5
       built.push({ result, finding: buildFinding(result, basePath, shown, { graph, baseSnapshot, changeAtBase, isTest, packages }) });
     }
-    for (const { finding } of built) if (allCallersUpdated(finding)) finding.callersUpdated = true;
+    for (const { finding } of built) if (everyCallerUpdated(finding)) finding.callersUpdated = true;
     for (const { result, finding } of built) {
       if (!options.showCovered && isCovered(result, finding, built)) hiddenCovered.push(finding.id);
       else findings.push(finding);

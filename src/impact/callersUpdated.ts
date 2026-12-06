@@ -10,7 +10,7 @@ import type { Finding } from '../types.js';
  * may still be used inside its own file by another export (`PriceOptions` in `DisplayOptions`),
  * whose own finding is the one to look at, so this stays an ordinary breaking finding.
  */
-export function allCallersUpdated(finding: Finding): boolean {
+export function everyCallerUpdated(finding: Finding): boolean {
   if (finding.severity !== 'breaking' || finding.visibility !== 'internal') return false;
   const callers = [...finding.consumers, ...finding.tests.filter((test) => test.importsChangedName)];
   return callers.length > 0 && callers.every((caller) => caller.status === 'updated-in-pr');
