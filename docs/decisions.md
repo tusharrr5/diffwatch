@@ -358,7 +358,7 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **One edited comment.** A new comment per push would bury the PR conversation.
   - **Neutral, not failed.** DiffWatch says what could break. Whether a break is intended (a major release) is the reviewer's call.
 - **Known limitation, accepted:** on a PR from a **fork**, GitHub gives `pull_request` workflows a **read-only** token whatever `permissions:` says, so the Action can't create a Check Run or a comment. It detects this (the head repo differs from the base repo), writes the report to the job summary, and logs a notice. Fixing that safely needs either a GitHub App (Phase 2b) or a second `workflow_run` workflow that posts from the first run's artifact without touching the PR's files.
-- **Revisit if:** fork PRs matter to a user (then do the `workflow_run` split), or the runtime build (~30 s) is too slow (then publish a prebuilt bundle per release tag).
+- **Revisit if:** fork PRs matter to a user (then do the `workflow_run` split), or the runtime build is too slow (measured in a private test repo: 8 s of a 15 s job; then publish a prebuilt bundle per release tag).
 
 ### 52. An internal break whose every caller was updated in the PR leaves the headline's breaking count
 

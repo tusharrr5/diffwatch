@@ -17,7 +17,7 @@ A one-line change to an exported type or function can break code three files awa
 DiffWatch reads two git refs and answers three questions for each changed export:
 
 1. **What changed in its contract?** (a parameter removed, a return type widened, a required member added…) and how bad that is.
-2. **Who depends on it?** Every file that imports it, through barrel files and tsconfig path aliases.
+2. **Who depends on it?** Every file that imports it, through barrel files, tsconfig path aliases and the package's own name.
 3. **Which tests reach it?** Nearest first.
 
 Every answer comes with the import path that connects it, so you can check it instead of trusting it.
@@ -31,9 +31,9 @@ diff → symbols → contracts → consumers → tests → report
 1. **Diff** — `git diff` between base and head: changed files and line ranges. Files are read from git's object store; nothing is checked out.
 2. **Symbols** — maps changed lines to the exported functions, classes, types, interfaces and consts that contain them, plus same-file exports that *use* them (marked *indirect*).
 3. **Contracts** — compares each export's public signature at base vs head with the TypeScript type checker: removed/renamed exports, parameters, return types (including type predicates), object shapes. Severity depends on **variance**: widening an input or narrowing an output is safe; the opposite breaks callers.
-4. **Consumers** — one import/export graph of the repo, following re-exports through `index.ts` barrels and tsconfig `paths` aliases. Each finding is labelled **public** (an entry point in `package.json` re-exports it, so users outside the repo may depend on it) or **internal**.
+4. **Consumers** — one import/export graph of the repo, following re-exports through `index.ts` barrels, tsconfig `paths` aliases and imports by the package's own name. Each finding is labelled **public** (an entry point in `package.json` re-exports it, so users outside the repo may depend on it) or **internal**.
 5. **Tests** — test files that reach the change through the graph (found by suffix, folder, or your vitest/jest/ava config). Tests that import the changed export by name come first, then the nearest; the text report shows the top 5.
-6. **Report** — Markdown-friendly text, or `--json`. Same input, byte-identical output.
+6. **Report** — Markdown-friendly text, or `--json`. Same input, byte-identical output. An internal breaking change whose every importing file and test was updated in the same PR is shown as "breaking (internal) · all callers updated in this PR" and left out of the headline's breaking count.
 
 More detail: [docs/architecture.md](docs/architecture.md) · design choices: [docs/decisions.md](docs/decisions.md).
 
@@ -53,7 +53,7 @@ Add `--json` for machine-readable output. Two kinds of finding are hidden by def
 
 ### Checking and overriding what counts as public
 
-`diffwatch surface --repo <path>` lists what each package publishes, mapped to source files, and flags any published subpath it couldn't map. Findings behind an unmapped subpath would be wrongly labelled internal. If the mapping is wrong, add `.diffwatch.yml` at the repo root. Its list replaces package.json's entry points:
+`pnpm diffwatch surface --repo <path>` lists what each package publishes, mapped to source files, and flags any published subpath it couldn't map. Findings behind an unmapped subpath would be wrongly labelled internal. If the mapping is wrong, add `.diffwatch.yml` at the repo root. Its list replaces package.json's entry points:
 
 ```yaml
 entryPoints:
@@ -82,7 +82,19 @@ jobs:
 
 `@v0` follows the latest `v0.x.y` release, so you get fixes without editing the workflow. Pin `@v0.1.0` (or a commit SHA) for a version that never changes. Don't use `@main`: it is where unreleased work lands, and only this repo's own dogfood workflow runs it.
 
-Each PR gets a **DiffWatch** Check Run (neutral if something breaks; add `with: fail-on-breaking: 'true'` to fail it instead) and one comment with the report. The comment is edited in place on every push. The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
+Each PR gets:
+
+- a **DiffWatch** Check Run: success when nothing breaks, neutral when something does;
+- one comment with the report, edited in place on every push, with a "Not useful?" link under each finding that opens a prefilled issue here (for a private repo, the link doesn't include the repo name or the PR);
+- the full report in the run's job summary.
+
+Inputs (all optional):
+
+| Input | Default | What it does |
+|---|---|---|
+| `fail-on-breaking` | `'false'` | `'true'` makes the Check Run fail, not just go neutral, on a breaking change |
+| `github-token` | `${{ github.token }}` | Token used to post. It needs the `checks: write` and `pull-requests: write` permissions shown above |
+ The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
 
 **Limitation: PRs from forks.** GitHub gives `pull_request` workflows from forks a read-only token, so no Check Run or comment can be posted. The report still appears in the run's job summary. Using `pull_request_target` to get around this would hand a write token to a run that handles untrusted code, so DiffWatch doesn't.
 
@@ -126,7 +138,7 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 | PR's own test listed at all | 7/7 | 2/8 |
 | PR's own test in the top 5 shown | 2/7 | 2/8 |
 
-The contract engine held up. Test selection did not: zod's tests import zod by its own package name, which DiffWatch can't resolve yet.
+The contract engine held up. Test selection did not: zod's tests import zod by its own package name, which DiffWatch couldn't resolve then. It can now (decision #39), and the rerun is in [docs/benchmark.md](docs/benchmark.md).
 
 **Held-out set 2, before fixes (frozen): 8 [Hono](https://github.com/honojs/hono) PRs**, pre-registered before running, at `68aec8a`. All 8 changed exports were found with the right rule, with no false "breaking". The PR's own test was listed in 7/7 PRs and in the top 5 in 6/7. The **public/internal label was right in only 3/8**, because Hono publishes `./utils/*` patterns and import-then-export barrels, which DiffWatch didn't follow then. Both are now supported, each with a fixture. Rerun on the same 8 PRs (now a dev-set result, since the fixes came from them), the label is right in **8/8**, and the PR's own test ranks 1st in 7/7.
 
@@ -147,13 +159,15 @@ About 0.5–1.1 s per PR.
 ## What it deliberately does not do
 
 - **It never runs your code.** No `npm install`, no build, no tests, no config files executed — it only reads files from git. Test-runner configs are parsed as text.
-- **No network, no LLM.** Same input, same output.
+- **No network, no LLM in the analysis.** Same input, same output. Only the GitHub Action's last step talks to the network, to post the comment and Check Run.
 - **It doesn't guess past what it can see.** Dynamic `import()`/`require()` with computed paths, non-JS files (CSS, JSON, `.env`) and edits inside `declare global` / `declare module` blocks are listed as *untraced*; changes to `package.json`, lockfiles and `tsconfig*.json` are listed as *global impact*.
 - **It is not a type checker or a test runner.** It tells you where to look and what to run.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: complete.** 310 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 21/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: complete.** 331 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 21/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm.
+
+**Phase 2a — GitHub Action: released as `v0.1.0`.** One Check Run and one comment per PR, read-only on the PR's code, used on this repo's own PRs and tested from a separate private repo through `@v0`.
 
 Known limitations: root `tsconfig.json` only (`extends` not followed). See the open items in [docs/benchmark.md](docs/benchmark.md).
 
