@@ -23,6 +23,11 @@ export type Edge = {
   exportsAll: boolean;
   /** Lines of the import statement; used to tell whether a PR updated this import. */
   lines: LineRange;
+  /**
+   * Only on a re-export made from an `export { x }` of an imported `x` (decision #44). It carries
+   * the name on like `export { x } from`, but the file's own use of `x` is its import edge.
+   */
+  localReExport?: true;
 };
 
 export type DynamicImport = {
@@ -99,7 +104,39 @@ function staticEdges(file: SourceFile, path: string, resolve: Resolver): Edge[] 
     const exportsAll = !namespaceExport && named.length === 0;
     edges.push({ importer: path, target, specifier, kind: 're-export', bindings, exportsAll, lines: linesOf(declaration) });
   }
-  return edges;
+  return [...edges, ...localReExports(file, path, edges)];
+}
+
+/**
+ * `import { jsx } from './base'` ... `export { jsx }`: publishes `jsx` just like
+ * `export { jsx } from './base'` would, so it becomes a re-export edge too (decision #44).
+ */
+function localReExports(file: SourceFile, path: string, edges: Edge[]): Edge[] {
+  const imported = new Map<string, { edge: Edge; binding: Binding }>();
+  for (const edge of edges) {
+    if (edge.kind !== 'import') continue;
+    for (const binding of edge.bindings) imported.set(binding.local, { edge, binding });
+  }
+  const result: Edge[] = [];
+  for (const declaration of file.getExportDeclarations()) {
+    if (declaration.getModuleSpecifierValue() !== undefined) continue;
+    for (const named of declaration.getNamedExports()) {
+      const source = imported.get(named.getName());
+      if (source === undefined) continue; // a name declared in this file: not an edge
+      const exportedAs = named.getAliasNode()?.getText() ?? named.getName();
+      result.push({
+        importer: path,
+        target: source.edge.target,
+        specifier: source.edge.specifier,
+        kind: 're-export',
+        bindings: [{ imported: source.binding.imported, local: exportedAs }],
+        exportsAll: false,
+        lines: linesOf(declaration),
+        localReExport: true,
+      });
+    }
+  }
+  return result;
 }
 
 /**

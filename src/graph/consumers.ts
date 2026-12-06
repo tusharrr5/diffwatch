@@ -43,7 +43,8 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
       const viaNamespace = state.viaNamespace === true || takesNamespace(edge, state.name);
 
       // Importing it (or re-exporting it from a file that also has its own code) is a use.
-      if (!isBarrel) {
+      // An `export { x }` of an imported `x` isn't a second use: its import edge already is one.
+      if (!isBarrel && edge.localReExport !== true) {
         const current = best.get(edge.importer);
         if (isBetterPath(path, current?.path)) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
       }

@@ -47,7 +47,7 @@ export function analyze(options: AnalyzeOptions): Report {
   const headSnapshot = loadSnapshot(repo, headSha);
   // What each package publishes, from BASE: that's the API users depended on. The graph needs it
   // too, for imports by package name ('zod/v4').
-  const packages = loadPackages(repo, baseSha, baseSnapshot.codeFiles);
+  const packages = loadPackages(repo, baseSha, baseSnapshot.codeFiles, isTest);
   // Stage 4 needs this; it's built once from BASE: that's where the code depending on the old contract lives.
   const graph = buildGraph(baseSnapshot, packages);
 

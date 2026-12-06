@@ -282,3 +282,15 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** Exports that exist only at head, and aren't the new half of a rename, go to `addedExports` (ids, sorted) and a short "Added exports" section in the text report. They still get no finding, no consumers and no severity (decision #16 stands).
 - **Why:** Held-out problem O (ky #874, zod #6760). New exports can't break anything, but a reviewer looking at the API should see that it grew: `util.toPropertyKey` in zod, `core/retry-timing.ts` in ky. One line per name costs nothing and claims nothing.
 - **Revisit if:** we want to say whether a new export is *public*. That needs entry-point visibility at head, but the graph is built from base (decision #34).
+
+### 43. Subpath pattern exports publish every source file they match
+
+- **Decision:** An `exports` target with one `*` (`"./utils/*": "./dist/utils/*.js"`) is no longer skipped. The part before `*` is guessed back to source like any entry (decision #34: as written, without the first folder, then under `src/` or `source/`). The ending maps to source extensions (`.js` → `.js/.ts/.tsx/.jsx`, `.d.ts` → `.ts/.tsx`). Every code file that matches becomes an entry point. Like Node, `*` matches across `/`, so `src/utils/jwt/jwt.ts` matches. Test files and `.d.ts` files are left out. The same patterns resolve imports by package name (`hono/utils/body`, decision #39), and the longest part before `*` wins, as in Node. Targets with two `*` are still skipped (Node allows only one).
+- **Why:** Hono held-out (problem P). `./utils/*` made everything under `src/utils/` public, but DiffWatch labelled `parseBody`, `getMimeType`, `createMountedRequest` and `verify` internal (4 of 8 PRs).
+- **Revisit if:** a package uses `null` targets to *exclude* subpaths from a pattern (`"./internal/*": null`). That isn't read yet, so those files would wrongly count as public.
+
+### 44. `import { x } … export { x }` is a re-export
+
+- **Decision:** An `export { x }` or `export { x as y }` with no `from`, where `x` is an imported binding, becomes a re-export edge from that file to `x`'s source, marked `localReExport`. The public walk (decision #34) and the consumer walk follow it under the exported name. It doesn't count as a second *use* by that file: the file's import edge already is one, and that's the path its consumer evidence shows.
+- **Why:** Hono held-out (problem R). `src/jsx/index.ts` (the `./jsx` entry) does `import { jsx } from './base'` and later `export { jsx, jsx as createElement }`. The walk only followed `export … from`, so `jsx` was labelled internal. Files importing `jsx` through `hono/jsx` were also missing from its consumers (`jsx`: 2 → 4 consumers, `Fragment`: 4 → 6).
+- **Revisit if:** `export default { jsx }` (an object of imported names) shows up as a real public path. That is a value, not an export binding, so it isn't followed.

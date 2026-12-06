@@ -60,6 +60,10 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
     after: ['src/geo/circle.ts'],
   },
   'tuple-append': { before: ['src/lib/methods.ts'], after: ['src/lib/methods.ts'] },
+  'public-surface': {
+    before: ['package.json', 'src/utils/slug.ts', 'src/utils/text/trim.ts', 'src/widgets/index.ts', 'src/widgets/widget.ts', 'test/slug.test.ts', 'test/widget.test.ts'],
+    after: ['src/utils/slug.ts', 'src/utils/text/trim.ts', 'src/widgets/widget.ts'],
+  },
   'public-type-chain': {
     before: ['package.json', 'src/lib/fetch-options.ts', 'src/lib/index.ts'],
     after: ['src/lib/fetch-options.ts'],

@@ -5,6 +5,9 @@
 import { posix } from 'node:path';
 import { listFiles, readFiles } from '../git/readAtRef.js';
 
+/** Which files are tests: pattern exports (`./utils/*`) must not make a test file public. */
+type IsTestFile = (path: string) => boolean;
+
 export type Package = {
   /** Folder of the package.json, relative to the repo root ('' for the root). */
   dir: string;
@@ -19,9 +22,11 @@ export type Package = {
    * Only subpaths whose target could be mapped to a source file (decision #39).
    */
   subpaths: Map<string, string>;
+  /** Subpath patterns (`./utils/*`) and their targets, for imports like `hono/utils/body` (decision #43). */
+  patterns: { key: string; targets: string[] }[];
 };
 
-export function loadPackages(repo: string, sha: string, codeFiles: string[]): Package[] {
+export function loadPackages(repo: string, sha: string, codeFiles: string[], isTest: IsTestFile = () => false): Package[] {
   const manifests = listFiles(repo, sha)
     .filter((path) => (path === 'package.json' || path.endsWith('/package.json')) && !path.split('/').includes('node_modules'))
     .sort();
@@ -29,31 +34,40 @@ export function loadPackages(repo: string, sha: string, codeFiles: string[]): Pa
   const code = new Set(codeFiles);
   return manifests.map((manifest) => {
     const dir = posix.dirname(manifest) === '.' ? '' : posix.dirname(manifest);
-    return packageFrom(dir, texts.get(manifest) ?? '', code);
+    return packageFrom(dir, texts.get(manifest) ?? '', code, isTest);
   });
 }
 
 /** One package.json's text -> its Package. Pure, so it is unit-tested without a git repo. */
-export function packageFrom(dir: string, packageJsonText: string, code: Set<string>): Package {
+export function packageFrom(dir: string, packageJsonText: string, code: Set<string>, isTest: IsTestFile = () => false): Package {
   const json = parseJson(packageJsonText);
   const targets = entryTargets(json);
   const entries = new Set<string>();
   for (const target of targets) {
+    if (target.includes('*')) {
+      for (const file of patternFiles(dir, target, code, isTest)) entries.add(file);
+      continue;
+    }
     const source = toSourceFile(dir, target, code);
     if (source !== undefined) entries.add(source);
   }
   const subpaths = new Map<string, string>();
+  const patterns: Package['patterns'] = [];
   for (const [subpath, candidates] of subpathTargets(json)) {
+    if (subpath.includes('*')) {
+      patterns.push({ key: subpath, targets: candidates.filter((target) => target.split('*').length === 2) });
+      continue;
+    }
     // Document order, like Node: the first condition listed (zod's `@zod/source`) wins if it maps.
     const source = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
     if (source !== undefined) subpaths.set(subpath, source);
   }
   const name = typeof json.name === 'string' ? json.name : undefined;
-  return { dir, declared: targets.length > 0, entries: [...entries].sort(), ...(name !== undefined ? { name } : {}), subpaths };
+  return { dir, declared: targets.length > 0, entries: [...entries].sort(), ...(name !== undefined ? { name } : {}), subpaths, patterns };
 }
 
 /** The repo file a bare import like 'zod/v4' or '@scope/pkg/sub' leads to, if it names a package in the repo. */
-export function resolvePackageImport(packages: Package[], specifier: string): string | undefined {
+export function resolvePackageImport(packages: Package[], specifier: string, code: Set<string> = new Set()): string | undefined {
   if (specifier.startsWith('.') || specifier.startsWith('/')) return undefined;
   const parts = specifier.split('/');
   const nameParts = specifier.startsWith('@') ? 2 : 1;
@@ -61,7 +75,25 @@ export function resolvePackageImport(packages: Package[], specifier: string): st
   const rest = parts.slice(nameParts).join('/');
   // Two package.json files with one name: the first by path wins, so the answer never changes.
   const pkg = packages.find((candidate) => candidate.name === name);
-  return pkg?.subpaths.get(rest === '' ? '.' : `./${rest}`);
+  if (pkg === undefined) return undefined;
+  const subpath = rest === '' ? '.' : `./${rest}`;
+  return pkg.subpaths.get(subpath) ?? resolvePattern(pkg, subpath, code);
+}
+
+/** Node's rule: the pattern with the longest part before `*` wins; `*` takes whatever is left. */
+function resolvePattern(pkg: Package, subpath: string, code: Set<string>): string | undefined {
+  const matching = pkg.patterns
+    .map(({ key, targets }) => ({ before: key.slice(0, key.indexOf('*')), after: key.slice(key.indexOf('*') + 1), targets }))
+    .filter(({ before, after }) => subpath.startsWith(before) && subpath.endsWith(after) && subpath.length >= before.length + after.length)
+    .sort((a, b) => b.before.length - a.before.length);
+  for (const { before, after, targets } of matching) {
+    const star = subpath.slice(before.length, subpath.length - after.length);
+    for (const target of targets) {
+      const source = toSourceFile(pkg.dir, target.replace('*', star), code);
+      if (source !== undefined) return source;
+    }
+  }
+  return undefined;
 }
 
 /** The package a file belongs to: the one whose folder is the deepest that contains it. */
@@ -91,12 +123,50 @@ function stringsIn(value: unknown): string[] {
   return [];
 }
 
-/** Subpath patterns (`./*.js`) would need matching against every file: left out (decision #34). */
+/** Relative targets only (a package name or URL isn't a file here); at most one `*`, as Node allows. */
 function usable(targets: string[]): string[] {
-  return targets.filter((target) => target.startsWith('./') && !target.includes('*'));
+  return targets.filter((target) => target.startsWith('./') && target.split('*').length <= 2);
 }
 
-/** Every relative path in `exports` (all conditions and subpaths), `main`, `types` and `typings`. */
+/**
+ * Every source file a pattern target can publish: `./dist/utils/*.js` -> each `src/utils/**.ts`
+ * (Node's `*` matches across `/`). The part before `*` is guessed back to source like any entry
+ * (decision #34); the first guess that matches any file wins. Tests and .d.ts files are left out.
+ */
+function patternFiles(dir: string, target: string, code: Set<string>, isTest: IsTestFile): string[] {
+  const star = target.indexOf('*');
+  const before = target.slice(2, star); // without './'
+  const after = target.slice(star + 1);
+  const rest = before.split('/').slice(1).join('/');
+  const guesses = before.includes('/') ? [before, rest, `src/${rest}`, `source/${rest}`] : [before];
+  const suffixes = sourceSuffixes(after);
+  for (const guess of guesses) {
+    const prefix = dir === '' ? guess : `${dir}/${guess}`;
+    const files = [...code].filter(
+      (file) =>
+        file.startsWith(prefix) &&
+        suffixes.some((suffix) => file.endsWith(suffix) && file.length > prefix.length + suffix.length) &&
+        !/\.d\.[cm]?ts$/.test(file) &&
+        !isTest(file),
+    );
+    if (files.length > 0) return files.sort();
+  }
+  return [];
+}
+
+/** The endings a source file may have for a build-output ending: `.js` -> `.js`, `.ts`, `.tsx`, `.jsx`. */
+function sourceSuffixes(after: string): string[] {
+  const declaration = /\.d\.([cm]?)ts$/.exec(after);
+  if (declaration) return [`${after.slice(0, -declaration[0].length)}.${declaration[1]}ts`, `${after.slice(0, -declaration[0].length)}.tsx`];
+  const output = /\.([cm]?)js$/.exec(after);
+  if (output) {
+    const stem = after.slice(0, -output[0].length);
+    return [after, `${stem}.${output[1]}ts`, `${stem}.tsx`, `${stem}.jsx`];
+  }
+  return [after];
+}
+
+/** Every relative path in `exports` (all conditions and subpaths, patterns too), `main`, `types` and `typings`. */
 function entryTargets(json: Record<string, unknown>): string[] {
   return usable([...stringsIn(json.exports), ...['main', 'types', 'typings'].flatMap((key) => stringsIn(json[key]))]);
 }
@@ -113,7 +183,7 @@ function subpathTargets(json: Record<string, unknown>): Map<string, string[]> {
     exportsField !== null && typeof exportsField === 'object' && !Array.isArray(exportsField) && Object.keys(exportsField).some((key) => key.startsWith('.'));
   if (isSubpathMap) {
     for (const [key, value] of Object.entries(exportsField as Record<string, unknown>)) {
-      if (key.startsWith('.') && !key.includes('*')) result.set(key, usable(stringsIn(value)));
+      if (key.startsWith('.') && key.split('*').length <= 2) result.set(key, usable(stringsIn(value)));
     }
   } else if (exportsField !== undefined) {
     result.set('.', usable(stringsIn(exportsField)));

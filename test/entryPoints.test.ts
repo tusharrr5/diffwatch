@@ -8,7 +8,7 @@ const code = new Set(['src/index.ts', 'src/v4/index.ts', 'source/index.ts', 'pac
 describe('packageFrom', () => {
   it('maps build output back to source: dist/ -> src/, .js and .d.ts -> .ts', () => {
     const pkg = packageFrom('', JSON.stringify({ main: './dist/index.js', types: './dist/index.d.ts' }), code);
-    expect(pkg).toEqual({ dir: '', declared: true, entries: ['src/index.ts'], subpaths: new Map([['.', 'src/index.ts']]) });
+    expect(pkg).toEqual({ dir: '', declared: true, entries: ['src/index.ts'], subpaths: new Map([['.', 'src/index.ts']]), patterns: [] });
   });
 
   it('reads every condition and subpath of exports, and tries source/ (ky layout)', () => {
@@ -29,20 +29,31 @@ describe('packageFrom', () => {
   });
 
   it('no entry fields: declares nothing (an app); unmappable entries: declared but empty', () => {
-    expect(packageFrom('', JSON.stringify({ name: 'app', private: true }), code)).toEqual({ dir: '', declared: false, entries: [], name: 'app', subpaths: new Map() });
-    expect(packageFrom('', JSON.stringify({ main: './build/server.cjs' }), code)).toEqual({ dir: '', declared: true, entries: [], subpaths: new Map() });
+    expect(packageFrom('', JSON.stringify({ name: 'app', private: true }), code)).toEqual({ dir: '', declared: false, entries: [], name: 'app', subpaths: new Map(), patterns: [] });
+    expect(packageFrom('', JSON.stringify({ main: './build/server.cjs' }), code)).toEqual({ dir: '', declared: true, entries: [], subpaths: new Map(), patterns: [] });
   });
 
-  it('skips subpath patterns and broken JSON', () => {
-    expect(packageFrom('', JSON.stringify({ exports: { './*': './dist/*.js' } }), code).declared).toBe(false);
+  it('maps subpath patterns to every source file they publish, nested ones too, but not tests (decision #43)', () => {
+    const honoCode = new Set(['src/index.ts', 'src/utils/body.ts', 'src/utils/jwt/jwt.ts', 'src/utils/body.test.ts', 'src/helper/x.ts']);
+    const isTest = (file: string) => file.includes('.test.');
+    const exports = { '.': './dist/index.js', './utils/*': { types: './dist/types/utils/*.d.ts', import: './dist/utils/*.js' } };
+    const hono = packageFrom('', JSON.stringify({ name: 'hono', exports }), honoCode, isTest);
+    expect(hono.entries).toEqual(['src/index.ts', 'src/utils/body.ts', 'src/utils/jwt/jwt.ts']);
+    expect(resolvePackageImport([hono], 'hono/utils/body', honoCode)).toBe('src/utils/body.ts');
+    expect(resolvePackageImport([hono], 'hono/utils/jwt/jwt', honoCode)).toBe('src/utils/jwt/jwt.ts');
+    expect(resolvePackageImport([hono], 'hono/utils/nope', honoCode)).toBeUndefined();
+  });
+
+  it('skips broken JSON and targets with two stars', () => {
+    expect(packageFrom('', JSON.stringify({ exports: { './*': './dist/*/*.js' } }), code).declared).toBe(false);
     expect(packageFrom('', '{ not json', code).declared).toBe(false);
   });
 });
 
 describe('packageOf', () => {
   it('picks the deepest package folder that contains the file', () => {
-    const root = { dir: '', declared: false, entries: [], subpaths: new Map() };
-    const zod = { dir: 'packages/zod', declared: true, entries: ['packages/zod/src/index.ts'], subpaths: new Map() };
+    const root = { dir: '', declared: false, entries: [], subpaths: new Map(), patterns: [] };
+    const zod = { dir: 'packages/zod', declared: true, entries: ['packages/zod/src/index.ts'], subpaths: new Map(), patterns: [] };
     expect(packageOf([root, zod], 'packages/zod/src/v4/core.ts')).toBe(zod);
     expect(packageOf([root, zod], 'packages/zodiac/x.ts')).toBe(root);
   });

@@ -79,4 +79,17 @@ describe('findDirectImporters', () => {
     // b.ts is a pure barrel (not a consumer); the a -> b -> a cycle must not list a.ts itself.
     expect(findDirectImporters(g, 'a.ts', 'x').map((r) => r.file)).toEqual(['c.ts', 'd.ts']);
   });
+
+  it('follows an `export { x }` of an imported x under its new name (decision #44)', () => {
+    const g = buildGraph(snapshotOf({
+      'base.ts': 'export const jsx = 1;',
+      'index.ts': "import { jsx } from './base'; export const version = 1; export { jsx, jsx as createElement };",
+      'app.ts': "import { createElement } from './index'; createElement;",
+    }));
+    const reaches = findDirectImporters(g, 'base.ts', 'jsx');
+    expect(reaches.map((r) => r.file)).toEqual(['app.ts', 'index.ts']);
+    // index.ts's use is its import (name `jsx`), not the export line
+    expect(reaches.find((r) => r.file === 'index.ts')?.path.at(-1)?.name).toBe('jsx');
+    expect(reaches.find((r) => r.file === 'app.ts')?.path.map((step) => step.name)).toEqual(['jsx', 'createElement', 'createElement']);
+  });
 });

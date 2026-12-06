@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "public-surface-before",
+    "sha": "9933da50122cae9600a72c4d95dd48742b80606d"
+  },
+  "head": {
+    "ref": "public-surface",
+    "sha": "86934de78ccc9c4777974fa7598ecbd2007fb8a1"
+  },
+  "findings": [
+    {
+      "id": "src/utils/slug.ts#slugify",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/utils/slug.ts",
+          "name": "slugify",
+          "role": "origin"
+        }
+      ],
+      "export": {
+        "file": "src/utils/slug.ts",
+        "name": "slugify",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(text: string) => string",
+        "headSignature": "(text: string, separator: string) => string"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "param-added-required",
+          "severity": "breaking",
+          "detail": "required parameter `separator: string` was added"
+        }
+      ],
+      "consumers": [],
+      "tests": [
+        {
+          "file": "test/slug.test.ts",
+          "path": [
+            {
+              "file": "src/utils/slug.ts",
+              "name": "slugify",
+              "role": "origin"
+            },
+            {
+              "file": "test/slug.test.ts",
+              "name": "slugify",
+              "role": "importer",
+              "specifier": "fixture-shop/utils/slug"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "nameMatch": "slug",
+          "distance": 1
+        }
+      ]
+    },
+    {
+      "id": "src/utils/text/trim.ts#trimAll",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/utils/text/trim.ts",
+          "name": "trimAll",
+          "role": "origin"
+        }
+      ],
+      "export": {
+        "file": "src/utils/text/trim.ts",
+        "name": "trimAll",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(text: string) => string",
+        "headSignature": "(text: string) => string"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/widgets/widget.ts#widget",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/widgets/widget.ts",
+          "name": "widget",
+          "role": "origin"
+        },
+        {
+          "file": "src/widgets/index.ts",
+          "name": "makeWidget",
+          "role": "importer",
+          "specifier": "./widget"
+        }
+      ],
+      "export": {
+        "file": "src/widgets/widget.ts",
+        "name": "widget",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(name: string) => string",
+        "headSignature": "(name: string) => string | undefined"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "return-type-changed",
+          "severity": "breaking",
+          "detail": "return type changed from `string` to `string | undefined`"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/widgets/index.ts",
+          "path": [
+            {
+              "file": "src/widgets/widget.ts",
+              "name": "widget",
+              "role": "origin"
+            },
+            {
+              "file": "src/widgets/index.ts",
+              "name": "widget",
+              "role": "importer",
+              "specifier": "./widget"
+            }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/widget.test.ts",
+          "path": [
+            {
+              "file": "src/widgets/widget.ts",
+              "name": "widget",
+              "role": "origin"
+            },
+            {
+              "file": "src/widgets/index.ts",
+              "name": "makeWidget",
+              "role": "importer",
+              "specifier": "./widget"
+            },
+            {
+              "file": "test/widget.test.ts",
+              "name": "makeWidget",
+              "role": "importer",
+              "specifier": "../src/widgets"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "nameMatch": "widget",
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": {
+    "breaking": 2,
+    "possiblyBreaking": 0,
+    "nonBreaking": 1,
+    "filesChanged": 3
+  }
+}
