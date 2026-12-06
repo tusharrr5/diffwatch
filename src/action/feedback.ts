@@ -20,7 +20,12 @@ export function feedbackUrl(finding: Finding, source?: FeedbackSource): string {
     '',
   ];
   const title = `Not useful: ${finding.id}`;
-  return `https://github.com/${FEEDBACK_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  return `https://github.com/${FEEDBACK_REPO}/issues/new?title=${encode(title)}&body=${encode(lines.join('\n'))}`;
+}
+
+/** encodeURIComponent leaves `(` `)` alone, but an unbalanced one would end a Markdown link early. */
+function encode(text: string): string {
+  return encodeURIComponent(text).replace(/\(/g, '%28').replace(/\)/g, '%29');
 }
 
 /** Adds the link on the line right after each finding heading (`## SEVERITY: \`id\` (...)`). */

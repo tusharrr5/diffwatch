@@ -177,6 +177,13 @@ describe('"Not useful?" links (decision #53)', () => {
     expect(withPr).toContain('https://github.com/o/r/pull/7');
   });
 
+  it('encodes parentheses, so an unbalanced one in a path (`app/(auth/x.ts`) cannot end the Markdown link early', () => {
+    const odd = { ...finding, id: 'app/(auth/x.ts#x' } as Report['findings'][number];
+    const url = feedbackUrl(odd);
+    expect(url).not.toMatch(/[()]/);
+    expect(new URL(url).searchParams.get('title')).toBe('Not useful: app/(auth/x.ts#x');
+  });
+
   it('the comment published for a PR carries the links', async () => {
     let posted = '';
     const api: GitHubApi = {
