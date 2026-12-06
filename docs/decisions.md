@@ -202,7 +202,7 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   1. *Are the `__diffwatch_base__` copies ever written to the analyzed repo?* No. Snapshots use ts-morph's in-memory file system (`useInMemoryFileSystem: true`) under the virtual folder `/repo`, and nothing calls `save()`. The repo is only read through `git ls-tree` / `git cat-file`.
   2. *What if a changed file has `declare global` or `declare module '...'`?* That was a real bug. The copy sits in the **head** program, so its augmentations merged **old** members into **head** types. On a fixture where a PR deletes `declare module './registry' { interface Registry { extra: number } }`, head `Registry` still showed `extra`, so the breaking removal was missed. The same goes for a script file (no import/export): its copy would declare every global twice.
 - **Decision:** Before it's added, the copy has every top-level `declare global` / `declare module '...'` block replaced by spaces, keeping line numbers (`symbols/augmentations.ts`). A script gets no copy; it has no exports to compare, so variance just keeps the defaults. Also, a changed line inside an augmentation block is listed as **untraced**: DiffWatch follows imports, and an augmentation changes a type somewhere else without any import pointing at it.
-- **Why:** The copy exists only so the checker can compare the file's own exported types. Its augmentations add nothing to that and corrupt everything else. Reporting the change as untraced is the honest answer for a blind spot (see the hard rules in CLAUDE.md), and it's cheap: one parse of each changed file.
+- **Why:** The copy exists only so the checker can compare the file's own exported types. Its augmentations add nothing to that and corrupt everything else. Reporting the change as untraced is the honest answer for a blind spot (see the project's hard rules), and it's cheap: one parse of each changed file.
 - **Revisit if:** we want to follow augmentations properly. That would mean treating the augmented module's exports as changed exports, so their consumers get found.
 
 ### 33. Tests that import the changed name rank first; the text report shows 5
@@ -353,7 +353,7 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Why:**
   - **Action before App.** An Action needs no server, no app registration, and no stored secret, and every repo can opt in with a 5-line workflow. Phase 2 needs the comment and Check Run formats to be right first; an App can reuse them later.
   - **`pull_request` only.** `pull_request_target` runs with a write token in the base repo's context. Any step that handles the PR's files would then be holding that token, which is the classic "pwn request" hole.
-  - **No checkout.** Fetching without a working tree means no hooks, no install, and no file of the PR's ever executed. That is the CLAUDE.md hard rule, enforced by construction rather than by care.
+  - **No checkout.** Fetching without a working tree means no hooks, no install, and no file of the PR's ever executed. That is one of the project's hard rules, enforced by construction rather than by care.
   - **`@main`, not `./`.** With `./`, a PR could change the very action that analyzes it.
   - **One edited comment.** A new comment per push would bury the PR conversation.
   - **Neutral, not failed.** DiffWatch says what could break. Whether a break is intended (a major release) is the reviewer's call.
