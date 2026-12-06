@@ -73,6 +73,17 @@ describe('text report', () => {
     );
   });
 
+  it('lists covered cascades as hidden, and showCovered reports them in full', () => {
+    const range = { repo, base: 'covered-cascade-before', head: 'covered-cascade' };
+    const text = formatText(analyze(range));
+    expect(text).toContain('## Hidden (1): same signature, add no affected file or test');
+    expect(text).toContain('- `src/lib/rules.ts#nameRule`');
+
+    const shown = analyze({ ...range, showCovered: true });
+    expect(shown.hiddenCovered).toBeUndefined();
+    expect(shown.findings.map((finding) => finding.id)).toContain('src/lib/rules.ts#nameRule');
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });

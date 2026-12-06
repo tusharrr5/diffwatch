@@ -52,7 +52,8 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/impact/nameMatch.ts` | test file, changed export and file | the word they share, if any: ranks the test second (decision #40) |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |
-| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text (top 5 tests + "+N more"; a Hidden section for mention-only findings) / JSON (every test, `hiddenMentionOnly` ids) |
+| | `isCovered` in `src/analyze.ts` | one file's built findings | hides a `uses-changed-export` cascade whose every file and test is already listed by a real change it uses (decision #41) |
+| | `src/report/text.ts`, `json.ts` | `Report` | Markdown-friendly text (top 5 tests + "+N more"; Hidden sections for mention-only and covered findings) / JSON (every test, `hiddenMentionOnly` and `hiddenCovered` ids) |
 | Glue | `src/analyze.ts` | repo, base, head | the full `Report` |
 | | `src/cli.ts` | command-line flags | prints the report; exit 2 on errors |
 

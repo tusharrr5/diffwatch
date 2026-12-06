@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "covered-cascade-before",
+    "sha": "f5fe3a789d56f95ee5eac4251f013a09e9471acc"
+  },
+  "head": {
+    "ref": "covered-cascade",
+    "sha": "1c3b90fcd675779101a3cacf3b05b24a3f32661a"
+  },
+  "findings": [
+    {
+      "id": "src/lib/rules.ts#baseRule",
+      "visibility": "internal",
+      "export": {
+        "file": "src/lib/rules.ts",
+        "name": "baseRule",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(value: string) => boolean",
+        "headSignature": "(value: string) => boolean"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/form.ts",
+          "path": [
+            {
+              "file": "src/lib/rules.ts",
+              "name": "baseRule",
+              "role": "origin"
+            },
+            {
+              "file": "src/services/form.ts",
+              "name": "baseRule",
+              "role": "importer",
+              "specifier": "../lib/rules"
+            }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/form.test.ts",
+          "path": [
+            {
+              "file": "src/lib/rules.ts",
+              "name": "baseRule",
+              "role": "origin"
+            },
+            {
+              "file": "src/services/form.ts",
+              "name": "baseRule",
+              "role": "importer",
+              "specifier": "../lib/rules"
+            },
+            {
+              "file": "test/form.test.ts",
+              "name": "validName",
+              "role": "importer",
+              "specifier": "../src/services/form"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "id": "src/lib/rules.ts#emailRule",
+      "visibility": "internal",
+      "export": {
+        "file": "src/lib/rules.ts",
+        "name": "emailRule",
+        "kind": "function",
+        "status": "modified",
+        "indirectVia": [
+          "baseRule"
+        ],
+        "baseSignature": "(value: string) => boolean",
+        "headSignature": "(value: string) => boolean"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `baseRule`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [
+        {
+          "file": "src/services/signup.ts",
+          "path": [
+            {
+              "file": "src/lib/rules.ts",
+              "name": "emailRule",
+              "role": "origin"
+            },
+            {
+              "file": "src/services/signup.ts",
+              "name": "emailRule",
+              "role": "importer",
+              "specifier": "../lib/rules"
+            }
+          ],
+          "status": "needs-review"
+        }
+      ],
+      "tests": [
+        {
+          "file": "test/signup.test.ts",
+          "path": [
+            {
+              "file": "src/lib/rules.ts",
+              "name": "emailRule",
+              "role": "origin"
+            },
+            {
+              "file": "src/services/signup.ts",
+              "name": "emailRule",
+              "role": "importer",
+              "specifier": "../lib/rules"
+            },
+            {
+              "file": "test/signup.test.ts",
+              "name": "validEmail",
+              "role": "importer",
+              "specifier": "../src/services/signup"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": false,
+          "distance": 2
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "hiddenCovered": [
+    "src/lib/rules.ts#nameRule"
+  ],
+  "summary": {
+    "breaking": 0,
+    "possiblyBreaking": 0,
+    "nonBreaking": 2,
+    "filesChanged": 1
+  }
+}

@@ -20,9 +20,17 @@ program
   .requiredOption('--head <ref>', 'the ref after the change')
   .option('--json', 'print the report as JSON')
   .option('--show-mentions', 'also report exports that only name a changed type in their own types')
-  .action((options: { repo: string; base: string; head: string; json?: boolean; showMentions?: boolean }) => {
+  .option('--show-hidden', 'report every hidden finding in full (mention-only and covered ones)')
+  .action((options: { repo: string; base: string; head: string; json?: boolean; showMentions?: boolean; showHidden?: boolean }) => {
     try {
-      const report = analyze({ repo: resolve(options.repo), base: options.base, head: options.head, showMentions: options.showMentions === true });
+      const showHidden = options.showHidden === true;
+      const report = analyze({
+        repo: resolve(options.repo),
+        base: options.base,
+        head: options.head,
+        showMentions: showHidden || options.showMentions === true,
+        showCovered: showHidden,
+      });
       process.stdout.write(options.json ? formatJson(report) : formatText(report));
     } catch (error) {
       // Git errors carry git's own message, which is usually the most useful thing to show.

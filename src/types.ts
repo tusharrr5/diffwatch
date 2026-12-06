@@ -191,6 +191,7 @@ export type GitRefInfo = { ref: string; sha: string };
  *   globalImpact  file
  *   untraced      file, then line (missing = 0), then reason
  *   hiddenMentionOnly  id
+ *   hiddenCovered      id
  */
 export type Report = {
   schemaVersion: 1;
@@ -210,6 +211,12 @@ export type Report = {
    * `--show-mentions` reports them as findings instead.
    */
   hiddenMentionOnly?: string[];
+  /**
+   * Ids of findings left out because they add nothing: same signature, and every file and test
+   * they reach is listed by the changed export they use (decision #41). Present only when not
+   * empty; `--show-hidden` reports them as findings instead.
+   */
+  hiddenCovered?: string[];
   summary: {
     breaking: number;
     possiblyBreaking: number;

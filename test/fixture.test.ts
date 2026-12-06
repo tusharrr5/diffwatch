@@ -38,6 +38,10 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
   'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
   'alias-names': { before: ['src/lib/hook-state.ts', 'src/lib/request-types.ts'], after: ['src/lib/hook-state.ts'] },
   'public-api': { before: ['package.json'], after: ['src/lib/math.ts'] },
+  'covered-cascade': {
+    before: ['src/lib/rules.ts', 'src/services/form.ts', 'src/services/signup.ts', 'test/form.test.ts', 'test/signup.test.ts'],
+    after: ['src/lib/rules.ts'],
+  },
   'self-import': {
     before: ['package.json', 'packages/cli/package.json', 'packages/cli/src/main.ts', 'test/self-math.test.ts', 'test/self-root.test.ts'],
     after: ['src/lib/math.ts'],

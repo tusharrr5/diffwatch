@@ -34,6 +34,11 @@ export function formatText(report: Report): string {
     for (const id of report.hiddenMentionOnly) lines.push(`- \`${id}\``);
     lines.push('', 'Their users are covered by the findings above. Run with --show-mentions to report them in full.');
   }
+  if (report.hiddenCovered !== undefined) {
+    lines.push('', `## Hidden (${report.hiddenCovered.length}): same signature, add no affected file or test`, '');
+    for (const id of report.hiddenCovered) lines.push(`- \`${id}\``);
+    lines.push('', 'Each one uses a changed export above that already lists every file and test it reaches. Run with --show-hidden to report them in full.');
+  }
   return `${lines.join('\n')}\n`;
 }
 

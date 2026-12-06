@@ -26,6 +26,8 @@ export type AnalyzeOptions = {
   head: string;
   /** Also report exports that only name a changed type in their own types (decision #35). Default: off. */
   showMentions?: boolean;
+  /** Also report same-signature findings that add no affected file or test (decision #41). Default: off. */
+  showCovered?: boolean;
 };
 
 const NON_JS_REASON = 'non-JS file changed: what uses it cannot be traced';
@@ -62,12 +64,14 @@ export function analyze(options: AnalyzeOptions): Report {
 
   const findings: Finding[] = [];
   const hiddenMentionOnly: string[] = [];
+  const hiddenCovered: string[] = [];
   for (const change of sourceChanges) {
     const basePath = change.oldPath ?? change.path;
     // Stages 2 and 3
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
     const results = compareContracts(touched, variances.get(change.path));
     const visibility = visibilityInFile(results, (name) => visibilityOf(graph, packages, basePath, name));
+    const built: { result: ContractResult; finding: Finding }[] = [];
     for (const result of results) {
       const shown = visibility.get(result.export.name)!;
       // Its consumers are already covered by the finding for the type it names: hide it by default,
@@ -78,7 +82,11 @@ export function analyze(options: AnalyzeOptions): Report {
         continue;
       }
       // Stages 4 and 5
-      findings.push(buildFinding(result, basePath, shown, { graph, baseSnapshot, changeAtBase, isTest, packages }));
+      built.push({ result, finding: buildFinding(result, basePath, shown, { graph, baseSnapshot, changeAtBase, isTest, packages }) });
+    }
+    for (const { result, finding } of built) {
+      if (!options.showCovered && isCovered(result, finding, built)) hiddenCovered.push(finding.id);
+      else findings.push(finding);
     }
   }
 
@@ -92,6 +100,7 @@ export function analyze(options: AnalyzeOptions): Report {
       .map((change) => ({ file: change.path, reason: globalImpactReason(change.path)! })),
     untraced: [...untracedEntries(changes, graph), ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot))],
     ...(hiddenMentionOnly.length > 0 ? { hiddenMentionOnly } : {}),
+    ...(hiddenCovered.length > 0 ? { hiddenCovered } : {}),
     summary: {
       breaking: findings.filter((f) => f.severity === 'breaking').length,
       possiblyBreaking: findings.filter((f) => f.severity === 'possibly-breaking').length,
@@ -196,6 +205,27 @@ function namesRiskyType(result: ContractResult, results: ContractResult[]): bool
     stack.push(...(used.typeVia ?? []));
   }
   return false;
+}
+
+/**
+ * A cascade that tells the reader nothing new: its only change is `uses-changed-export`, and
+ * every file and test it reaches is already listed by an export it uses that changed for real
+ * (not itself a cascade). Like the 70 `$Zod*` schemas that all call `$ZodType` (decision #41).
+ */
+function isCovered(result: ContractResult, finding: Finding, built: { result: ContractResult; finding: Finding }[]): boolean {
+  if (!result.changes.every((change) => change.rule === 'uses-changed-export')) return false;
+  const via = new Set(result.export.indirectVia ?? []);
+  const listed = new Set<string>();
+  for (const other of built) {
+    const isCascade = other.result.changes.every((change) => change.rule === 'uses-changed-export');
+    if (!via.has(other.result.export.name) || isCascade) continue;
+    for (const file of reachedFiles(other.finding)) listed.add(file);
+  }
+  return listed.size > 0 && reachedFiles(finding).every((file) => listed.has(file));
+}
+
+function reachedFiles(finding: Finding): string[] {
+  return [...finding.consumers.map((consumer) => consumer.file), ...finding.tests.map((test) => test.file)];
 }
 
 /** What every finding is looked up in; built once per analysis. */
