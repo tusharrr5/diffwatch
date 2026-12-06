@@ -5,9 +5,9 @@
 **Tells you what a TypeScript pull request could break — which exported contracts changed, who depends on them, and which tests to run — with the dependency path as evidence for every claim.**
 
 <p align="center">
-  <a href="https://github.com/tusharrr5/diffwatch/pull/1#issuecomment-7462600845"><img src="docs/images/pr-comment.png" width="520" alt="DiffWatch's comment on a pull request: one breaking change to reportTitle, two non-breaking findings, with the affected files, the dependency paths and the tests to run"></a>
+  <a href="https://github.com/tusharrr5/diffwatch/pull/2#issuecomment-7463397546"><img src="docs/images/pr-comment.png" width="520" alt="DiffWatch's comment on a pull request: a renamed internal function shown as breaking with all callers updated in the PR, a non-breaking change with its affected files and tests, and a Not useful? link under each finding"></a>
   <br>
-  <sub>DiffWatch commenting on its own test PR (<a href="https://github.com/tusharrr5/diffwatch/pull/1">#1</a>): an exported function's parameter type changed. Taken before the "Not useful?" links were added.</sub>
+  <sub>DiffWatch commenting on its own test PR (<a href="https://github.com/tusharrr5/diffwatch/pull/2">#2</a>): an internal function was renamed and every caller was updated in the same PR.</sub>
 </p>
 
 ## The problem
