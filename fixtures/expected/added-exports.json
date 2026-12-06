@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "base",
+    "sha": "472eb0f67513e11034e79d480693ee17e9579c89"
+  },
+  "head": {
+    "ref": "added-exports",
+    "sha": "9bc5d8dfe659e64cb45dceeef87a563ec190df54"
+  },
+  "findings": [],
+  "globalImpact": [],
+  "untraced": [],
+  "addedExports": [
+    "src/lib/math.ts#subtract",
+    "src/lib/stats.ts#Summary",
+    "src/lib/stats.ts#median"
+  ],
+  "summary": {
+    "breaking": 0,
+    "possiblyBreaking": 0,
+    "nonBreaking": 0,
+    "filesChanged": 2
+  }
+}

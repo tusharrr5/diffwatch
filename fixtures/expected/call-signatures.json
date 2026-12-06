@@ -83,5 +83,6 @@
   ],
   "globalImpact": [],
   "untraced": [],
+  "addedExports": ["src/lib/hooks.ts#RequestState"],
   "summary": { "breaking": 3, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
 }

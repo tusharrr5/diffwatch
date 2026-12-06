@@ -187,6 +187,17 @@ function changedExport(
  * exactly one appeared in this file, with the same kind and the same signature.
  * Returns: old name -> the new export.
  */
+/**
+ * Exports that exist only at head and aren't the new half of a rename. They get no finding
+ * (decision #16); the report lists their names so the new API surface is visible (decision #42).
+ */
+export function addedExports(touchedInFile: TouchedExport[]): string[] {
+  const renamedTo = new Set([...findRename(touchedInFile).values()].map((touched) => touched.name));
+  return touchedInFile
+    .filter((touched) => touched.base === undefined && touched.head !== undefined && !renamedTo.has(touched.name))
+    .map((touched) => touched.name);
+}
+
 function findRename(touched: TouchedExport[]): Map<string, TouchedExport> {
   const removed = touched.filter((t) => t.base && !t.head);
   const added = touched.filter((t) => t.head && !t.base);

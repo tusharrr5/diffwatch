@@ -192,6 +192,7 @@ export type GitRefInfo = { ref: string; sha: string };
  *   untraced      file, then line (missing = 0), then reason
  *   hiddenMentionOnly  id
  *   hiddenCovered      id
+ *   addedExports       id
  */
 export type Report = {
   schemaVersion: 1;
@@ -217,6 +218,11 @@ export type Report = {
    * empty; `--show-hidden` reports them as findings instead.
    */
   hiddenCovered?: string[];
+  /**
+   * Ids of exports that are new in this PR (not one half of a rename). No finding: nothing can
+   * depend on them yet (decision #16). Listed so the new API surface is visible (decision #42).
+   */
+  addedExports?: string[];
   summary: {
     breaking: number;
     possiblyBreaking: number;

@@ -14,6 +14,7 @@ const git = (repo: string, ...args: string[]): string =>
 
 // Which files each change tag is expected to touch, relative to `base`.
 const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
+  'added-exports': ['src/lib/math.ts', 'src/lib/stats.ts'],
   'callers-updated': ['src/lib/format.ts', 'src/services/profile.ts'],
   'comment-only': ['src/lib/math.ts'],
   'css-change': ['src/styles.css'],

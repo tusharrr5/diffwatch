@@ -40,6 +40,7 @@ Barrel files only re-export, so they do **not** count as a hop.
 | Tag | What changes | Expected outcome |
 |---|---|---|
 | `rename-export` | `formatPrice` → `formatCurrency`; callers NOT updated | breaking; `profile.ts` still uses the old name |
+| `added-exports` | new export `subtract` in `math.ts`; new file `src/lib/stats.ts` with `Summary` and `median` | no findings (nothing can depend on them yet); all three listed in `addedExports` |
 | `callers-updated` | same rename, `profile.ts` updated in the same commit | breaking contract, but the `profile.ts` consumer is marked as updated in this PR |
 | `return-type` | `add()` returns `string` | breaking; `cart.ts` via alias; tests `math.test.ts` (1), `cart.test.ts` (2) |
 | `optional-param` | `formatPrice(amount, currency?)` | non-breaking; consumers still listed |

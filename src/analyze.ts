@@ -1,7 +1,7 @@
 // Runs the whole pipeline: diff -> symbols -> contracts -> consumers -> tests -> report.
 // Takes: repo path and two refs. Returns: a sorted, deterministic Report.
 // This is the only file that knows about every stage; each stage only knows its own input and output.
-import { compareContracts, type ContractResult, type VarianceContext } from './contracts/compare.js';
+import { addedExports, compareContracts, type ContractResult, type VarianceContext } from './contracts/compare.js';
 import { computePolarity, polarityOf, type PolarityMap } from './contracts/polarity.js';
 import { globalImpactReason } from './git/categorize.js';
 import { diffCommits } from './git/diff.js';
@@ -65,10 +65,12 @@ export function analyze(options: AnalyzeOptions): Report {
   const findings: Finding[] = [];
   const hiddenMentionOnly: string[] = [];
   const hiddenCovered: string[] = [];
+  const added: string[] = [];
   for (const change of sourceChanges) {
     const basePath = change.oldPath ?? change.path;
     // Stages 2 and 3
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
+    added.push(...addedExports(touched).map((name) => `${change.path}#${name}`));
     const results = compareContracts(touched, variances.get(change.path));
     const visibility = visibilityInFile(results, (name) => visibilityOf(graph, packages, basePath, name));
     const built: { result: ContractResult; finding: Finding }[] = [];
@@ -101,6 +103,7 @@ export function analyze(options: AnalyzeOptions): Report {
     untraced: [...untracedEntries(changes, graph), ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot))],
     ...(hiddenMentionOnly.length > 0 ? { hiddenMentionOnly } : {}),
     ...(hiddenCovered.length > 0 ? { hiddenCovered } : {}),
+    ...(added.length > 0 ? { addedExports: added } : {}),
     summary: {
       breaking: findings.filter((f) => f.severity === 'breaking').length,
       possiblyBreaking: findings.filter((f) => f.severity === 'possibly-breaking').length,

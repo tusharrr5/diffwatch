@@ -84,6 +84,12 @@ describe('text report', () => {
     expect(shown.findings.map((finding) => finding.id)).toContain('src/lib/rules.ts#nameRule');
   });
 
+  it('lists new exports by name, without a finding', () => {
+    const text = formatText(analyze({ repo, base: 'base', head: 'added-exports' }));
+    expect(text).toContain('## Added exports (3): new, so nothing depends on them yet');
+    expect(text).toContain('- `src/lib/stats.ts#median`');
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });
