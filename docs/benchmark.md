@@ -191,6 +191,46 @@ Written and committed **before** DiffWatch was run on any of these PRs, so the s
 - **Scored on the same rows as the frozen table:** every real changed export found; right rule for the main change; no false "breaking"; PR's own test listed at all; PR's own test in the top 5 shown; PRs with ≥ 5 noisy extra findings; public/internal label right. Every verdict is checked by hand against the real diff.
 - **No fixes during the run.** Problems found are listed as proposals, then stop at the gate.
 
+### Hono results (`68aec8a`)
+
+Speed: 2.0–2.1 s per PR (Hono has about 600 code files). Verdicts: ✅ correct · ❌ missed or wrong · ⚠️ noisy
+
+| PR | What really changed | What DiffWatch reported | Correct | Missed / wrong | Noisy | PR's tests: rank |
+|---|---|---|---|---|---|---|
+| [#5681](https://github.com/honojs/hono/pull/5681) `a325a491` | Private helper in `utils/body.ts` also rejects `constructor.prototype` keys | `parseBody` internal-helper-changed, **internal** | ✅ rule | ❌ label: `hono/utils/body` is public through the `./utils/*` pattern export | — | body.test **1** of 112 |
+| [#5680](https://github.com/honojs/hono/pull/5680) `d867b9de` | `onError` callback may return `void` as well as `Promise<void>` (3 helpers) | `stream`, `streamSSE`, `streamText` param-type-changed **non-breaking**, public | ✅ all 3; ✅ severity (widened what callers pass in) | — | — | stream.test **2**, sse.test **5** of 6 |
+| [#5679](https://github.com/honojs/hono/pull/5679) `79f23af6` | `SSEStreamingApi.writeSSE` also rejects line breaks in `retry` | `SSEStreamingApi` body-only; `streamSSE` uses-changed-export (it adds the tests), public | ✅ | — | — | sse.test **5** of 6 |
+| [#5678](https://github.com/honojs/hono/pull/5678) `a4b4e934` | One private helper (`childrenToStringToBuffer`) in `jsx/base.ts` | 4 internal-helper-changed (`JSXNode`, `JSXFragmentNode`, `jsxFn`, `renderChildren`) + 3 cascades (`Fragment`, `isUntrustedObject`, `jsx`); 7 hidden | ✅ every caller of the helper | ❌ label: `jsx` is **internal**, but `jsx/index.ts` (the `./jsx` entry) does `import { jsx } from './base'` then `export { jsx }`, which the public walk doesn't follow | ⚠️ 3 cascades (under the ≥ 5 bar) | index.test **1** of 24 |
+| [#5677](https://github.com/honojs/hono/pull/5677) `979ebdfd` | `getMimeType` returns `undefined` for inherited names | `getMimeType` body-only, **internal** | ✅ | ❌ label (`./utils/*`) | — | mime.test **1** of 10 |
+| [#5676](https://github.com/honojs/hono/pull/5676) `dd30c11e` | `basicAuth` throws if username/password aren't strings | `basicAuth` body-only, public | ✅ (a new runtime throw can't be seen in types) | ❌ the colocated `basic-auth/index.test.ts` ranks **last**: all 7 tests import `basicAuth` at distance 1, and its stem `index` is a stopword, so the alphabetical tie-break puts it after `adapters/` and `runtime-tests/` | — | index.test **7** of 7 |
+| [#5675](https://github.com/honojs/hono/pull/5675) `5704c751` | Keep a `decodeURI` result so the bundler doesn't drop it | `createMountedRequest` body-only, **internal** | ✅ | ❌ label (`./utils/*`) | — | (PR changed no test) |
+| [#5673](https://github.com/honojs/hono/pull/5673) `c59d3dda` | JWT `verify` accepts only the canonical signature encoding | `verify` body-only, **internal**; 1 cascade hidden | ✅ | ❌ label (`./utils/*`, and `./utils/jwt`) | — | jwt.test **1** of 7 |
+
+Two good signs. The adapter tests import Hono by package name (`'hono/basic-auth'`, `'hono/streaming'`), and fix J resolves them, though it was built on zod. And no PR produced a flood of findings.
+
+### Hono tally (held-out, frozen)
+
+| Held-out set 2, before fixes (`68aec8a`) | Hono (8) |
+|---|---|
+| Every real changed export found | 8/8 |
+| Right rule for the main change | 8/8 |
+| PRs with no false "breaking" | 8/8 |
+| PR's own test listed at all | 7/7 (#5675 changed no test) |
+| PR's own test in the top 5 shown | 6/7 |
+| PRs with ≥ 5 noisy extra findings | 0/8 |
+| Public/internal label right | **3/8** |
+
+### Hono problems, with proposed fixes in priority order (not fixed yet)
+
+Ordered by the same categories as before: (1) wrong verdicts, (2) blocking measurement, (3) noise, (4) cosmetic.
+
+| # | Category | Problem | Seen in | Proposed fix |
+|---|---|---|---|---|
+| P | 1 wrong verdict | **Subpath patterns are skipped.** Hono publishes `"./utils/*": "./dist/utils/*.js"`, so every `src/utils/**` file is public, but decision #34 skips `*` | #5681, #5677, #5675, #5673 | Map a pattern's target back to a source pattern (`./dist/utils/*.js` → `src/utils/*.ts`, with the same guesses as decision #34) and treat every code file it matches as an entry. Node's `*` matches across `/`, so `utils/jwt/jwt.ts` matches too. The same mapping would let J resolve `hono/utils/body` imports |
+| R | 1 wrong verdict | **Import-then-export isn't a re-export.** `import { jsx } from './base'` + `export { jsx }` publishes `jsx`, but the public walk (decision #34) only follows `export … from` edges | #5678 | In the graph, mark an import edge whose bindings the importing file exports again under some name. Let the public walk follow those, under the exported name |
+| Q | 2 measurement | **The colocated test loses ties.** When many tests import the name at the same distance, the alphabetical tie-break wins. The test in the *same folder* as the changed file is the most likely to be its test, but `index.test.ts` (stopword stem) and `sse.test.tsx` (3-letter stem) get no name match. And `runtime-tests/deno/stream.test.ts` was promoted because `streamSSE` contains `stream` | #5676, #5680, #5679 | Add "same folder as the changed file" as a ranking signal above `nameMatch` (decision #40). It is deterministic, free, and printed as a reason. Separately, consider matching only the changed *file* stem for `nameMatch`, not words inside the export name, which caused the `stream` promotion |
+| S | 3 noise | One private helper gave 7 shown findings (4 real callers + 3 cascades that each add files) | #5678 | Keep for now. Each finding adds files, so decision #41 rightly keeps them. Revisit only if reviewers find it long |
+
 ## Reproduce
 
 ```bash
