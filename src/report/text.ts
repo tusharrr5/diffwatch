@@ -63,6 +63,10 @@ function formatFinding(finding: Finding): string[] {
 }
 
 function formatVisibility(finding: Finding): string {
+  if (finding.visibility === 'public' && finding.publicThrough !== undefined) {
+    const chain = finding.publicThrough.map((name) => `\`${name}\``).join(' → ');
+    return `public, through the types of ${chain}, exported via ${formatPath(finding.publicVia ?? [])}`;
+  }
   if (finding.visibility === 'public') return `public, exported via ${formatPath(finding.publicVia ?? [])}`;
   if (finding.visibility === 'unknown') return "unknown (package.json names entry points, but none map to a source file)";
   return "internal (no entry point in package.json exports it)";

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "public-type-chain-before",
+    "sha": "0d62d50f92e5eede67af13014f1801c404c19bd9"
+  },
+  "head": {
+    "ref": "public-type-chain",
+    "sha": "8e133c0e5e0c0d60566a3ab524e7dd9731446f58"
+  },
+  "findings": [
+    {
+      "id": "src/lib/fetch-options.ts#FetchOptions",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/lib/fetch-options.ts",
+          "name": "FetchOptions",
+          "role": "origin"
+        },
+        {
+          "file": "src/lib/index.ts",
+          "name": "FetchOptions",
+          "role": "barrel",
+          "specifier": "./fetch-options"
+        }
+      ],
+      "export": {
+        "file": "src/lib/fetch-options.ts",
+        "name": "FetchOptions",
+        "kind": "interface",
+        "status": "modified",
+        "indirectVia": [
+          "HttpMethod"
+        ],
+        "baseSignature": "{ url: string; method?: Method }",
+        "headSignature": "{ url: string; method?: Method }"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `HttpMethod`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/fetch-options.ts#HttpMethod",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/lib/fetch-options.ts",
+          "name": "FetchOptions",
+          "role": "origin"
+        },
+        {
+          "file": "src/lib/index.ts",
+          "name": "FetchOptions",
+          "role": "barrel",
+          "specifier": "./fetch-options"
+        }
+      ],
+      "publicThrough": [
+        "FetchOptions"
+      ],
+      "export": {
+        "file": "src/lib/fetch-options.ts",
+        "name": "HttpMethod",
+        "kind": "type",
+        "status": "modified",
+        "indirectVia": [
+          "Method"
+        ],
+        "baseSignature": "\"get\" | \"post\"",
+        "headSignature": "\"get\" | \"post\" | \"query\""
+      },
+      "severity": "possibly-breaking",
+      "changes": [
+        {
+          "rule": "type-changed",
+          "severity": "possibly-breaking",
+          "detail": "type changed from `\"get\" | \"post\"` to `\"get\" | \"post\" | \"query\"`"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/fetch-options.ts#Method",
+      "visibility": "public",
+      "publicVia": [
+        {
+          "file": "src/lib/fetch-options.ts",
+          "name": "FetchOptions",
+          "role": "origin"
+        },
+        {
+          "file": "src/lib/index.ts",
+          "name": "FetchOptions",
+          "role": "barrel",
+          "specifier": "./fetch-options"
+        }
+      ],
+      "publicThrough": [
+        "FetchOptions",
+        "HttpMethod"
+      ],
+      "export": {
+        "file": "src/lib/fetch-options.ts",
+        "name": "Method",
+        "kind": "type",
+        "status": "modified",
+        "baseSignature": "\"get\" | \"post\"",
+        "headSignature": "\"get\" | \"post\" | \"query\""
+      },
+      "severity": "possibly-breaking",
+      "changes": [
+        {
+          "rule": "type-changed",
+          "severity": "possibly-breaking",
+          "detail": "type changed from `\"get\" | \"post\"` to `\"get\" | \"post\" | \"query\"`"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "hiddenMentionOnly": [
+    "src/lib/fetch-options.ts#ResolvedFetchOptions"
+  ],
+  "summary": {
+    "breaking": 0,
+    "possiblyBreaking": 2,
+    "nonBreaking": 1,
+    "filesChanged": 1
+  }
+}

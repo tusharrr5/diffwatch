@@ -42,6 +42,8 @@ export type ContractResult = {
   changes: ContractChange[];
   /** Its only change is `uses-changed-export`, and it names the changed exports only in types (decision #35). */
   mentionOnly?: boolean;
+  /** The `indirectVia` names it uses only in its types, not in code it runs (decision #37). */
+  typeVia?: string[];
 };
 
 /** What stage 3 needs to judge type changes by variance. Without it, every rule keeps its default. */
@@ -139,7 +141,13 @@ function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[
       mentionOnly = via.every((name) => !touched.valueUses.includes(name));
     }
     const exported = changedExport(touched, 'modified', baseSignature, printSignature(headSignature));
-    results.push({ export: { ...withIndirect(exported, via) }, changes, ...(mentionOnly ? { mentionOnly } : {}) });
+    const typeVia = via.filter((name) => !touched.valueUses.includes(name));
+    results.push({
+      export: { ...withIndirect(exported, via) },
+      changes,
+      ...(mentionOnly ? { mentionOnly } : {}),
+      ...(typeVia.length > 0 ? { typeVia } : {}),
+    });
   }
   return results;
 }

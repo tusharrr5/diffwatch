@@ -47,6 +47,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
 | | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
 | | `publicPathOf` in `src/graph/consumers.ts` | graph, export, entry files | the re-export path to an entry point → finding is `public`, else `internal` |
+| | `visibilityInFile` in `src/analyze.ts` | one file's contract results | upgrades `internal` to `public` (with `publicThrough`) for exports a public export names in its types; decides which mention-only findings stay shown (decision #37) |
 | 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first; `analyze.ts` marks the ones that import the changed export by name (`importsChangedName`), and those rank first |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |

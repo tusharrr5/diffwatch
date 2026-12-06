@@ -159,10 +159,16 @@ export type Finding = {
    * public: an entry point in the package's package.json re-exports it, so users outside the repo
    * may depend on it. internal: nothing published exports it (or the package publishes nothing).
    * unknown: package.json names entry points, but none could be mapped to a source file (decision #34).
+   * Also public: a same-file export that a public export names in its types (decision #37).
    */
   visibility: 'public' | 'internal' | 'unknown';
-  /** Evidence for 'public': the re-export path from the export to the entry point. */
+  /** Evidence for 'public': the re-export path from the export (or from publicThrough[0]) to the entry point. */
   publicVia?: PathStep[];
+  /**
+   * Only set when it is public through another export's types: the chain of same-file exports
+   * from the published one down to this one, e.g. ["Options", "HttpMethod"] (decision #37).
+   */
+  publicThrough?: string[];
   consumers: Consumer[];
   tests: TestHit[];
 };

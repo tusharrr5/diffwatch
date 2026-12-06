@@ -66,6 +66,13 @@ describe('text report', () => {
     expect(shown.summary.nonBreaking).toBe(1);
   });
 
+  it('names the public export a type is reached through', () => {
+    const text = formatText(analyze({ repo, base: 'public-type-chain-before', head: 'public-type-chain' }));
+    expect(text).toContain(
+      "- API: public, through the types of `FetchOptions` → `HttpMethod`, exported via `src/lib/fetch-options.ts#FetchOptions` → [barrel] `src/lib/index.ts` ('./fetch-options')",
+    );
+  });
+
   it('says so when nothing changed', () => {
     expect(formatText(analyze({ repo, base: 'base', head: 'comment-only' }))).toContain('No exported contract changed.');
   });

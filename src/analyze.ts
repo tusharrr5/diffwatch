@@ -64,14 +64,19 @@ export function analyze(options: AnalyzeOptions): Report {
     const basePath = change.oldPath ?? change.path;
     // Stages 2 and 3
     const touched = findTouchedExports(change, getSourceFile(baseSnapshot, basePath), getSourceFile(headSnapshot, change.path));
-    for (const result of compareContracts(touched, variances.get(change.path))) {
-      // Its consumers are already covered by the finding for the type it names: hide it by default.
-      if (result.mentionOnly && !options.showMentions) {
+    const results = compareContracts(touched, variances.get(change.path));
+    const visibility = visibilityInFile(results, (name) => visibilityOf(graph, packages, basePath, name));
+    for (const result of results) {
+      const shown = visibility.get(result.export.name)!;
+      // Its consumers are already covered by the finding for the type it names: hide it by default,
+      // unless it is the public face of a risky change (decision #37).
+      const publicRisk = shown.visibility === 'public' && namesRiskyType(result, results);
+      if (result.mentionOnly && !publicRisk && !options.showMentions) {
         hiddenMentionOnly.push(`${result.export.file}#${result.export.name}`);
         continue;
       }
       // Stages 4 and 5
-      findings.push(buildFinding(result, basePath, { graph, baseSnapshot, changeAtBase, isTest, packages }));
+      findings.push(buildFinding(result, basePath, shown, { graph, baseSnapshot, changeAtBase, isTest, packages }));
     }
   }
 
@@ -142,7 +147,7 @@ function augmentationEntries(change: FileChange, base: Snapshot, head: Snapshot)
 }
 
 /** Public if the package's entry points re-export it (decision #34). */
-function visibilityOf(graph: ImportGraph, packages: Package[], origin: string, name: string): Pick<Finding, 'visibility' | 'publicVia'> {
+function visibilityOf(graph: ImportGraph, packages: Package[], origin: string, name: string): Visibility {
   const pkg = packageOf(packages, origin);
   if (pkg === undefined || !pkg.declared) return { visibility: 'internal' };
   if (pkg.entries.length === 0) return { visibility: 'unknown' };
@@ -150,10 +155,51 @@ function visibilityOf(graph: ImportGraph, packages: Package[], origin: string, n
   return path === undefined ? { visibility: 'internal' } : { visibility: 'public', publicVia: path };
 }
 
+type Visibility = Pick<Finding, 'visibility' | 'publicVia' | 'publicThrough'>;
+
+/**
+ * Visibility of every result in one file. An export the entry points don't reach is still
+ * public if a public export in the same file names it in its types, directly or through other
+ * exports: users write `method: 'get'` into `Options` without ever importing `HttpMethod`.
+ * Breadth-first from the public exports (by name), so each gets the shortest chain (decision #37).
+ */
+function visibilityInFile(results: ContractResult[], byEntryPoint: (name: string) => Visibility): Map<string, Visibility> {
+  const byName = new Map(results.map((result) => [result.export.name, result]));
+  const visibility = new Map(results.map((result) => [result.export.name, byEntryPoint(result.export.name)]));
+  const queue: { name: string; chain: string[]; publicVia: Finding['publicVia'] }[] = [...visibility]
+    .filter(([, v]) => v.visibility === 'public')
+    .map(([name, v]) => ({ name, chain: [name], publicVia: v.publicVia }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+    for (const used of byName.get(next.name)?.typeVia ?? []) {
+      if (visibility.get(used)?.visibility !== 'internal') continue; // unknown here, already public, or not a result
+      visibility.set(used, { visibility: 'public', publicVia: next.publicVia, publicThrough: next.chain });
+      queue.push({ name: used, chain: [...next.chain, used], publicVia: next.publicVia });
+    }
+  }
+  return visibility;
+}
+
+/** True if a type it names (directly or through other changed exports) is breaking or possibly-breaking. */
+function namesRiskyType(result: ContractResult, results: ContractResult[]): boolean {
+  const byName = new Map(results.map((r) => [r.export.name, r]));
+  const seen = new Set<string>();
+  const stack = [...(result.typeVia ?? [])];
+  for (let name = stack.pop(); name !== undefined; name = stack.pop()) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const used = byName.get(name);
+    if (used === undefined) continue;
+    if (worstSeverity(used.changes.map((c) => c.severity)) !== 'non-breaking') return true;
+    stack.push(...(used.typeVia ?? []));
+  }
+  return false;
+}
+
 /** What every finding is looked up in; built once per analysis. */
 type Context = { graph: ImportGraph; baseSnapshot: Snapshot; changeAtBase: Map<string, FileChange>; isTest: IsTest; packages: Package[] };
 
-function buildFinding(result: ContractResult, origin: string, { graph, baseSnapshot, changeAtBase, isTest, packages }: Context): Finding {
+function buildFinding(result: ContractResult, origin: string, visibility: Visibility, { graph, baseSnapshot, changeAtBase, isTest }: Context): Finding {
   const direct = findDirectImporters(graph, origin, result.export.name);
   const toConsumer = (reach: Reach): Consumer => ({
     file: reach.file,
@@ -165,7 +211,7 @@ function buildFinding(result: ContractResult, origin: string, { graph, baseSnaps
     export: result.export,
     severity: worstSeverity(result.changes.map((c) => c.severity)),
     changes: result.changes,
-    ...visibilityOf(graph, packages, origin, result.export.name),
+    ...visibility,
     // A test that imports the export is a test, never a consumer.
     consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
     tests: findTests(graph, direct, isTest).map((test) => ({
