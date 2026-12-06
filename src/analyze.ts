@@ -9,7 +9,7 @@ import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
 import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
 import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
-import { nameMatch } from './impact/nameMatch.js';
+import { isColocated, nameMatch } from './impact/nameMatch.js';
 import { findTests } from './impact/tests.js';
 import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
@@ -254,6 +254,7 @@ function buildFinding(result: ContractResult, origin: string, visibility: Visibi
       // Stage 4's walk follows the export's NAME, so a test in it imports the changed export itself,
       // unless it only took a whole namespace on the way (decision #40).
       importsChangedName: direct.some((reach) => reach.file === test.file && !reach.viaNamespace),
+      ...(isColocated(test.file, result.export.file) ? { colocated: true as const } : {}),
       ...nameMatchOf(test.file, result),
       distance: test.distance,
     })),

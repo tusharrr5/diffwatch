@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "colocated-test-before",
+    "sha": "33b9426eee16df8b3092ce5e85f388c039367812"
+  },
+  "head": {
+    "ref": "colocated-test",
+    "sha": "d45ccd8773cc9d38da0cb17c06a2388e39c0b1cb"
+  },
+  "findings": [
+    {
+      "id": "src/auth/index.ts#basicAuth",
+      "visibility": "internal",
+      "export": {
+        "file": "src/auth/index.ts",
+        "name": "basicAuth",
+        "kind": "function",
+        "status": "modified",
+        "baseSignature": "(user: string, password: string) => boolean",
+        "headSignature": "(user: string, password: string) => boolean"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "body-only",
+          "severity": "non-breaking",
+          "detail": "only the body changed; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": [
+        {
+          "file": "src/auth/index.test.ts",
+          "path": [
+            {
+              "file": "src/auth/index.ts",
+              "name": "basicAuth",
+              "role": "origin"
+            },
+            {
+              "file": "src/auth/index.test.ts",
+              "name": "basicAuth",
+              "role": "importer",
+              "specifier": "."
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "colocated": true,
+          "distance": 1
+        },
+        {
+          "file": "adapters/auth.test.ts",
+          "path": [
+            {
+              "file": "src/auth/index.ts",
+              "name": "basicAuth",
+              "role": "origin"
+            },
+            {
+              "file": "adapters/auth.test.ts",
+              "name": "basicAuth",
+              "role": "importer",
+              "specifier": "../src/auth"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "nameMatch": "auth",
+          "distance": 1
+        },
+        {
+          "file": "adapters/aws/index.test.ts",
+          "path": [
+            {
+              "file": "src/auth/index.ts",
+              "name": "basicAuth",
+              "role": "origin"
+            },
+            {
+              "file": "adapters/aws/index.test.ts",
+              "name": "basicAuth",
+              "role": "importer",
+              "specifier": "../../src/auth"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "distance": 1
+        }
+      ]
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": {
+    "breaking": 0,
+    "possiblyBreaking": 0,
+    "nonBreaking": 1,
+    "filesChanged": 1
+  }
+}

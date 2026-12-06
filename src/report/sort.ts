@@ -26,10 +26,12 @@ export function sortReport(report: Report): Report {
         ),
         consumers: [...finding.consumers].sort((a, b) => compareText(a.file, b.file)),
         // Tests that name the changed export first: they exercise it, not just something near it.
-        // Then tests whose file name points at it (decision #40), then the nearest.
+        // Then the test next to the changed file (decision #45), then tests whose file name points
+        // at it (decision #40), then the nearest.
         tests: [...finding.tests].sort(
           (a, b) =>
             Number(b.importsChangedName) - Number(a.importsChangedName) ||
+            Number(b.colocated === true) - Number(a.colocated === true) ||
             Number(b.nameMatch !== undefined) - Number(a.nameMatch !== undefined) ||
             a.distance - b.distance ||
             compareText(a.file, b.file),

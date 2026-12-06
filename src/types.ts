@@ -138,8 +138,14 @@ export type TestHit = Consumer & {
    */
   importsChangedName: boolean;
   /**
+   * Only set when the test is the changed file's own by convention: same name up to the first dot
+   * (`sse.test.tsx` for `sse.ts`), in the same folder or a `test`, `tests` or `__tests__` folder
+   * directly inside it. Ranked second (decision #45).
+   */
+  colocated?: true;
+  /**
    * Only set when the test's file name shares a word with the changed export or its file
-   * (`intersection.test.ts` and `$ZodIntersection` -> "intersection"). Ranked second (decision #40).
+   * (`intersection.test.ts` and `$ZodIntersection` -> "intersection"). Ranked third (decisions #40, #45).
    */
   nameMatch?: string;
   /** Number of 'importer' steps in the path. Barrels don't count. Lower = run first. */

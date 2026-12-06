@@ -86,7 +86,11 @@ const TESTS_SHOWN = 5;
 
 /** Why a test ranks where it does: "imports it, name matches `math`, ". */
 function testReasons(test: TestHit): string {
-  const reasons = [...(test.importsChangedName ? ['imports it'] : []), ...(test.nameMatch !== undefined ? [`name matches \`${test.nameMatch}\``] : [])];
+  const reasons = [
+    ...(test.importsChangedName ? ['imports it'] : []),
+    ...(test.colocated === true ? ['next to it'] : []),
+    ...(test.nameMatch !== undefined ? [`name matches \`${test.nameMatch}\``] : []),
+  ];
   return reasons.map((reason) => `${reason}, `).join('');
 }
 

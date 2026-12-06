@@ -49,7 +49,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `publicPathOf` in `src/graph/consumers.ts` | graph, export, entry files | the re-export path to an entry point → finding is `public`, else `internal` |
 | | `visibilityInFile` in `src/analyze.ts` | one file's contract results | upgrades `internal` to `public` (with `publicThrough`) for exports a public export names in its types; decides which mention-only findings stay shown (decision #37) |
 | 5 Tests | `src/impact/tests.ts` | graph, direct importers | test files reached, nearest first; `analyze.ts` marks the ones that import the changed export by name (`importsChangedName`), and those rank first |
-| | `src/impact/nameMatch.ts` | test file, changed export and file | the word they share, if any: ranks the test second (decision #40) |
+| | `src/impact/nameMatch.ts` | test file, changed export and file | `isColocated`: the file's own test (`X.test.ts` beside `X.ts`) ranks second (decision #45); `nameMatch`: a shared word ranks third (decision #40) |
 | | `src/impact/status.ts` | a reach, its FileChange | `needs-review` / `updated-in-pr` |
 | 6 Report | `src/report/sort.ts` | `Report` | the same report, every list in its documented order |
 | | `isCovered` in `src/analyze.ts` | one file's built findings | hides a `uses-changed-export` cascade whose every file and test is already listed by a real change it uses (decision #41) |

@@ -1,6 +1,7 @@
-// Pipeline stage 5 helper: does a test's file name point at the changed code? (decision #40)
+// Pipeline stage 5 helpers: does a test's file name or place point at the changed code?
 // Takes: a test file path, the changed export's name and file. Returns: the shared word
-// (e.g. "intersection" for `intersection.test.ts` and `$ZodIntersection`), or undefined.
+// (e.g. "intersection" for `intersection.test.ts` and `$ZodIntersection`, decision #40), or
+// whether the test sits next to the changed file (decision #45).
 import { posix } from 'node:path';
 
 /**
@@ -13,6 +14,21 @@ export function nameMatch(testFile: string, exportName: string, exportFile: stri
   const subject = new Set([...words(exportName), ...words(stem(exportFile))]);
   // The test's own word order decides which word is reported, so the answer never changes.
   return words(stem(testFile)).find((word) => subject.has(word));
+}
+
+/** Folders that hold a file's own tests when they aren't right beside it. */
+const TEST_FOLDERS = new Set(['test', 'tests', '__tests__']);
+
+/**
+ * The changed file's own test by convention: `sse.test.tsx` for `sse.ts`, `index.test.ts` for
+ * `index.ts`. Same name up to the first dot, in the same folder or a test folder directly inside
+ * it. A whole folder of tests next to the file is not enough: zod's `core/tests/` holds 13.
+ */
+export function isColocated(testFile: string, exportFile: string): boolean {
+  if (stem(testFile) !== stem(exportFile)) return false;
+  const folder = posix.dirname(exportFile);
+  const testFolder = posix.dirname(testFile);
+  return testFolder === folder || (posix.dirname(testFolder) === folder && TEST_FOLDERS.has(posix.basename(testFolder)));
 }
 
 /** `$ZodIntersection` -> ["intersection"], `retry-timing` -> ["retry", "timing"]. */
