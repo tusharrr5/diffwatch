@@ -1,0 +1,84 @@
+# DiffWatch GitHub Action (Phase 2a, decision #51): on a pull_request, reports what the change could
+# break as one Check Run and one PR comment that is updated in place on every push.
+# Takes: the pull_request event and a token with checks: write and pull-requests: write.
+# Read-only on the PR: its commits are fetched into an empty folder, never checked out, installed or run.
+name: DiffWatch
+description: Report what a TypeScript pull request could break, with the dependency path as evidence.
+author: Tushar Bhojwani
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  github-token:
+    description: Token for the Check Run and the PR comment. Needs checks write and pull-requests write.
+    default: ${{ github.token }}
+  fail-on-breaking:
+    description: "'true' makes the Check Run fail on a breaking change. Default: neutral, since some breaks are intended."
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Check the event
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+      run: |
+        # pull_request only. pull_request_target would give a write token in a run that handles the PR's
+        # files, which is how "pwn request" attacks work; DiffWatch never needs that (decision #51).
+        if [ "$EVENT" != "pull_request" ]; then
+          echo "::error::DiffWatch runs on pull_request events only (got $EVENT)."
+          exit 1
+        fi
+
+    - uses: pnpm/action-setup@v6
+      with:
+        version: 12
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 24
+
+    # DiffWatch's own code at the ref named in `uses:` (never the PR's code). --ignore-scripts: none of
+    # its dependencies needs an install script, so none gets to run one.
+    - name: Build DiffWatch
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        pnpm install --frozen-lockfile --ignore-scripts
+        pnpm build
+
+    # The PR's commits go into an empty folder as git objects only: no checkout, so no working tree,
+    # no hooks and no install. DiffWatch reads every file with `git show`, as it does locally.
+    - name: Fetch the PR's commits (no checkout)
+      id: fetch
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.github-token }}
+        REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        dir="$RUNNER_TEMP/diffwatch-target"
+        rm -rf "$dir" && git init -q "$dir"
+        auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+        # Full history of both commits, so the merge base can be found. A fork's head commit is
+        # fetchable from this repo too (GitHub keeps it under refs/pull/N/head).
+        git -C "$dir" -c http.extraheader="AUTHORIZATION: basic $auth" fetch --no-tags --quiet "$REMOTE" "$BASE_SHA" "$HEAD_SHA"
+        # Compare against the merge base, like GitHub's "Files changed" tab: commits that landed on
+        # the base branch after the PR branched off are not part of this PR.
+        base=$(git -C "$dir" merge-base "$BASE_SHA" "$HEAD_SHA")
+        {
+          echo "dir=$dir"
+          echo "base=$base"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Analyze and post
+      shell: bash
+      env:
+        DIFFWATCH_REPO_DIR: ${{ steps.fetch.outputs.dir }}
+        DIFFWATCH_BASE: ${{ steps.fetch.outputs.base }}
+        DIFFWATCH_HEAD: ${{ github.event.pull_request.head.sha }}
+        DIFFWATCH_TOKEN: ${{ inputs.github-token }}
+        DIFFWATCH_FAIL_ON_BREAKING: ${{ inputs.fail-on-breaking }}
+      run: node "$GITHUB_ACTION_PATH/dist/action/main.js"

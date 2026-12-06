@@ -55,6 +55,29 @@ entryPoints:
   - "src/plugins/*.ts"
 ```
 
+## On pull requests (GitHub Action)
+
+Add `.github/workflows/diffwatch.yml`:
+
+```yaml
+name: DiffWatch
+on:
+  pull_request:
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+jobs:
+  diffwatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tusharrr5/diffwatch@main
+```
+
+Each PR gets a **DiffWatch** Check Run (neutral if something breaks; add `with: fail-on-breaking: 'true'` to fail it instead) and one comment with the report. The comment is edited in place on every push. The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
+
+**Limitation: PRs from forks.** GitHub gives `pull_request` workflows from forks a read-only token, so no Check Run or comment can be posted. The report still appears in the run's job summary. Using `pull_request_target` to get around this would hand a write token to a run that handles untrusted code, so DiffWatch doesn't.
+
 ## Example report
 
 From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was renamed to `currencyCode`. Nothing imports `PriceOptions` directly, but `DisplayOptions extends PriceOptions` in the same file, and *that* is imported:
@@ -130,7 +153,7 @@ Known limitations: root `tsconfig.json` only (`extends` not followed). See the o
 
 1. ✅ CLI: contract changes, consumers, tests, variance-aware severity
 2. ✅ Finish the CLI: test ranking, public/internal labels, held-out benchmark on ky + zod, package self-imports, quieter cascades, held-out set 2 on Hono, subpath-pattern exports, import-then-export barrels, colocated-test ranking, `diffwatch surface` + `.diffwatch.yml`, packaging corpus (26 libraries)
-3. GitHub Action, then a GitHub App: one Check Run and one updated PR comment, files read via the API
+3. GitHub integration: ✅ 2a GitHub Action (one Check Run + one comment edited in place, read-only on the PR, dogfooded here); next: 2b GitHub App, files read via the API, which also covers fork PRs
 4. Reproducible public benchmark with baselines (`vitest related`, dependency-cruiser) and mutation testing
 5. Evidence-based risk score — shipped only if it beats a simple baseline
 6. Gallery of reports on real PRs from popular TypeScript repos

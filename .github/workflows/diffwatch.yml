@@ -1,0 +1,25 @@
+# Dogfooding: runs DiffWatch on this repo's own pull requests (decision #51).
+# Takes: a pull_request event. Returns: a "DiffWatch" Check Run and one PR comment, updated on each push.
+# `uses: ...@main`, never `uses: ./`: a PR must not be able to change the code that analyzes it.
+name: DiffWatch
+
+on:
+  pull_request:
+
+# Only what posting needs. contents: read is enough to fetch the PR's commits.
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+# One run per PR: a newer push replaces the older run, and the comment is edited in place anyway.
+concurrency:
+  group: diffwatch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  diffwatch:
+    runs-on: ubuntu-latest
+    # No actions/checkout: the action fetches the commits itself, without a working tree.
+    steps:
+      - uses: tusharrr5/diffwatch@main
