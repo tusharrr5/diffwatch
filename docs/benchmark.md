@@ -180,6 +180,17 @@ Fixes M–O were made against these 16 PRs, so **this rerun is a development-set
 
 **Still weak:** test ranking when nothing in the names links the test to the change (ky's `Ky.ts`, zod's memoizer). Fixing that needs a different signal, for example which tests reach the changed lines *only* through this file. That idea should be tried against the next held-out set, not tuned on this one.
 
+## Held-out set 2: Hono (pre-registered before running)
+
+Written and committed **before** DiffWatch was run on any of these PRs, so the selection and the scoring can't follow the results.
+
+- **Repo:** [honojs/hono](https://github.com/honojs/hono). A single package with about 40 subpath exports (`hono/jsx`, `hono/cors`), tests next to the source as `*.test.ts`, and heavy generic types. No PR from it was looked at while building DiffWatch.
+- **DiffWatch at:** `68aec8a` (after fixes M–O). **Hono clone at:** `717dc17c`, `--no-checkout`. Nothing in Hono is installed or run.
+- **Selection rule (same as held-out set 1):** the 8 most recent squash-merged `(#N)` commits that touch `src/`:
+  `a325a491` (#5681), `d867b9de` (#5680), `79f23af6` (#5679), `a4b4e934` (#5678), `979ebdfd` (#5677), `dd30c11e` (#5676), `5704c751` (#5675), `c59d3dda` (#5673)
+- **Scored on the same rows as the frozen table:** every real changed export found; right rule for the main change; no false "breaking"; PR's own test listed at all; PR's own test in the top 5 shown; PRs with ≥ 5 noisy extra findings; public/internal label right. Every verdict is checked by hand against the real diff.
+- **No fixes during the run.** Problems found are listed as proposals, then stop at the gate.
+
 ## Reproduce
 
 ```bash
