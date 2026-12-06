@@ -10,7 +10,7 @@ import type { TouchedExport } from '../symbols/changedExports.js';
 import { codeDiffers } from '../symbols/tokens.js';
 import { flip, type Polarity } from './polarity.js';
 import { printMember, printSignature, signatureOf, type Signature } from './signature.js';
-import { relate, varianceVerdict } from './variance.js';
+import { appendedElements, appendedVerdict, relate, varianceVerdict, type Verdict } from './variance.js';
 
 /**
  * Every rule has one DEFAULT severity. With variance, the type rules and `member-added-required`
@@ -312,8 +312,13 @@ function judged(
   after?: ts.Type,
 ): ContractChange {
   if (judge === undefined || position === undefined) return change(rule, detail);
-  const relation = before !== undefined && after !== undefined ? relate(judge.checker, before, after) : undefined;
-  const verdict = varianceVerdict(rule, position, relation);
+  const added = before !== undefined && after !== undefined ? appendedElements(judge.checker, before, after) : 0;
+  const verdict = added > 0 ? appendedVerdict(position, added) : varianceFor(rule, position, judge, before, after);
   if (verdict === undefined || verdict.severity === RULE_SEVERITY[rule]) return change(rule, detail);
   return { rule, severity: verdict.severity, detail: `${detail}; ${verdict.reason}` };
+}
+
+function varianceFor(rule: ContractRule, position: Polarity, judge: Judge, before?: ts.Type, after?: ts.Type): Verdict | undefined {
+  const relation = before !== undefined && after !== undefined ? relate(judge.checker, before, after) : undefined;
+  return varianceVerdict(rule, position, relation);
 }

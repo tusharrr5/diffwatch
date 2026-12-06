@@ -22,7 +22,36 @@ export function relate(checker: ts.TypeChecker, before: ts.Type, after: ts.Type)
   return 'unrelated';
 }
 
+/**
+ * How many elements were appended to a tuple: `readonly ['get', 'post']` -> `[..., 'query']` is 1.
+ * 0 if either type isn't a tuple, the new one isn't longer, or an old element changed.
+ * Needed because a tuple's length is part of its type, so `relate` calls these "unrelated"
+ * even though every old element is still there (decision #38).
+ */
+export function appendedElements(checker: ts.TypeChecker, before: ts.Type, after: ts.Type): number {
+  if (!checker.isTupleType(before) || !checker.isTupleType(after)) return 0;
+  const oldElements = checker.getTypeArguments(before as ts.TypeReference);
+  const newElements = checker.getTypeArguments(after as ts.TypeReference);
+  if (newElements.length <= oldElements.length) return 0;
+  const samePrefix = oldElements.every((element, i) => relate(checker, element, newElements[i]!) === 'equivalent');
+  return samePrefix ? newElements.length - oldElements.length : 0;
+}
+
 export type Verdict = { severity: Severity; reason: string };
+
+/**
+ * Elements appended to a tuple break both directions: callers that pass it must now pass the
+ * new elements, and code that reads it may get a value its old element type doesn't include.
+ */
+export function appendedVerdict(position: Polarity, added: number): Verdict | undefined {
+  if (position === 'unknown') return undefined;
+  const what = `${added} element${added === 1 ? ' was' : 's were'} added at the end`;
+  const forReaders = 'code that reads it may get a value its old element type does not include';
+  const forCallers = `callers that pass it must now pass ${added === 1 ? 'it' : 'them'}`;
+  if (position === 'out') return { severity: 'breaking', reason: `${what}, so ${forReaders}` };
+  if (position === 'in') return { severity: 'breaking', reason: `${what}, so ${forCallers}` };
+  return { severity: 'breaking', reason: `${what}: ${forCallers}, and ${forReaders}` };
+}
 
 /** Rules whose severity depends on variance; every other rule keeps its fixed severity. */
 const TYPE_RULES: ContractRule[] = ['param-type-changed', 'return-type-changed', 'member-type-changed', 'type-changed'];

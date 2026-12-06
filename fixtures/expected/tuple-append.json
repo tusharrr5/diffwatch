@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "ref": "tuple-append-before",
+    "sha": "52e8f326e9543f1b6a68372b6ea0daab69c1d2e4"
+  },
+  "head": {
+    "ref": "tuple-append",
+    "sha": "133631ba120b48a1c6a989ea7655a94b646519d3"
+  },
+  "findings": [
+    {
+      "id": "src/lib/methods.ts#methods",
+      "visibility": "internal",
+      "export": {
+        "file": "src/lib/methods.ts",
+        "name": "methods",
+        "kind": "const",
+        "status": "modified",
+        "baseSignature": "readonly [\"get\", \"post\"]",
+        "headSignature": "readonly [\"get\", \"post\", \"query\"]"
+      },
+      "severity": "breaking",
+      "changes": [
+        {
+          "rule": "type-changed",
+          "severity": "breaking",
+          "detail": "type changed from `readonly [\"get\", \"post\"]` to `readonly [\"get\", \"post\", \"query\"]`; 1 element was added at the end, so code that reads it may get a value its old element type does not include"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    },
+    {
+      "id": "src/lib/methods.ts#setupHandlers",
+      "visibility": "internal",
+      "export": {
+        "file": "src/lib/methods.ts",
+        "name": "setupHandlers",
+        "kind": "function",
+        "status": "modified",
+        "indirectVia": [
+          "methods"
+        ],
+        "baseSignature": "(register: (method: string) => void) => void",
+        "headSignature": "(register: (method: string) => void) => void"
+      },
+      "severity": "non-breaking",
+      "changes": [
+        {
+          "rule": "uses-changed-export",
+          "severity": "non-breaking",
+          "detail": "uses `methods`, which changed in this PR; the signature is the same"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": {
+    "breaking": 1,
+    "possiblyBreaking": 0,
+    "nonBreaking": 1,
+    "filesChanged": 1
+  }
+}

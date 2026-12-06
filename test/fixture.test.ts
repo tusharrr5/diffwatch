@@ -38,6 +38,7 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
   'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
   'alias-names': { before: ['src/lib/hook-state.ts', 'src/lib/request-types.ts'], after: ['src/lib/hook-state.ts'] },
   'public-api': { before: ['package.json'], after: ['src/lib/math.ts'] },
+  'tuple-append': { before: ['src/lib/methods.ts'], after: ['src/lib/methods.ts'] },
   'public-type-chain': {
     before: ['package.json', 'src/lib/fetch-options.ts', 'src/lib/index.ts'],
     after: ['src/lib/fetch-options.ts'],
