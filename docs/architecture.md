@@ -32,6 +32,7 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/git/categorize.ts` | a path | `source` / `test` / `global` / `untraced` / `docs` |
 | | `src/repo/testFiles.ts` | repo, base SHA | `isTest(path)`: path rules + globs read (as text) from vitest/vite/jest/ava config and `package.json` |
 | | `src/repo/glob.ts` | a glob | a RegExp (small subset of glob syntax, no dependency) |
+| | `src/repo/config.ts` | repo, SHA | `.diffwatch.yml` settings; `entryPoints` replace package.json's entry points (decision #47) |
 | | `src/repo/entryPoints.ts` | repo, SHA, code files | one `Package` per package.json: its entry points (`exports`, `main`, `types`, subpath patterns like `./utils/*`) mapped to source files, plus name and subpaths for imports by package name (decisions #34, #39, #43) |
 | | `src/repo/snapshot.ts` | repo, SHA | in-memory ts-morph `Project` of every JS/TS file, using the repo's tsconfig |
 | 2 Symbols | `src/symbols/declarations.ts` | a SourceFile | exports + private helpers with line spans |

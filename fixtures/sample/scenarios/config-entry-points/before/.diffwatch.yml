@@ -1,0 +1,6 @@
+# Which files users import, when package.json can't say it (decision #47).
+# Paths and globs are relative to the repo root. This list replaces package.json's entry points.
+entryPoints:
+  - src/lib/math.ts
+  - "src/services/*.ts"
+  - src/missing/*.ts   # matches nothing: `diffwatch surface` reports it as unmapped

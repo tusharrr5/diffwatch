@@ -9,7 +9,7 @@ const repo = inject('fixtureRepo');
 const expectedFor = (ref: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, `../fixtures/expected-surface/${ref}.json`), 'utf8'));
 
 describe('surface', () => {
-  it.each(['public-surface-before'])('matches the expected surface report for %s', (ref) => {
+  it.each(['public-surface-before', 'config-entry-points-before'])('matches the expected surface report for %s', (ref) => {
     expect(analyzeSurface({ repo, ref })).toStrictEqual(expectedFor(ref));
   });
 });

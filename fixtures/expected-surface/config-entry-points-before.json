@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "ref": "config-entry-points-before",
+  "sha": "580180dec713ff7a2b331adcaab67d3a86c63a36",
+  "packages": [
+    {
+      "dir": "",
+      "name": "fixture-shop",
+      "private": true,
+      "entriesFrom": ".diffwatch.yml",
+      "subpaths": [
+        { "subpath": "src/lib/math.ts", "sources": ["src/lib/math.ts"] },
+        { "subpath": "src/missing/*.ts", "sources": [] },
+        { "subpath": "src/services/*.ts", "sources": ["src/services/cart.ts", "src/services/profile.ts", "src/services/report.ts"] }
+      ],
+      "unmapped": ["src/missing/*.ts"],
+      "publicFiles": 4
+    }
+  ]
+}

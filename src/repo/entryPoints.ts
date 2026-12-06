@@ -4,6 +4,8 @@
 // with its name and which source file each import subpath (`zod`, `zod/v4`) leads to.
 import { posix } from 'node:path';
 import { listFiles, readFiles } from '../git/readAtRef.js';
+import { loadConfig } from './config.js';
+import { globToRegExp } from './glob.js';
 
 /** Which files are tests: pattern exports (`./utils/*`) must not make a test file public. */
 type IsTestFile = (path: string) => boolean;
@@ -42,10 +44,43 @@ export function loadPackages(repo: string, sha: string, codeFiles: string[], isT
     .sort();
   const texts = readFiles(repo, sha, manifests);
   const code = new Set(codeFiles);
-  return manifests.map((manifest) => {
+  const packages = manifests.map((manifest) => {
     const dir = posix.dirname(manifest) === '.' ? '' : posix.dirname(manifest);
     return packageFrom(dir, texts.get(manifest) ?? '', code, isTest);
   });
+  const { entryPoints } = loadConfig(repo, sha);
+  return entryPoints === undefined ? packages : withConfigEntries(packages, entryPoints, codeFiles, isTest);
+}
+
+/**
+ * `.diffwatch.yml` `entryPoints` replace what every package.json says (decision #47): the files
+ * they match are the only entry points, each in the package that holds it. A glob that matches
+ * nothing is kept with no sources, so `diffwatch surface` shows it as unmapped.
+ */
+export function withConfigEntries(packages: Package[], globs: string[], codeFiles: string[], isTest: IsTestFile = () => false): Package[] {
+  const result = packages.map((pkg) => ({ ...pkg, declared: false, entries: [] as string[], exported: [] as Package['exported'], entriesFrom: '.diffwatch.yml' as const }));
+  if (!result.some((pkg) => pkg.dir === '')) result.unshift({ ...blankPackage(''), entriesFrom: '.diffwatch.yml' });
+  for (const glob of globs) {
+    const pattern = globToRegExp(glob);
+    if (pattern === undefined) throw new Error(`.diffwatch.yml: unsupported glob \`${glob}\``);
+    const matches = codeFiles.filter((file) => pattern.test(file) && !isTest(file) && !/\.d\.[cm]?ts$/.test(file)).sort();
+    const byPackage = new Map<Package, string[]>();
+    for (const file of matches) {
+      const owner = packageOf(result, file)!; // the root package always exists here
+      byPackage.set(owner, [...(byPackage.get(owner) ?? []), file]);
+    }
+    if (matches.length === 0) byPackage.set(packageOf(result, glob.split('*')[0]!) ?? result.find((pkg) => pkg.dir === '')!, []);
+    for (const [pkg, files] of byPackage) {
+      pkg.declared = true;
+      pkg.entries = [...new Set([...pkg.entries, ...files])].sort();
+      pkg.exported.push({ subpath: glob, sources: files });
+    }
+  }
+  return result;
+}
+
+function blankPackage(dir: string): Package {
+  return { dir, declared: false, entries: [], subpaths: new Map(), patterns: [], entriesFrom: 'package.json', private: false, exported: [] };
 }
 
 /** One package.json's text -> its Package. Pure, so it is unit-tested without a git repo. */

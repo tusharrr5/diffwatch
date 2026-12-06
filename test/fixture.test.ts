@@ -43,6 +43,7 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
     before: ['adapters/auth.test.ts', 'adapters/aws/index.test.ts', 'src/auth/index.test.ts', 'src/auth/index.ts'],
     after: ['src/auth/index.ts'],
   },
+  'config-entry-points': { before: ['.diffwatch.yml'], after: ['src/lib/math.ts'] },
   'covered-cascade': {
     before: ['src/lib/rules.ts', 'src/services/form.ts', 'src/services/signup.ts', 'test/form.test.ts', 'test/signup.test.ts'],
     after: ['src/lib/rules.ts'],

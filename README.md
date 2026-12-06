@@ -45,6 +45,16 @@ pnpm diffwatch analyze --repo /path/to/your-ts-repo --base main --head my-branch
 
 Add `--json` for machine-readable output. Two kinds of finding are hidden by default and listed by id at the end: exports that only *name* a changed type in their own types, and cascades whose every affected file and test is already listed by the export they use. `--show-mentions` reports the first kind in full, `--show-hidden` both. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo).
 
+### Checking and overriding what counts as public
+
+`diffwatch surface --repo <path>` lists what each package publishes, mapped to source files, and flags any published subpath it couldn't map. Findings behind an unmapped subpath would be wrongly labelled internal. If the mapping is wrong, add `.diffwatch.yml` at the repo root. Its list replaces package.json's entry points:
+
+```yaml
+entryPoints:
+  - src/index.ts
+  - "src/plugins/*.ts"
+```
+
 ## Example report
 
 From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was renamed to `currencyCode`. Nothing imports `PriceOptions` directly, but `DisplayOptions extends PriceOptions` in the same file, and *that* is imported:
