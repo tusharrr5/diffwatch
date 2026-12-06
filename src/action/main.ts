@@ -1,0 +1,71 @@
+// GitHub Action entry point, run by action.yml after it has fetched the PR's commits (no checkout).
+// Takes: environment variables set by action.yml and GitHub (see readInputs). Does: analyze base vs
+// head, write the report to the job summary, then post the Check Run and the PR comment (publish.ts).
+import { appendFileSync, readFileSync } from 'node:fs';
+import { analyze } from '../analyze.js';
+import { formatText } from '../report/text.js';
+import { gitHubApi } from './github.js';
+import { publish } from './publish.js';
+
+type Inputs = {
+  repoDir: string;
+  base: string;
+  head: string;
+  pullNumber: number;
+  repository: string;
+  apiUrl: string;
+  token: string;
+  failOnBreaking: boolean;
+  readOnly: boolean;
+  summaryPath?: string;
+};
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (value === undefined || value === '') throw new Error(`missing environment variable ${name}`);
+  return value;
+}
+
+/**
+ * The PR comes from the event file GitHub writes, not from inputs a workflow could get wrong.
+ * A PR whose head repo isn't this repo is from a fork: on `pull_request` its token is read-only.
+ */
+function readInputs(): Inputs {
+  const event = JSON.parse(readFileSync(required('GITHUB_EVENT_PATH'), 'utf8')) as {
+    pull_request?: { number: number; head: { repo: { full_name: string } | null } };
+  };
+  if (event.pull_request === undefined) throw new Error('DiffWatch runs on pull_request events only');
+  const repository = required('GITHUB_REPOSITORY');
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  return {
+    repoDir: required('DIFFWATCH_REPO_DIR'),
+    base: required('DIFFWATCH_BASE'),
+    head: required('DIFFWATCH_HEAD'),
+    pullNumber: event.pull_request.number,
+    repository,
+    apiUrl: process.env.GITHUB_API_URL ?? 'https://api.github.com',
+    token: required('DIFFWATCH_TOKEN'),
+    failOnBreaking: process.env.DIFFWATCH_FAIL_ON_BREAKING === 'true',
+    readOnly: event.pull_request.head.repo?.full_name !== repository,
+    ...(summaryPath ? { summaryPath } : {}),
+  };
+}
+
+async function main(): Promise<void> {
+  const inputs = readInputs();
+  const report = analyze({ repo: inputs.repoDir, base: inputs.base, head: inputs.head, showMentions: false, showCovered: false });
+  const text = formatText(report);
+  // The job summary has room for the whole report, and works even with a read-only token.
+  if (inputs.summaryPath) appendFileSync(inputs.summaryPath, `${text}\n`);
+  if (inputs.readOnly) {
+    console.log('::notice::PR from a fork: the token is read-only, so the report is in the job summary only (no Check Run or comment).');
+  }
+  const api = gitHubApi({ apiUrl: inputs.apiUrl, repository: inputs.repository, pullNumber: inputs.pullNumber, token: inputs.token });
+  const result = await publish(report, text, { headSha: report.head.sha, failOnBreaking: inputs.failOnBreaking, readOnly: inputs.readOnly }, api);
+  console.log(`DiffWatch: ${report.summary.breaking} breaking, ${report.summary.possiblyBreaking} possibly breaking, ${report.summary.nonBreaking} non-breaking; check run ${result.checkRun ? 'posted' : 'skipped'}, comment ${result.comment}.`);
+}
+
+main().catch((error: unknown) => {
+  console.log(`::error::DiffWatch: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+});
