@@ -59,6 +59,74 @@ describe('packageFrom', () => {
   });
 });
 
+// One test per cause the packaging corpus found (docs/benchmark.md, T–Y; decision #49).
+// Each uses the shape of the real package.json that exposed it.
+describe('build output -> source guesses found by the packaging corpus', () => {
+  const map = (json: object, files: string[], dir = '') => {
+    const pkg = packageFrom(dir, JSON.stringify(json), new Set(files));
+    return Object.fromEntries(pkg.exported.map(({ subpath, sources }) => [subpath, sources.join(',')]));
+  };
+
+  it('T: main/types without ./ count, as Node and TypeScript read them (yup); exports still need ./', () => {
+    expect(map({ main: 'lib/index.js', module: 'lib/index.esm.js' }, ['src/index.ts'])).toEqual({ '.': 'src/index.ts' });
+    expect(map({ types: 'dist/index.d.ts' }, ['src/index.ts'])).toEqual({ '.': 'src/index.ts' });
+    expect(packageFrom('', JSON.stringify({ exports: { '.': 'dist/index.js' } }), new Set(['src/index.ts'])).declared).toBe(false);
+  });
+
+  it('U: .mjs/.cjs and .d.mts/.d.cts come from .ts too (trpc); an .mts source still wins', () => {
+    const exports = {
+      '.': { import: { types: './dist/index.d.mts', default: './dist/index.mjs' }, require: { types: './dist/index.d.cts', default: './dist/index.cjs' } },
+      './http': { import: './dist/http.mjs', require: './dist/http.cjs' },
+      './rpc': { require: { types: './dist/rpc.d.cts' } },
+    };
+    expect(map({ exports }, ['src/index.ts', 'src/http.tsx', 'src/rpc.ts'])).toEqual({ '.': 'src/index.ts', './http': 'src/http.tsx', './rpc': 'src/rpc.ts' });
+    expect(map({ exports }, ['src/index.ts', 'src/index.mts'])).toMatchObject({ '.': 'src/index.mts' });
+  });
+
+  it('V: bundler format words before the extension are dropped (neverthrow, xstate)', () => {
+    const exports = { '.': { import: './dist/index.es.js', require: './dist/index.cjs.js' }, './dev': './dist/dev.development.esm.js', './browser': './dist/b.esm-browser.prod.js' };
+    expect(map({ exports }, ['src/index.ts', 'src/dev.ts', 'src/b.ts'])).toEqual({ '.': 'src/index.ts', './dev': 'src/dev.ts', './browser': 'src/b.ts' });
+    // A real file with that name wins over the guess.
+    expect(map({ main: './lib/index.cjs.js' }, ['lib/index.cjs.js', 'src/index.ts'])).toEqual({ '.': 'lib/index.cjs.js' });
+  });
+
+  it('W: output at another depth: two build folders, a root file, x.js from x/index.ts (TanStack, drizzle, vite)', () => {
+    expect(map({ exports: { './production': './build/modern/production.js' } }, ['src/production.tsx'])).toEqual({ './production': 'src/production.tsx' });
+    expect(map({ exports: { '.': './index.mjs', './api': './api.cjs' } }, ['src/index.ts', 'src/api.ts'])).toEqual({ '.': 'src/index.ts', './api': 'src/api.ts' });
+    expect(map({ exports: { './module-runner': './dist/node/module-runner.js' } }, ['src/module-runner/index.ts'])).toEqual({ './module-runner': 'src/module-runner/index.ts' });
+    // Fewer stripped folders win: dist/node/x.js -> node/x.ts before x.ts.
+    expect(map({ exports: { './x': './dist/node/x.js' } }, ['src/node/x.ts', 'src/x.ts'])).toEqual({ './x': 'src/node/x.ts' });
+    // And the other way: ar/index.mjs built from src/ar.ts (valibot i18n), never from src/index.ts.
+    expect(map({ exports: { '.': './index.mjs', './ar': { import: './ar/index.mjs' } } }, ['src/index.ts', 'src/ar.ts'])).toEqual({ '.': 'src/index.ts', './ar': 'src/ar.ts' });
+    // A pattern under one non-build folder: dropping `ar/` must not match the whole package.
+    expect(map({ exports: { './ar/*': { import: './ar/*.mjs' } } }, ['src/index.ts', 'scripts/build.ts'])).toEqual({ './ar/*': '' });
+    // dist/index.js is still src/index.ts, not src/dist.ts: a build folder isn't a module name.
+    expect(map({ main: './dist/index.js' }, ['src/index.ts', 'src/dist.ts'])).toEqual({ '.': 'src/index.ts' });
+  });
+
+  it('X: a hand-written .d.ts in the repo is its own source (type-fest, vite client); a .ts beside it wins', () => {
+    const exports = { '.': { types: './index.d.ts' }, './globals': { types: './source/globals/index.d.ts' } };
+    expect(map({ exports }, ['index.d.ts', 'source/globals/index.d.ts'])).toEqual({ '.': 'index.d.ts', './globals': 'source/globals/index.d.ts' });
+    expect(map({ types: './index.d.ts' }, ['index.ts', 'index.d.ts'])).toEqual({ '.': 'index.ts' });
+  });
+
+  it("Y: Preconstruct's entrypoints, and a bundle named after its package, map to src/ (xstate, vue)", () => {
+    const xstate = {
+      name: 'xstate',
+      exports: { '.': { import: './dist/xstate.cjs.mjs' }, './fsm': { default: './dist/xstate-fsm.cjs.js' }, './persist': './dist/xstate-persist.cjs.js' },
+      preconstruct: { entrypoints: ['./index.ts', './fsm/index.ts', './persist.ts'] },
+    };
+    // src/fsm.ts exists too: Preconstruct's list says which one is built.
+    expect(map(xstate, ['src/index.ts', 'src/fsm.ts', 'src/fsm/index.ts', 'src/persist.ts'])).toEqual({ '.': 'src/index.ts', './fsm': 'src/fsm/index.ts', './persist': 'src/persist.ts' });
+    const react = { name: '@xstate/react', main: 'dist/xstate-react.cjs.js' };
+    expect(map(react, ['packages/react/src/index.ts'], 'packages/react')).toEqual({ '.': 'packages/react/src/index.ts' });
+    const sfc = { name: '@vue/compiler-sfc', exports: { '.': { node: './dist/compiler-sfc.cjs.js', import: './dist/compiler-sfc.esm-browser.js' } } };
+    expect(map(sfc, ['src/index.ts'])).toEqual({ '.': 'src/index.ts' });
+    // Not named after the package: stays unmapped rather than guessing src/index.ts.
+    expect(map({ name: 'srv', main: './build/server.cjs' }, ['src/index.ts'])).toEqual({ '.': '' });
+  });
+});
+
 describe('packageOf', () => {
   it('picks the deepest package folder that contains the file', () => {
     const blank = { subpaths: new Map(), patterns: [], entriesFrom: 'package.json' as const, private: false, exported: [] };

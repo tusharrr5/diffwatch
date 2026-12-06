@@ -87,13 +87,16 @@ function blankPackage(dir: string): Package {
 export function packageFrom(dir: string, packageJsonText: string, code: Set<string>, isTest: IsTestFile = () => false): Package {
   const json = parseJson(packageJsonText);
   const targets = entryTargets(json);
-  const entries = new Set<string>();
+  const names = bundleNames(json.name);
+  const toSource = (target: string) => toSourceFile(dir, target, code, names);
+  const preconstruct = preconstructSources(dir, json, code);
+  const entries = new Set<string>(preconstruct.values());
   for (const target of targets) {
     if (target.includes('*')) {
       for (const file of patternFiles(dir, target, code, isTest)) entries.add(file);
       continue;
     }
-    const source = toSourceFile(dir, target, code);
+    const source = toSource(target);
     if (source !== undefined) entries.add(source);
   }
   const subpaths = new Map<string, string>();
@@ -109,12 +112,10 @@ export function packageFrom(dir: string, packageJsonText: string, code: Set<stri
       }
       continue;
     }
-    if (candidates.some(isCodeTarget)) {
-      const mapped = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
-      exported.push({ subpath, sources: mapped === undefined ? [] : [mapped] });
-    }
-    // Document order, like Node: the first condition listed (zod's `@zod/source`) wins if it maps.
-    const source = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
+    // Preconstruct's own list says which file is built (decision #50); otherwise document order,
+    // like Node: the first condition listed (zod's `@zod/source`) wins if it maps.
+    const source = preconstruct.get(subpath) ?? candidates.map(toSource).find((file) => file !== undefined);
+    if (candidates.some(isCodeTarget)) exported.push({ subpath, sources: source === undefined ? [] : [source] });
     if (source !== undefined) subpaths.set(subpath, source);
   }
   const name = typeof json.name === 'string' ? json.name : undefined;
@@ -208,7 +209,9 @@ function patternFiles(dir: string, target: string, code: Set<string>, isTest: Is
   const before = target.slice(2, star); // without './'
   const after = target.slice(star + 1);
   const rest = before.split('/').slice(1).join('/');
-  const guesses = before.includes('/') ? [before, rest, `src/${rest}`, `source/${rest}`] : [before];
+  // Only drop the first folder if something is left: `./ar/*.mjs` -> '' would match every file
+  // in the package (decision #49). `./dist/utils/*.js` -> `utils/` is fine.
+  const guesses = before.includes('/') && rest !== '' ? [before, rest, `src/${rest}`, `source/${rest}`] : [before];
   const suffixes = sourceSuffixes(after);
   for (const guess of guesses) {
     const prefix = dir === '' ? guess : `${dir}/${guess}`;
@@ -224,21 +227,27 @@ function patternFiles(dir: string, target: string, code: Set<string>, isTest: Is
   return [];
 }
 
-/** The endings a source file may have for a build-output ending: `.js` -> `.js`, `.ts`, `.tsx`, `.jsx`. */
+/** The endings a source file may have for a build-output ending: `*.mjs` -> `*.mjs`, `*.mts`, `*.ts`, … (decision #49). */
 function sourceSuffixes(after: string): string[] {
-  const declaration = /\.d\.([cm]?)ts$/.exec(after);
-  if (declaration) return [`${after.slice(0, -declaration[0].length)}.${declaration[1]}ts`, `${after.slice(0, -declaration[0].length)}.tsx`];
-  const output = /\.([cm]?)js$/.exec(after);
-  if (output) {
-    const stem = after.slice(0, -output[0].length);
-    return [after, `${stem}.${output[1]}ts`, `${stem}.tsx`, `${stem}.jsx`];
-  }
-  return [after];
+  const { stem, extension } = splitExtension(after);
+  return sourceEndings(extension)
+    .filter((ending) => !ending.startsWith('.d.'))
+    .map((ending) => `${stem}${ending}`);
 }
 
 /** Every relative path in `exports` (all conditions and subpaths, patterns too), `main`, `types` and `typings`. */
 function entryTargets(json: Record<string, unknown>): string[] {
-  return usable([...stringsIn(json.exports), ...['main', 'types', 'typings'].flatMap((key) => stringsIn(json[key]))]);
+  return usable([...stringsIn(json.exports), ...legacyTargets(json)]);
+}
+
+/**
+ * `main`, `types` and `typings`. Unlike `exports`, Node and TypeScript accept these without
+ * './' (`"main": "lib/index.js"`), so it is added (decision #49).
+ */
+function legacyTargets(json: Record<string, unknown>): string[] {
+  return ['main', 'types', 'typings']
+    .flatMap((key) => stringsIn(json[key]))
+    .map((target) => (target.startsWith('./') || target.startsWith('../') || target.startsWith('/') || target.includes(':') ? target : `./${target}`));
 }
 
 /**
@@ -258,40 +267,129 @@ function subpathTargets(json: Record<string, unknown>): Map<string, string[]> {
   } else if (exportsField !== undefined) {
     result.set('.', usable(stringsIn(exportsField)));
   }
-  if (!result.has('.')) result.set('.', usable(['main', 'types', 'typings'].flatMap((key) => stringsIn(json[key]))));
+  if (!result.has('.')) result.set('.', usable(legacyTargets(json)));
   return result;
 }
 
 /**
  * Entry points usually name BUILD output (`./dist/index.js`). DiffWatch never builds, so it
- * guesses the source file, first match wins:
- *   1. the path itself, or with a source extension (`index.js` -> `index.ts`, `index.d.ts` -> `index.ts`)
- *   2. the same, without the first folder (`dist/lib/index.js` -> `lib/index.ts`),
- *      then under `src/` or `source/` (`dist/index.js` -> `src/index.ts`)
+ * guesses the source file. The guesses are tried in order and the first one that exists wins,
+ * most literal first (decisions #34, #49):
+ *   1. the path itself (`lib/main.js`, a hand-written `index.d.ts`)
+ *   2. without the first folder, as is, then under `src/` or `source/` (`dist/index.js` -> `src/index.ts`);
+ *      then without more folders, but only build-like ones (`build/modern/x.js` -> `src/x.ts`).
+ *      A file at the package root is tried under `src/` and `source/` (`./index.mjs` -> `src/index.ts`)
+ * At each place: source extensions, then without bundler format words (`index.cjs.js`), then `x/index`.
+ * Last, a bundle named after its package (`dist/compiler-sfc.cjs.js`) is `src/index` (decision #50).
  */
-function toSourceFile(dir: string, target: string, code: Set<string>): string | undefined {
-  const relative = posix.normalize(target);
-  const rest = relative.split('/').slice(1).join('/');
-  const guesses = [relative];
-  if (rest !== '') guesses.push(rest, `src/${rest}`, `source/${rest}`);
-  for (const guess of guesses) {
-    for (const candidate of withSourceExtensions(posix.join(dir, guess))) {
-      if (code.has(candidate)) return candidate;
-    }
+function toSourceFile(dir: string, target: string, code: Set<string>, packageNames: string[] = []): string | undefined {
+  for (const guess of sourceGuesses(target, packageNames)) {
+    const candidate = posix.join(dir, guess);
+    if (code.has(candidate)) return candidate;
   }
   return undefined;
 }
 
-function withSourceExtensions(path: string): string[] {
-  const declaration = /\.d\.([cm]?)ts$/.exec(path);
-  if (declaration) {
-    const stem = path.slice(0, -declaration[0].length);
-    return [`${stem}.${declaration[1]}ts`, `${stem}.tsx`];
+/** Folders a build tool writes into, below the first one: these may be dropped too. */
+const BUILD_FOLDERS = new Set(['build', 'bundle', 'cjs', 'dist', 'distribution', 'es', 'esm', 'legacy', 'lib', 'mjs', 'modern', 'node', 'out', 'types', 'umd']);
+
+/** Words bundlers put before the extension: `index.cjs.js`, `vue.runtime.esm-bundler.js`. */
+const FORMAT_WORD = /\.(?:browser|cjs|development|dev|es|esm|esm-browser|esm-bundler|global|legacy|min|modern|module|node|prod|production|runtime|umd)$/;
+
+export function sourceGuesses(target: string, packageNames: string[] = []): string[] {
+  const own = placedGuesses(target);
+  // `ar/index.mjs` built from `ar.ts` (valibot i18n): tried before any folder is dropped, or
+  // dropping `ar/` would turn it into the package's own `index`. Not for `dist/index.js`.
+  const folders = posix.normalize(target).split('/');
+  const file = folders.pop()!;
+  const folder = folders.at(-1);
+  const flattened =
+    splitExtension(file).stem === 'index' && folder !== undefined && folder !== '..' && !BUILD_FOLDERS.has(folder)
+      ? placedGuesses([...folders.slice(0, -1), `${folder}${splitExtension(file).extension}`].join('/'))
+      : { literal: [], dropped: [] };
+  const guesses = [...own.literal, ...flattened.literal, ...flattened.dropped, ...own.dropped];
+  if (packageNames.includes(withoutFormatWords(splitExtension(file).stem))) {
+    for (const ending of ['.ts', '.tsx', '.mts', '.js']) guesses.push(`src/index${ending}`);
   }
-  const output = /\.([cm]?)js$/.exec(path);
-  if (output) {
-    const stem = path.slice(0, -output[0].length);
-    return [path, `${stem}.${output[1]}ts`, `${stem}.tsx`, `${stem}.jsx`];
+  return [...new Set(guesses)];
+}
+
+/** Guesses at the target's own folder (`literal`), then with build folders dropped (`dropped`). */
+function placedGuesses(target: string): { literal: string[]; dropped: string[] } {
+  const folders = posix.normalize(target).split('/');
+  const file = folders.pop()!;
+  const at = (place: string) => fileGuesses(file).map((name) => (place === '' ? name : `${place}/${name}`));
+  const places: string[] = [];
+  for (let drop = 1; drop <= folders.length; drop++) {
+    if (drop > 1 && !BUILD_FOLDERS.has(folders[drop - 1]!)) break;
+    const rest = folders.slice(drop).join('/');
+    places.push(rest, posix.join('src', rest), posix.join('source', rest));
   }
-  return [path];
+  if (folders.length === 0) places.push('src', 'source');
+  return { literal: at(folders.join('/')), dropped: places.flatMap(at) };
+}
+
+/** `index.cjs.js` -> `index.cjs.js`, `index.cjs.ts`, …, `index.js`, `index.ts`, …, `index.cjs/index.ts`, … */
+function fileGuesses(file: string): string[] {
+  const { stem, extension } = splitExtension(file);
+  const endings = sourceEndings(extension);
+  const stems = [stem];
+  const plain = withoutFormatWords(stem);
+  if (plain !== stem) stems.push(plain);
+  const result = stems.flatMap((s) => endings.map((ending) => `${s}${ending}`));
+  // `x.js` built from `x/index.ts`: only for code output, not a hand-written `.d.ts`.
+  if (extension !== '') result.push(...stems.flatMap((s) => sourceEndings(extension).filter((e) => !e.startsWith('.d.')).map((e) => `${s}/index${e}`)));
+  return result;
+}
+
+function splitExtension(file: string): { stem: string; extension: string } {
+  const match = /\.(?:d\.[cm]?ts|[cm]?[jt]sx?)$/.exec(file);
+  return match ? { stem: file.slice(0, -match[0].length), extension: match[0] } : { stem: file, extension: '' };
+}
+
+function withoutFormatWords(stem: string): string {
+  let result = stem;
+  while (FORMAT_WORD.test(result)) result = result.replace(FORMAT_WORD, '');
+  return result;
+}
+
+/**
+ * The source endings a build-output ending may come from, in order. `.mjs` -> `.mjs`, `.mts`, `.ts`,
+ * `.tsx`, `.jsx`: tsc and bundlers turn a plain `.ts` into `.mjs`/`.cjs` too (decision #49).
+ * A `.d.ts` comes from `.ts`/`.tsx`, or is itself the source when written by hand (last).
+ */
+function sourceEndings(extension: string): string[] {
+  const declaration = /^\.d\.([cm]?)ts$/.exec(extension);
+  if (declaration) return [...new Set([`.${declaration[1]}ts`, '.ts', '.tsx', extension])];
+  const output = /^\.([cm]?)js$/.exec(extension);
+  if (output) return [...new Set([extension, `.${output[1]}ts`, '.ts', '.tsx', '.jsx'])];
+  return extension === '' ? [''] : [extension];
+}
+
+/** How a bundler may name a package's main bundle: `compiler-sfc` and `vue-compiler-sfc` for `@vue/compiler-sfc`. */
+function bundleNames(name: unknown): string[] {
+  if (typeof name !== 'string' || name === '') return [];
+  const unscoped = name.split('/').pop()!;
+  return [...new Set([unscoped, name.replace(/^@/, '').replace(/\//g, '-')])];
+}
+
+/**
+ * Preconstruct (used by xstate) builds each `preconstruct.entrypoints` file from `src/` and names
+ * the bundle after the package, so the bundle name says nothing: its list is the truth.
+ * `./fsm/index.ts` -> subpath `./fsm`; `./index.ts` -> `.` (decision #50). Default: `index.*`.
+ */
+function preconstructSources(dir: string, json: Record<string, unknown>, code: Set<string>): Map<string, string> {
+  const result = new Map<string, string>();
+  const config = json.preconstruct;
+  if (config === null || typeof config !== 'object' || Array.isArray(config)) return result;
+  const listed = (config as Record<string, unknown>).entrypoints;
+  const entrypoints = Array.isArray(listed) ? listed.filter((e): e is string => typeof e === 'string') : ['index.ts', 'index.tsx', 'index.js'];
+  for (const entrypoint of entrypoints) {
+    const file = posix.join(dir, 'src', entrypoint);
+    if (!code.has(file)) continue;
+    const name = posix.normalize(entrypoint).replace(/\.[cm]?[jt]sx?$/, '').replace(/(^|\/)index$/, '');
+    const subpath = name === '' ? '.' : `./${name}`;
+    if (!result.has(subpath)) result.set(subpath, file);
+  }
+  return result;
 }

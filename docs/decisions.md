@@ -320,3 +320,25 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `bench/corpus.json` lists 26 popular TypeScript libraries, chosen for varied packaging (subpath patterns, conditional exports, explicit subpaths, `typesVersions`, single entries, monorepos), with the style we expected written down before the first run. `scripts/corpus.mjs` clones each one shallowly without checking it out, runs `diffwatch surface --json` and prints a table. A failure is a published code subpath that maps to no source file, or a repo where no published package is found. Clones and results live under `bench/repos/` (git-ignored). The "before fixes" table is frozen in docs/benchmark.md.
 - **Why:** Hand-checked PR benchmarks cover a few libraries at a time, and each new one found a new packaging convention (Hono: patterns and import-then-export). The public/internal label is only as good as the mapping from published paths to source, and that mapping can be checked mechanically on many libraries at once. It is an automated, mechanical check: it says whether a subpath maps to *some* file, not whether it is the *right* file.
 - **Revisit if:** a mapping is found to be wrong rather than missing. Then the corpus needs expected source files for a sample of subpaths, which means hand-checking.
+
+### 49. More guesses from build output back to source, ordered most literal first
+
+- **Decision:** The guess from a published path to its source file (decision #34) now tries, in this order, and the first file that exists wins:
+  1. The path itself. This now includes a hand-written `.d.ts` in the repo, tried after `.ts`/`.tsx` (type-fest, vite `./client`).
+  2. For `x/index.js`, the file `x.js` beside the folder, unless `x` is a build folder (valibot i18n `./ar/index.mjs` → `src/ar.ts`).
+  3. The path without its first folder, as is, then under `src/` or `source/`. Deeper folders are dropped too, but only build-like ones (`modern`, `esm`, `node`, …): `build/modern/production.js` → `src/production.ts`. A file at the package root is tried under `src/` and `source/` (`./index.mjs` → `src/index.ts`).
+
+  At each place three variants are tried:
+  - Source extensions. `.mjs`/`.cjs` and `.d.mts`/`.d.cts` also come from plain `.ts`/`.tsx`.
+  - The same name without bundler format words (`index.cjs.js`, `b.esm-browser.prod.js`).
+  - `x/index.ts` for `x.js` (vite `module-runner.js`).
+
+  `main`, `types` and `typings` written without `./` now count, as they do for Node and TypeScript; `exports` targets still need it. Pattern targets share the extension list, and a pattern under a single folder (`./ar/*.mjs`) no longer drops that folder: what's left would be empty and match the whole package.
+- **Why:** The packaging corpus (decision #48) found 57 failures on 26 libraries. Each rule here comes from a library that uses that convention, and each has a unit test shaped like that library's package.json. The order is the safety rule: a looser guess runs only when every more literal guess failed, so libraries that already mapped keep their mapping. An unmapped subpath is safe (`surface` shows it, and `.diffwatch.yml` fixes it). A wrong mapping is not, so guesses that could jump to an unrelated file were fenced off: dropping `ar/` in `ar/index.mjs` would otherwise give the package's root `index`, and `./ar/*` once matched 40 unrelated files.
+- **Revisit if:** the corpus or a user shows a wrong mapping, not just a missing one. `es` is both a build folder and the Spanish locale, so valibot's `./es` stays unmapped rather than guessed.
+
+### 50. Bundles named after their package: Preconstruct's entrypoints, then `src/index`
+
+- **Decision:** If package.json has a `preconstruct` field, each `preconstruct.entrypoints` file (default `index.*`) is the source of its subpath: `./fsm/index.ts` → `./fsm`, `./index.ts` → `.`. This is read from `src/` and takes precedence over the guessed targets. Otherwise, a published file whose name (without format words) is the package's name gives `src/index.*`. Both `compiler-sfc` and `vue-compiler-sfc` count for `@vue/compiler-sfc`; `xstate-react` counts for `@xstate/react`. Any other unmappable target stays unmapped. There is no general "`.` means `src/index.ts`" fallback.
+- **Why:** Some build tools (Preconstruct for xstate, Vue's rollup config) name the bundle after the package, so the published path says nothing about the source. Preconstruct writes the truth into package.json, so it is read rather than guessed. It matters because xstate has both `src/fsm.ts` and `src/fsm/index.ts`, and only the list says which one is built. The package-name rule fires only on that specific signal, so an unrelated `./build/server.cjs` is never quietly mapped to `src/index.ts`.
+- **Revisit if:** other build tools with their own entry lists (tsup's `entry`, unbuild's `build.config.ts`) show up. Their lists live in config *code*, which DiffWatch doesn't run, so `.diffwatch.yml` stays the answer there.
