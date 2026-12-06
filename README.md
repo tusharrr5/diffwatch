@@ -96,7 +96,7 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: working.** 227 tests across a fixture repo with 19 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: working.** 233 tests across a fixture repo with 20 scripted changes; benchmarked on 8 ky PRs (dev set). Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
 
 Known limitations: root `tsconfig.json` only (`extends` not followed). See the open items in [docs/benchmark.md](docs/benchmark.md).
 

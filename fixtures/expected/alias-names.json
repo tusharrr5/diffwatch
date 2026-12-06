@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "alias-names-before", "sha": "8e935ee80f7ecf6060146bab315c50fbb098efbc" },
+  "head": { "ref": "alias-names", "sha": "cbab8f8c6abf16520177f136e6e611f5f120dbde" },
+  "findings": [
+    {
+      "id": "src/lib/hook-state.ts#HookState",
+      "visibility": "internal",
+      "export": {
+        "file": "src/lib/hook-state.ts",
+        "name": "HookState",
+        "kind": "type",
+        "status": "modified",
+        "baseSignature": "{ request: Req; retryCount: number }",
+        "headSignature": "{ request: Req; retryCount: number; attempt: number }"
+      },
+      "severity": "possibly-breaking",
+      "changes": [
+        {
+          "rule": "member-added-required",
+          "severity": "possibly-breaking",
+          "detail": "required member `attempt: number` was added"
+        }
+      ],
+      "consumers": [],
+      "tests": []
+    }
+  ],
+  "globalImpact": [],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 1, "nonBreaking": 0, "filesChanged": 1 }
+}

@@ -2,7 +2,7 @@
 // Takes: a Declaration from stage 2. Returns: a Signature (function / object / value) and its text.
 // Types are printed relative to the declaring file, so `User` prints as `User`, not `import("...").User`.
 // Anything callable is read from the checker's call signature, never from how it is written (decision #29).
-import { Node, ts, type Signature as TsSignature, type Symbol as TsSymbol } from 'ts-morph';
+import { Node, ts, type Signature as TsSignature, type Symbol as TsSymbol, type Type } from 'ts-morph';
 import type { Declaration } from '../symbols/declarations.js';
 
 /**
@@ -36,7 +36,7 @@ export function signatureOf(declaration: Declaration): Signature {
   if (Node.isTypeAliasDeclaration(node)) {
     // InTypeAlias prints the aliased type itself (`string | number`) instead of the alias name.
     const type = node.getTypeNodeOrThrow().getType();
-    return { kind: 'value', type: type.getText(node, ts.TypeFormatFlags.InTypeAlias), typeRef: type.compilerType };
+    return { kind: 'value', type: typeText(type, node, ts.TypeFormatFlags.InTypeAlias), typeRef: type.compilerType };
   }
   if (Node.isClassDeclaration(node)) return { kind: 'object', members: propertyMembers(node, true) };
   if (Node.isEnumDeclaration(node)) {
@@ -65,10 +65,20 @@ export function printMember(member: Member): string {
   return `${member.name}${member.optional ? '?' : ''}: ${member.type}`;
 }
 
-/** The same flags ts-morph uses for `Type.getText()`, so predicates print like every other type. */
+/**
+ * ts-morph's default flags for `Type.getText()`, plus UseAliasDefinedOutsideCurrentScope: a type
+ * that IS an alias (`KyRequest`) prints by its name instead of expanded, even when the alias is
+ * only reachable through an import or a re-export (decision #36). Used for every printed type.
+ */
 const TYPE_FORMAT =
   ts.TypeFormatFlags.UseTypeOfFunction | ts.TypeFormatFlags.NoTruncation |
-  ts.TypeFormatFlags.UseFullyQualifiedType | ts.TypeFormatFlags.WriteTypeArgumentsOfSignature;
+  ts.TypeFormatFlags.UseFullyQualifiedType | ts.TypeFormatFlags.WriteTypeArgumentsOfSignature |
+  ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
+
+/** Every type DiffWatch prints goes through here, so they all read the same way. */
+function typeText(type: Type, enclosing: Node, extraFlags = ts.TypeFormatFlags.None): string {
+  return type.getText(enclosing, TYPE_FORMAT | extraFlags);
+}
 
 /**
  * The one call signature of a plain callable, or undefined. Overloads (several signatures) and
@@ -86,7 +96,7 @@ function functionSignature(signature: TsSignature, enclosing: Node): Signature {
     const declaration = symbol.getValueDeclaration();
     if (!Node.isParameterDeclaration(declaration)) {
       const type = symbol.getTypeAtLocation(enclosing);
-      return { name: symbol.getName(), type: type.getText(enclosing), optional: false, rest: false, typeRef: type.compilerType };
+      return { name: symbol.getName(), type: typeText(type, enclosing), optional: false, rest: false, typeRef: type.compilerType };
     }
     // Use the written annotation when there is one: for `x?: string` the checker would
     // otherwise report `string | undefined`, mixing optionality into the type.
@@ -94,7 +104,7 @@ function functionSignature(signature: TsSignature, enclosing: Node): Signature {
     const type = typeNode ? typeNode.getType() : declaration.getType();
     return {
       name: symbol.getName(),
-      type: type.getText(enclosing),
+      type: typeText(type, enclosing),
       optional: declaration.isOptional(),
       rest: declaration.isRestParameter(),
       typeRef: type.compilerType,
@@ -117,7 +127,7 @@ function returnTypeOf(signature: TsSignature, enclosing: Node): { text: string; 
     return predicate.type === undefined ? { text } : { text, typeRef: predicate.type };
   }
   const type = signature.getReturnType();
-  return { text: type.getText(enclosing), typeRef: type.compilerType };
+  return { text: typeText(type, enclosing), typeRef: type.compilerType };
 }
 
 /** `{ (a: string) => string; (a: number) => number }`: each overload, printed like a function. */
@@ -130,7 +140,7 @@ function overloadSignature(node: Node): Signature {
 
 function valueSignature(node: Node): Signature {
   const type = node.getType();
-  return { kind: 'value', type: type.getText(node), typeRef: type.compilerType };
+  return { kind: 'value', type: typeText(type, node), typeRef: type.compilerType };
 }
 
 /**
@@ -153,7 +163,7 @@ function propertyMembers(node: Node, publicOnly = false): Member[] {
     .filter((property) => !publicOnly || isPublic(property))
     .map((property) => {
       const type = memberType(property, node);
-      return { name: property.getName(), type: type.getText(node), optional: property.isOptional(), typeRef: type.compilerType };
+      return { name: property.getName(), type: typeText(type, node), optional: property.isOptional(), typeRef: type.compilerType };
     })];
 }
 

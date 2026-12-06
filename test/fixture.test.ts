@@ -36,6 +36,7 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
   },
   variance: { before: ['src/lib/request.ts'], after: ['src/lib/request.ts'] },
   'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
+  'alias-names': { before: ['src/lib/hook-state.ts', 'src/lib/request-types.ts'], after: ['src/lib/hook-state.ts'] },
   'public-api': { before: ['package.json'], after: ['src/lib/math.ts'] },
   'test-ranking': {
     before: [
