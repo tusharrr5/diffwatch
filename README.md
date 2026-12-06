@@ -108,14 +108,14 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: working.** 233 tests across a fixture repo with 20 scripted changes; benchmarked on 8 ky PRs (dev set) and a held-out set of 8 ky + 8 zod PRs. On the held-out set, every changed export was found with the right rule (16/16) and there was 1 false "breaking". Test selection is weak: in zod the PR's own test was listed in only 2 of 8 PRs, because package self-imports (`"zod/v4"`) aren't resolved yet. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
+**Phase 1 — CLI contract-change engine: working.** 277 tests across a fixture repo with 26 scripted changes. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. The next honest number needs a held-out set from a third library. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm; no GitHub integration yet.
 
 Known limitations: root `tsconfig.json` only (`extends` not followed). See the open items in [docs/benchmark.md](docs/benchmark.md).
 
 ## Roadmap
 
 1. ✅ CLI: contract changes, consumers, tests, variance-aware severity
-2. Finish the CLI: ✅ test ranking, ✅ public/internal labels, ✅ held-out benchmark on ky + zod; next: package self-imports, better test ranking, quieter cascades
+2. Finish the CLI: ✅ test ranking, ✅ public/internal labels, ✅ held-out benchmark on ky + zod, ✅ package self-imports, ✅ quieter cascades; next: a held-out set from a third library
 3. GitHub Action, then a GitHub App: one Check Run and one updated PR comment, files read via the API
 4. Reproducible public benchmark with baselines (`vitest related`, dependency-cruiser) and mutation testing
 5. Evidence-based risk score — shipped only if it beats a simple baseline

@@ -145,7 +145,7 @@ Verdicts: ✅ correct · ❌ missed · ⚠️ noisy (true but unhelpful, or the 
 
 **Reading this honestly:** the contract engine (find the changed export, pick the rule and severity) held up on unseen PRs in both repos. The weak half is *test selection*. In ky the right test is listed but buried in an alphabetical tie. In zod it is mostly not reachable at all.
 
-### Held-out problems, with proposed fixes in priority order (not fixed yet)
+### Held-out problems, with proposed fixes in priority order (fixed after the run: see the rerun below)
 
 | # | Problem | Seen in | Proposed fix |
 |---|---|---|---|
@@ -155,6 +155,30 @@ Verdicts: ✅ correct · ❌ missed · ⚠️ noisy (true but unhelpful, or the 
 | M | **Public impact through a public type is hidden.** `RequestHttpMethod` is used through `Options.method` but labelled internal. `Options` itself was hidden as mention-only | ky #873 | (1) Don't hide a mention-only finding that is *public* when the type it names had a possibly-breaking or breaking change. (2) Call an export "public via type" when a public export's signature names it. |
 | N | **Internal const tuple called breaking.** `requestMethods` gained an element: technically a type change, but nothing outside ky sees it | ky #873 | Low priority: an *internal* finding whose only consumers read it (iterate or index) could drop to possibly-breaking. It needs the variance walk from decision #30 to cover const tuples. |
 | O | **New exports are silent.** By design (decision #16). Seen twice; nothing broke either time | ky #874, zod #6760 | Keep. Maybe list them in one "Added" line so reviewers see the new public surface. |
+
+## The 16 held-out PRs rerun after fixes M, N, J, K, L, O (`a595597`): now a dev-set result
+
+Fixes M–O were made against these 16 PRs, so **this rerun is a development-set result**. It shows the fixes did what they were meant to. It is not an accuracy claim. The frozen "held-out, before fixes" table at the top doesn't change. The next honest number needs PRs from a third library.
+
+| Fix | Decision | What changed on the 16 PRs |
+|---|---|---|
+| M: types public through a public type | #37 | ky #873: `RequestHttpMethod` is **public** through `Options` → `HttpMethod`. `Options`, `HttpMethod` and `NormalizedOptions` are shown again, because they're public and name a possibly-breaking type. Only the internal `InternalOptions` stays hidden |
+| N: tuple append | #38 | ky #873: `requestMethods` is still **breaking** (decided: the severity was right under decision #30). The reason now reads "1 element was added at the end, so code that reads it may get a value its old element type does not include", not "unrelated types" |
+| J: imports by package name | #39 | zod: 12 of the 13 PR test files are now reachable (was 2). The one left, `packages/treeshake/bundle-size.test.ts`, loads zod through a bundler at runtime (listed as untraced) |
+| K: ranking | #40 | zod: the PR's own test is **rank 1** in 4 of 8 PRs (`intersection`, `from-json-schema`, `union`, `record` / `compile-differential`). The 4 memoizer PRs stay at rank 26–27: `cyclic-data.test.ts` shares no word with `memoizer`. ky: unchanged at 2 of 7 in the top 5, since its changes sit in `Ky.ts` (`ky` is too short to count as a word) |
+| L: covered cascades | #41 | zod #6790: **78 → 8** shown findings (70 hidden as covered). #6789: 18 → 11. No dev-set report changed |
+| O: added exports | #42 | ky #874 lists the 2 new exports of `core/retry-timing.ts`; zod #6760 lists `util.toPropertyKey` |
+
+| Same 16 PRs | Held-out, before fixes (`cba394c`, frozen) | After fixes (`a595597`, dev-set) |
+|---|---|---|
+| Every real changed export found | 16/16 | 16/16 |
+| PR's own test listed at all | 9/15 | 15/15 |
+| PR's own test in the top 5 shown | 4/15 | 6/15 (ky 2/7, zod 4/8) |
+| PRs with ≥ 5 noisy extra findings | 2/16 | 0/16 |
+| Public/internal label right | 15/16 | 16/16 |
+| Speed per PR | ky ~1 s, zod 2.3–3.1 s | ky 0.9–1.2 s, zod 2.3–3.3 s |
+
+**Still weak:** test ranking when nothing in the names links the test to the change (ky's `Ky.ts`, zod's memoizer). Fixing that needs a different signal, for example which tests reach the changed lines *only* through this file. That idea should be tried against the next held-out set, not tuned on this one.
 
 ## Reproduce
 
