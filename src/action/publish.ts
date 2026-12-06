@@ -51,7 +51,9 @@ export function conclusionFor(report: Report, failOnBreaking: boolean): Conclusi
 
 export function reportTitle(report: Report): string {
   const { breaking, possiblyBreaking, nonBreaking } = report.summary;
-  return `${breaking} breaking · ${possiblyBreaking} possibly breaking · ${nonBreaking} non-breaking`;
+  const set = report.summary.breakingCallersUpdated;
+  const apart = set === undefined ? '' : ` · ${set} breaking (internal) with all callers updated`;
+  return `${breaking} breaking · ${possiblyBreaking} possibly breaking · ${nonBreaking} non-breaking${apart}`;
 }
 
 export function checkRunRequest(report: Report, reportText: string, headSha: string, failOnBreaking: boolean): CheckRunRequest {

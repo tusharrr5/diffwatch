@@ -16,6 +16,7 @@
         "headSignature": "(amount: number) => string"
       },
       "severity": "breaking",
+      "callersUpdated": true,
       "changes": [
         {
           "rule": "export-renamed",
@@ -95,5 +96,5 @@
   ],
   "globalImpact": [],
   "untraced": [],
-  "summary": { "breaking": 1, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 2 }
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 2, "breakingCallersUpdated": 1 }
 }

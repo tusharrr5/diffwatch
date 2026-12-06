@@ -41,7 +41,7 @@ Barrel files only re-export, so they do **not** count as a hop.
 |---|---|---|
 | `rename-export` | `formatPrice` → `formatCurrency`; callers NOT updated | breaking; `profile.ts` still uses the old name |
 | `added-exports` | new export `subtract` in `math.ts`; new file `src/lib/stats.ts` with `Summary` and `median` | no findings (nothing can depend on them yet); all three listed in `addedExports` |
-| `callers-updated` | same rename, `profile.ts` updated in the same commit | breaking contract, but the `profile.ts` consumer is marked as updated in this PR |
+| `callers-updated` | same rename, `profile.ts` updated in the same commit | breaking contract, but internal and its only consumer `profile.ts` is updated in this PR: shown as "breaking (internal) · all callers updated in this PR" and left out of the headline's breaking count (decision #52) |
 | `return-type` | `add()` returns `string` | breaking; `cart.ts` via alias; tests `math.test.ts` (1), `cart.test.ts` (2) |
 | `optional-param` | `formatPrice(amount, currency?)` | non-breaking; consumers still listed |
 | `interface-field` | `User` gains required `email` | breaking: `describeUser(user: User)` makes `User` an input, so callers must now provide `email` (was possibly-breaking before decision #30) |

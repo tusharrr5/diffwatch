@@ -60,7 +60,10 @@ describe('expected reports', () => {
   it.each(files)('%s summary matches its findings', (file) => {
     const report = load(file);
     const count = (s: string) => report.findings.filter((f) => f.severity === s).length;
-    expect(report.summary.breaking).toBe(count('breaking'));
+    // Internal breaks whose every caller is updated are counted apart (decision #52).
+    const callersUpdated = report.findings.filter((f) => f.callersUpdated).length;
+    expect(report.summary.breaking).toBe(count('breaking') - callersUpdated);
+    expect(report.summary.breakingCallersUpdated).toBe(callersUpdated === 0 ? undefined : callersUpdated);
     expect(report.summary.possiblyBreaking).toBe(count('possibly-breaking'));
     expect(report.summary.nonBreaking).toBe(count('non-breaking'));
   });

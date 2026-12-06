@@ -38,6 +38,12 @@ describe('text report', () => {
     expect(text).toContain('- `test/cart.test.ts` (needs review, distance 2)');
   });
 
+  it('an internal break with every caller updated: own heading, left out of the breaking total but still named (decision #52)', () => {
+    const text = formatText(analyze({ repo, base: 'base', head: 'callers-updated' }));
+    expect(text).toContain('\n0 breaking · 0 possibly breaking · 1 non-breaking · 2 file(s) changed · 1 breaking (internal) with all callers updated\n');
+    expect(text).toContain('## BREAKING (internal) · all callers updated in this PR: `src/lib/format.ts#formatPrice` (function, renamed)');
+  });
+
   it('marks indirect findings and names what they go through', () => {
     const text = formatText(analyze({ repo, base: 'same-file-dependent-before', head: 'same-file-dependent' }));
     expect(text).toContain('## NON-BREAKING: `src/lib/pricing.ts#finalPrice` (function, modified, indirect via `roundPrice`)');

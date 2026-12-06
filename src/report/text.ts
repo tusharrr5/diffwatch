@@ -10,7 +10,9 @@ export function formatText(report: Report): string {
   lines.push('');
   lines.push(
     `${summary.breaking} breaking · ${summary.possiblyBreaking} possibly breaking · ` +
-      `${summary.nonBreaking} non-breaking · ${summary.filesChanged} file(s) changed`,
+      `${summary.nonBreaking} non-breaking · ${summary.filesChanged} file(s) changed` +
+      // Not in the breaking total, but never silently dropped (decision #52).
+      (summary.breakingCallersUpdated === undefined ? '' : ` · ${summary.breakingCallersUpdated} breaking (internal) with all callers updated`),
   );
 
   if (report.findings.length === 0) {
@@ -49,7 +51,8 @@ export function formatText(report: Report): string {
 function formatFinding(finding: Finding): string[] {
   const { export: changed } = finding;
   const indirect = changed.indirectVia === undefined ? '' : `, indirect via ${changed.indirectVia.map((n) => `\`${n}\``).join(', ')}`;
-  const lines = [`## ${finding.severity.toUpperCase()}: \`${finding.id}\` (${changed.kind}, ${changed.status}${indirect})`, ''];
+  const severity = finding.callersUpdated ? 'BREAKING (internal) · all callers updated in this PR' : finding.severity.toUpperCase();
+  const lines = [`## ${severity}: \`${finding.id}\` (${changed.kind}, ${changed.status}${indirect})`, ''];
   if (changed.baseSignature !== undefined) lines.push(`- before: \`${changed.baseSignature}\``);
   if (changed.headSignature !== undefined) {
     const label = changed.newName === undefined ? 'after' : `after (as \`${changed.newName}\`)`;

@@ -359,3 +359,17 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **Neutral, not failed.** DiffWatch says what could break. Whether a break is intended (a major release) is the reviewer's call.
 - **Known limitation, accepted:** on a PR from a **fork**, GitHub gives `pull_request` workflows a **read-only** token whatever `permissions:` says, so the Action can't create a Check Run or a comment. It detects this (the head repo differs from the base repo), writes the report to the job summary, and logs a notice. Fixing that safely needs either a GitHub App (Phase 2b) or a second `workflow_run` workflow that posts from the first run's artifact without touching the PR's files.
 - **Revisit if:** fork PRs matter to a user (then do the `workflow_run` split), or the runtime build (~30 s) is too slow (then publish a prebuilt bundle per release tag).
+
+### 52. An internal break whose every caller was updated in the PR leaves the headline's breaking count
+
+- **Decision:** A finding gets `callersUpdated: true` when four things hold:
+  - it is **breaking**;
+  - it is **internal**;
+  - it has **at least one caller**, meaning a file that imports it or a test that imports it by name;
+  - **every** caller was updated in this PR (`updated-in-pr`, decision #9).
+
+  Its heading reads "BREAKING (internal) · all callers updated in this PR". It is not counted in `summary.breaking`; it goes in `summary.breakingCallersUpdated` instead, which is present only when it isn't 0. The headline and the Check Run title name it apart, and on its own it doesn't stop the Check Run from being a success. `severity` stays `breaking`, because the contract did change.
+- **Why:** A PR that renames an internal function and updates its callers is the normal, safe way to change code. Counting it as "1 breaking" in the headline trains reviewers to ignore the number. Internal means no code outside the repo depends on it (decision #34), so if every caller in the repo was updated, nothing is left to break. The finding stays in the report with its evidence (the updated callers), so the claim can be checked.
+- **Requires evidence, not absence:** zero callers does **not** qualify. In `same-file-dependent`, `PriceOptions` has no importer because its users reach it through `DisplayOptions`, a same-file export whose consumers still need review. With zero callers, DiffWatch can't show that anything was updated, so the finding stays an ordinary breaking one. This includes the PR #1 dogfood case: `reportTitle`'s only caller was in its own file, so it still counts as breaking.
+- **Changed expected report:** `callers-updated.json` (the scenario built for exactly this case) now has `callersUpdated` and `breaking: 0, breakingCallersUpdated: 1`. That changes on Tushar's request, before the code; no other expected report changed.
+- **Revisit if:** same-file callers should count. That needs the same-file use analysis (decision #15) to report whether the user was updated, too.

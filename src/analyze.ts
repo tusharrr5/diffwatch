@@ -10,6 +10,7 @@ import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
 import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers.js';
 import { consumerStatus } from './impact/status.js';
 import { isColocated, nameMatch } from './impact/nameMatch.js';
+import { allCallersUpdated } from './impact/callersUpdated.js';
 import { findTests } from './impact/tests.js';
 import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
@@ -86,6 +87,7 @@ export function analyze(options: AnalyzeOptions): Report {
       // Stages 4 and 5
       built.push({ result, finding: buildFinding(result, basePath, shown, { graph, baseSnapshot, changeAtBase, isTest, packages }) });
     }
+    for (const { finding } of built) if (allCallersUpdated(finding)) finding.callersUpdated = true;
     for (const { result, finding } of built) {
       if (!options.showCovered && isCovered(result, finding, built)) hiddenCovered.push(finding.id);
       else findings.push(finding);
@@ -105,14 +107,20 @@ export function analyze(options: AnalyzeOptions): Report {
     ...(hiddenCovered.length > 0 ? { hiddenCovered } : {}),
     ...(added.length > 0 ? { addedExports: added } : {}),
     summary: {
-      breaking: findings.filter((f) => f.severity === 'breaking').length,
+      // An internal break whose every caller was updated here can't break anything (decision #52).
+      breaking: findings.filter((f) => f.severity === 'breaking' && !f.callersUpdated).length,
       possiblyBreaking: findings.filter((f) => f.severity === 'possibly-breaking').length,
       nonBreaking: findings.filter((f) => f.severity === 'non-breaking').length,
       filesChanged: changes.length,
+      ...(callersUpdatedCount(findings) > 0 ? { breakingCallersUpdated: callersUpdatedCount(findings) } : {}),
     },
   };
   // Stage 6 (formatting) happens in report/text.ts and report/json.ts.
   return sortReport(report);
+}
+
+function callersUpdatedCount(findings: Finding[]): number {
+  return findings.filter((f) => f.callersUpdated).length;
 }
 
 /** Adds the base copy of one changed file to the head program and returns its VarianceContext. */

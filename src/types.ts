@@ -166,6 +166,12 @@ export type Finding = {
   export: ChangedExport;
   /** The worst severity among `changes`. */
   severity: Severity;
+  /**
+   * Only set on an internal breaking change whose every caller (importing file, or test importing
+   * it by name) was updated in this PR, at least one. It can't break anything, so the summary
+   * counts it apart from `breaking`; `severity` stays 'breaking' because the contract did (decision #52).
+   */
+  callersUpdated?: true;
   changes: ContractChange[];
   /**
    * public: an entry point in the package's package.json re-exports it, so users outside the repo
@@ -234,5 +240,7 @@ export type Report = {
     possiblyBreaking: number;
     nonBreaking: number;
     filesChanged: number;
+    /** Breaking findings with `callersUpdated`, not counted in `breaking`. Present only when not 0. */
+    breakingCallersUpdated?: number;
   };
 };

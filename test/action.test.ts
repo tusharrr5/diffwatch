@@ -59,6 +59,15 @@ describe('Check Run', () => {
   });
 });
 
+describe('Check Run title and internal breaks with every caller updated (decision #52)', () => {
+  it('names them apart, and they alone keep the run green', () => {
+    const r = report(0, 0, 1);
+    r.summary.breakingCallersUpdated = 2;
+    expect(checkRunRequest(r, '#', 'abc', true).output.title).toBe('0 breaking · 0 possibly breaking · 1 non-breaking · 2 breaking (internal) with all callers updated');
+    expect(conclusionFor(r, true)).toBe('success');
+  });
+});
+
 describe('PR comment', () => {
   it('starts with the hidden marker and says which commit it is for', () => {
     const body = commentBody('# DiffWatch\nbody', 'def5678000000');
