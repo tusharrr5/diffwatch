@@ -17,6 +17,8 @@ type Inputs = {
   token: string;
   failOnBreaking: boolean;
   readOnly: boolean;
+  /** Public repos only: lets the "Not useful?" links name the PR (decision #53). */
+  isPublic: boolean;
   summaryPath?: string;
 };
 
@@ -33,6 +35,7 @@ function required(name: string): string {
 function readInputs(): Inputs {
   const event = JSON.parse(readFileSync(required('GITHUB_EVENT_PATH'), 'utf8')) as {
     pull_request?: { number: number; head: { repo: { full_name: string } | null } };
+    repository?: { private?: boolean };
   };
   if (event.pull_request === undefined) throw new Error('DiffWatch runs on pull_request events only');
   const repository = required('GITHUB_REPOSITORY');
@@ -47,6 +50,7 @@ function readInputs(): Inputs {
     token: required('DIFFWATCH_TOKEN'),
     failOnBreaking: process.env.DIFFWATCH_FAIL_ON_BREAKING === 'true',
     readOnly: event.pull_request.head.repo?.full_name !== repository,
+    isPublic: event.repository?.private === false,
     ...(summaryPath ? { summaryPath } : {}),
   };
 }
@@ -61,7 +65,12 @@ async function main(): Promise<void> {
     console.log('::notice::PR from a fork: the token is read-only, so the report is in the job summary only (no Check Run or comment).');
   }
   const api = gitHubApi({ apiUrl: inputs.apiUrl, repository: inputs.repository, pullNumber: inputs.pullNumber, token: inputs.token });
-  const result = await publish(report, text, { headSha: report.head.sha, failOnBreaking: inputs.failOnBreaking, readOnly: inputs.readOnly }, api);
+  const result = await publish(report, text, {
+    headSha: report.head.sha,
+    failOnBreaking: inputs.failOnBreaking,
+    readOnly: inputs.readOnly,
+    ...(inputs.isPublic ? { source: { repository: inputs.repository, pullNumber: inputs.pullNumber } } : {}),
+  }, api);
   console.log(`DiffWatch: ${report.summary.breaking} breaking, ${report.summary.possiblyBreaking} possibly breaking, ${report.summary.nonBreaking} non-breaking; check run ${result.checkRun ? 'posted' : 'skipped'}, comment ${result.comment}.`);
 }
 

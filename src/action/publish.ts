@@ -3,6 +3,7 @@
 // Takes: the Report, its text form, the PR context and a GitHubApi. Returns: what was posted.
 // The analysis never talks to the network; only this step does, through GitHubApi.
 import type { Report } from '../types.js';
+import { withFeedbackLinks, type FeedbackSource } from './feedback.js';
 
 /** Hidden first line of our comment, so the next push finds and edits it instead of adding one. */
 export const MARKER = '<!-- diffwatch:report -->';
@@ -36,6 +37,8 @@ export type PublishContext = {
   failOnBreaking: boolean;
   /** A PR from a fork gets a read-only token on `pull_request`: nothing can be posted. */
   readOnly: boolean;
+  /** Set only for a public repo: the "Not useful?" links then name the PR (decision #53). */
+  source?: FeedbackSource;
 };
 
 export type PublishResult = { checkRun: boolean; comment: 'created' | 'updated' | 'skipped' };
@@ -91,7 +94,8 @@ export function truncate(text: string, max: number): string {
 export async function publish(report: Report, reportText: string, context: PublishContext, api: GitHubApi): Promise<PublishResult> {
   if (context.readOnly) return { checkRun: false, comment: 'skipped' };
   await api.createCheckRun(checkRunRequest(report, reportText, context.headSha, context.failOnBreaking));
-  const body = commentBody(reportText, context.headSha);
+  // Links only in the comment: the Check Run and the CLI keep the plain report.
+  const body = commentBody(withFeedbackLinks(reportText, report.findings, context.source), context.headSha);
   const existing = findOwnComment(await api.listComments());
   if (existing === undefined) {
     await api.createComment(body);

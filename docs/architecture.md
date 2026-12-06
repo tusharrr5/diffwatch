@@ -115,6 +115,7 @@ Wraps the same pipeline for pull requests. Nothing in the analysis changes; only
 | 1 | `action.yml` | `pull_request` event | refuses other events; builds DiffWatch from the action's own ref (`--ignore-scripts`); `git init` + `git fetch` of base and head into an empty folder (no checkout); finds the merge base |
 | 2 | `src/action/main.ts` | env vars from step 1 and GitHub | runs `analyze()` and `formatText()`, appends the report to the job summary, detects fork PRs (read-only token) |
 | 3 | `src/action/publish.ts` | Report, its text, PR context, a `GitHubApi` | pure decisions: Check Run conclusion and title, comment body with the hidden marker, which existing comment to edit, cutting text to GitHub's limit; then one Check Run and one comment create-or-update |
+| 3b | `src/action/feedback.ts` | report text, findings, PR (public repos only) | adds a "Not useful?" link under each finding heading of the comment: a prefilled issue on DiffWatch's repo (decision #53) |
 | 4 | `src/action/github.ts` | API URL, repo, PR number, token | the four REST calls (create check run; list, create and update comments) with Node's `fetch` |
 
 `.github/workflows/diffwatch.yml` runs the Action on this repo's own PRs with `uses: tusharrr5/diffwatch@main`, so a PR can never change the code that analyzes it.

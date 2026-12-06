@@ -3,6 +3,7 @@
 // no network is used.
 import { describe, expect, it } from 'vitest';
 import { checkRunRequest, commentBody, conclusionFor, findOwnComment, MARKER, publish, truncate, type GitHubApi } from '../src/action/publish.js';
+import { feedbackUrl, withFeedbackLinks } from '../src/action/feedback.js';
 import { gitHubApi } from '../src/action/github.js';
 import type { Report } from '../src/types.js';
 
@@ -143,5 +144,53 @@ describe('gitHubApi (fetch faked)', () => {
   it("fails with GitHub's own message, e.g. a missing permission", async () => {
     const fakeFetch = (async () => new Response('{"message":"Resource not accessible by integration"}', { status: 403 })) as unknown as typeof fetch;
     await expect(gitHubApi(target, fakeFetch).createComment('x')).rejects.toThrow(/403.*Resource not accessible by integration/);
+  });
+});
+
+describe('"Not useful?" links (decision #53)', () => {
+  const finding = {
+    id: 'src/lib/format.ts#formatPrice',
+    export: { file: 'src/lib/format.ts', name: 'formatPrice', kind: 'function', status: 'modified' },
+    severity: 'breaking',
+    changes: [{ rule: 'param-removed', severity: 'breaking', detail: '' }, { rule: 'return-type-changed', severity: 'non-breaking', detail: '' }],
+    visibility: 'internal',
+    consumers: [],
+    tests: [],
+  } as unknown as Report['findings'][number];
+  const text = '# DiffWatch\n\n## BREAKING: `src/lib/format.ts#formatPrice` (function, modified)\n\n- before: `x`\n\n## Global impact\n';
+
+  it('puts one link under each finding heading, and nowhere else', () => {
+    const lines = withFeedbackLinks(text, [finding]).split('\n');
+    const at = lines.indexOf('## BREAKING: `src/lib/format.ts#formatPrice` (function, modified)');
+    expect(lines[at + 1]).toMatch(/^<sub>\[Not useful\?\]\(https:\/\/github\.com\/tusharrr5\/diffwatch\/issues\/new\?title=.+&body=.+\)<\/sub>$/);
+    expect(lines.filter((line) => line.includes('Not useful?'))).toHaveLength(1);
+  });
+
+  it('prefills the finding id, severity and rules; the PR only for a public repo', () => {
+    const url = new URL(feedbackUrl(finding));
+    expect(url.searchParams.get('title')).toBe('Not useful: src/lib/format.ts#formatPrice');
+    const body = url.searchParams.get('body')!;
+    expect(body).toContain('`src/lib/format.ts#formatPrice`');
+    expect(body).toContain('breaking (param-removed, return-type-changed)');
+    expect(body).not.toContain('/pull/');
+    const withPr = new URL(feedbackUrl(finding, { repository: 'o/r', pullNumber: 7 })).searchParams.get('body')!;
+    expect(withPr).toContain('https://github.com/o/r/pull/7');
+  });
+
+  it('the comment published for a PR carries the links', async () => {
+    let posted = '';
+    const api: GitHubApi = {
+      async createCheckRun() {},
+      async listComments() {
+        return [];
+      },
+      async createComment(body) {
+        posted = body;
+      },
+      async updateComment() {},
+    };
+    const r = { ...report(1), findings: [finding] };
+    await publish(r, text, { headSha: 'abc', failOnBreaking: false, readOnly: false }, api);
+    expect(posted).toContain('[Not useful?](https://github.com/tusharrr5/diffwatch/issues/new?');
   });
 });
