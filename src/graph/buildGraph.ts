@@ -3,6 +3,7 @@
 // and dynamic imports we cannot follow). Walking the graph is done in consumers.ts and tests.ts.
 import { posix } from 'node:path';
 import { Node, SyntaxKind, type CallExpression, type SourceFile } from 'ts-morph';
+import type { Package } from '../repo/entryPoints.js';
 import { getSourceFile, type Snapshot } from '../repo/snapshot.js';
 import type { LineRange } from '../types.js';
 import { createResolver, type Resolver } from './resolve.js';
@@ -41,8 +42,9 @@ export type ImportGraph = {
   dynamicImports: DynamicImport[];
 };
 
-export function buildGraph(snapshot: Snapshot): ImportGraph {
-  const resolve = createResolver(snapshot);
+/** `packages`: the repo's package.json files, so imports by package name resolve (decision #39). */
+export function buildGraph(snapshot: Snapshot, packages: Package[] = []): ImportGraph {
+  const resolve = createResolver(snapshot, packages);
   const importersOf = new Map<string, Edge[]>();
   const barrels = new Set<string>();
   const dynamicImports: DynamicImport[] = [];

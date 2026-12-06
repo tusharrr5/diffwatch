@@ -1,14 +1,14 @@
 // Unit tests for repo/entryPoints.ts: reading entry points from package.json and guessing the
 // source file behind build output, plus picking the package a file belongs to.
 import { describe, expect, it } from 'vitest';
-import { packageFrom, packageOf } from '../src/repo/entryPoints.js';
+import { packageFrom, packageOf, resolvePackageImport } from '../src/repo/entryPoints.js';
 
 const code = new Set(['src/index.ts', 'src/v4/index.ts', 'source/index.ts', 'packages/zod/src/index.ts', 'lib/main.js']);
 
 describe('packageFrom', () => {
   it('maps build output back to source: dist/ -> src/, .js and .d.ts -> .ts', () => {
     const pkg = packageFrom('', JSON.stringify({ main: './dist/index.js', types: './dist/index.d.ts' }), code);
-    expect(pkg).toEqual({ dir: '', declared: true, entries: ['src/index.ts'] });
+    expect(pkg).toEqual({ dir: '', declared: true, entries: ['src/index.ts'], subpaths: new Map([['.', 'src/index.ts']]) });
   });
 
   it('reads every condition and subpath of exports, and tries source/ (ky layout)', () => {
@@ -29,8 +29,8 @@ describe('packageFrom', () => {
   });
 
   it('no entry fields: declares nothing (an app); unmappable entries: declared but empty', () => {
-    expect(packageFrom('', JSON.stringify({ name: 'app', private: true }), code)).toEqual({ dir: '', declared: false, entries: [] });
-    expect(packageFrom('', JSON.stringify({ main: './build/server.cjs' }), code)).toEqual({ dir: '', declared: true, entries: [] });
+    expect(packageFrom('', JSON.stringify({ name: 'app', private: true }), code)).toEqual({ dir: '', declared: false, entries: [], name: 'app', subpaths: new Map() });
+    expect(packageFrom('', JSON.stringify({ main: './build/server.cjs' }), code)).toEqual({ dir: '', declared: true, entries: [], subpaths: new Map() });
   });
 
   it('skips subpath patterns and broken JSON', () => {
@@ -41,9 +41,48 @@ describe('packageFrom', () => {
 
 describe('packageOf', () => {
   it('picks the deepest package folder that contains the file', () => {
-    const root = { dir: '', declared: false, entries: [] };
-    const zod = { dir: 'packages/zod', declared: true, entries: ['packages/zod/src/index.ts'] };
+    const root = { dir: '', declared: false, entries: [], subpaths: new Map() };
+    const zod = { dir: 'packages/zod', declared: true, entries: ['packages/zod/src/index.ts'], subpaths: new Map() };
     expect(packageOf([root, zod], 'packages/zod/src/v4/core.ts')).toBe(zod);
     expect(packageOf([root, zod], 'packages/zodiac/x.ts')).toBe(root);
+  });
+});
+
+describe('subpaths and resolvePackageImport (decision #39)', () => {
+  const zodCode = new Set(['packages/zod/src/index.ts', 'packages/zod/src/v4/index.ts', 'packages/zod/src/mini/index.ts']);
+  const zod = packageFrom(
+    'packages/zod',
+    JSON.stringify({
+      name: 'zod',
+      exports: {
+        './package.json': './package.json',
+        '.': { '@zod/source': './src/index.ts', types: './index.d.cts', import: './index.js' },
+        './v4': { '@zod/source': './src/v4/index.ts', import: './v4/index.js' },
+        './mini': { import: './dist/mini/index.js' },
+        './locales/*': './src/locales/*.ts',
+      },
+    }),
+    zodCode,
+  );
+  const scoped = packageFrom('packages/core', JSON.stringify({ name: '@acme/core', main: './dist/index.js' }), new Set(['packages/core/src/index.ts']));
+
+  it('maps each subpath to the first target that is (or guesses) a source file', () => {
+    expect(zod.subpaths).toEqual(
+      new Map([
+        ['.', 'packages/zod/src/index.ts'],
+        ['./v4', 'packages/zod/src/v4/index.ts'],
+        ['./mini', 'packages/zod/src/mini/index.ts'],
+      ]),
+    );
+  });
+
+  it('resolves the package name, subpaths and scoped names; leaves everything else alone', () => {
+    const packages = [scoped, zod];
+    expect(resolvePackageImport(packages, 'zod')).toBe('packages/zod/src/index.ts');
+    expect(resolvePackageImport(packages, 'zod/v4')).toBe('packages/zod/src/v4/index.ts');
+    expect(resolvePackageImport(packages, '@acme/core')).toBe('packages/core/src/index.ts');
+    expect(resolvePackageImport(packages, 'zod/locales/en')).toBeUndefined(); // pattern subpath: not supported
+    expect(resolvePackageImport(packages, 'react')).toBeUndefined(); // not in the repo
+    expect(resolvePackageImport(packages, './zod')).toBeUndefined(); // relative: TypeScript's job
   });
 });

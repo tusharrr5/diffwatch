@@ -1,6 +1,7 @@
 // Finds what each package publishes: the entry points named in its package.json (`exports`,
-// `main`, `types`), mapped back to source files in the repo (decision #34).
-// Takes: repo path, a commit SHA and the code files at that commit. Returns: one Package per package.json.
+// `main`, `types`), mapped back to source files in the repo (decisions #34, #39).
+// Takes: repo path, a commit SHA and the code files at that commit. Returns: one Package per package.json,
+// with its name and which source file each import subpath (`zod`, `zod/v4`) leads to.
 import { posix } from 'node:path';
 import { listFiles, readFiles } from '../git/readAtRef.js';
 
@@ -11,6 +12,13 @@ export type Package = {
   declared: boolean;
   /** Source files the entry points map to, sorted. Empty if declared but none could be mapped. */
   entries: string[];
+  /** The package.json `name`, if any: how other code imports it (`import … from 'zod'`). */
+  name?: string;
+  /**
+   * Import subpath -> source file: '.' for the package name itself, './v4' for `zod/v4`.
+   * Only subpaths whose target could be mapped to a source file (decision #39).
+   */
+  subpaths: Map<string, string>;
 };
 
 export function loadPackages(repo: string, sha: string, codeFiles: string[]): Package[] {
@@ -27,13 +35,33 @@ export function loadPackages(repo: string, sha: string, codeFiles: string[]): Pa
 
 /** One package.json's text -> its Package. Pure, so it is unit-tested without a git repo. */
 export function packageFrom(dir: string, packageJsonText: string, code: Set<string>): Package {
-  const targets = entryTargets(packageJsonText);
+  const json = parseJson(packageJsonText);
+  const targets = entryTargets(json);
   const entries = new Set<string>();
   for (const target of targets) {
     const source = toSourceFile(dir, target, code);
     if (source !== undefined) entries.add(source);
   }
-  return { dir, declared: targets.length > 0, entries: [...entries].sort() };
+  const subpaths = new Map<string, string>();
+  for (const [subpath, candidates] of subpathTargets(json)) {
+    // Document order, like Node: the first condition listed (zod's `@zod/source`) wins if it maps.
+    const source = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
+    if (source !== undefined) subpaths.set(subpath, source);
+  }
+  const name = typeof json.name === 'string' ? json.name : undefined;
+  return { dir, declared: targets.length > 0, entries: [...entries].sort(), ...(name !== undefined ? { name } : {}), subpaths };
+}
+
+/** The repo file a bare import like 'zod/v4' or '@scope/pkg/sub' leads to, if it names a package in the repo. */
+export function resolvePackageImport(packages: Package[], specifier: string): string | undefined {
+  if (specifier.startsWith('.') || specifier.startsWith('/')) return undefined;
+  const parts = specifier.split('/');
+  const nameParts = specifier.startsWith('@') ? 2 : 1;
+  const name = parts.slice(0, nameParts).join('/');
+  const rest = parts.slice(nameParts).join('/');
+  // Two package.json files with one name: the first by path wins, so the answer never changes.
+  const pkg = packages.find((candidate) => candidate.name === name);
+  return pkg?.subpaths.get(rest === '' ? '.' : `./${rest}`);
 }
 
 /** The package a file belongs to: the one whose folder is the deepest that contains it. */
@@ -46,24 +74,52 @@ export function packageOf(packages: Package[], file: string): Package | undefine
   return best;
 }
 
-/** Every relative path in `exports` (all conditions and subpaths), `main`, `types` and `typings`. */
-function entryTargets(text: string): string[] {
-  let json: Record<string, unknown>;
+function parseJson(text: string): Record<string, unknown> {
   try {
-    json = JSON.parse(text) as Record<string, unknown>;
+    const json: unknown = JSON.parse(text);
+    return json !== null && typeof json === 'object' && !Array.isArray(json) ? (json as Record<string, unknown>) : {};
   } catch {
-    return []; // a broken package.json is already reported as a global change
+    return {}; // a broken package.json is already reported as a global change
   }
-  const found: string[] = [];
-  const collect = (value: unknown): void => {
-    if (typeof value === 'string') found.push(value);
-    else if (Array.isArray(value)) value.forEach(collect);
-    else if (value !== null && typeof value === 'object') Object.values(value).forEach(collect);
-  };
-  collect(json.exports);
-  for (const key of ['main', 'types', 'typings']) collect(json[key]);
-  // Subpath patterns (`./*.js`) would need matching against every file: left out (decision #34).
-  return found.filter((target) => target.startsWith('./') && !target.includes('*'));
+}
+
+/** Every string inside a value (all conditions, nested), in document order. */
+function stringsIn(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsIn);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(stringsIn);
+  return [];
+}
+
+/** Subpath patterns (`./*.js`) would need matching against every file: left out (decision #34). */
+function usable(targets: string[]): string[] {
+  return targets.filter((target) => target.startsWith('./') && !target.includes('*'));
+}
+
+/** Every relative path in `exports` (all conditions and subpaths), `main`, `types` and `typings`. */
+function entryTargets(json: Record<string, unknown>): string[] {
+  return usable([...stringsIn(json.exports), ...['main', 'types', 'typings'].flatMap((key) => stringsIn(json[key]))]);
+}
+
+/**
+ * Import subpath -> its candidate targets. `exports` keys that start with '.' are subpaths;
+ * an `exports` without such keys (a string, or only conditions) is the '.' subpath. With no
+ * '.' in `exports`, `main`/`types`/`typings` stand for it, as they do for Node and TypeScript.
+ */
+function subpathTargets(json: Record<string, unknown>): Map<string, string[]> {
+  const result = new Map<string, string[]>();
+  const exportsField = json.exports;
+  const isSubpathMap =
+    exportsField !== null && typeof exportsField === 'object' && !Array.isArray(exportsField) && Object.keys(exportsField).some((key) => key.startsWith('.'));
+  if (isSubpathMap) {
+    for (const [key, value] of Object.entries(exportsField as Record<string, unknown>)) {
+      if (key.startsWith('.') && !key.includes('*')) result.set(key, usable(stringsIn(value)));
+    }
+  } else if (exportsField !== undefined) {
+    result.set('.', usable(stringsIn(exportsField)));
+  }
+  if (!result.has('.')) result.set('.', usable(['main', 'types', 'typings'].flatMap((key) => stringsIn(json[key]))));
+  return result;
 }
 
 /**

@@ -42,8 +42,8 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/contracts/polarity.ts` | base snapshot, isTest | `PolarityMap`: is each exported type an input, output, both or unknown |
 | | `src/contracts/variance.ts` | position + old/new types | widened/narrowed/equivalent/unrelated, and the severity table |
 | | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table; a second pass adds **indirect** findings for same-file exports that use a changed one |
-| 4 Consumers | `src/graph/resolve.ts` | snapshot | `(fromFile, specifier) → file` using TypeScript's resolver |
-| | `src/graph/buildGraph.ts` | base snapshot | `ImportGraph`: edges by target, barrels, dynamic imports |
+| 4 Consumers | `src/graph/resolve.ts` | snapshot, packages | `(fromFile, specifier) → file` using TypeScript's resolver; imports by package name (`zod/v4`) fall back to the repo's package.json `exports` (decision #39) |
+| | `src/graph/buildGraph.ts` | base snapshot, packages | `ImportGraph`: edges by target, barrels, dynamic imports |
 | | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
 | | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
 | | `publicPathOf` in `src/graph/consumers.ts` | graph, export, entry files | the re-export path to an entry point → finding is `public`, else `internal` |

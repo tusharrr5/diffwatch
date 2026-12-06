@@ -42,10 +42,11 @@ export function analyze(options: AnalyzeOptions): Report {
   const changes = diffCommits(repo, baseSha, headSha, isTest);
   const baseSnapshot = loadSnapshot(repo, baseSha);
   const headSnapshot = loadSnapshot(repo, headSha);
-  // Stage 4 needs this; it's built once from BASE: that's where the code depending on the old contract lives.
-  const graph = buildGraph(baseSnapshot);
-  // What each package publishes, from BASE: that's the API users depended on.
+  // What each package publishes, from BASE: that's the API users depended on. The graph needs it
+  // too, for imports by package name ('zod/v4').
   const packages = loadPackages(repo, baseSha, baseSnapshot.codeFiles);
+  // Stage 4 needs this; it's built once from BASE: that's where the code depending on the old contract lives.
+  const graph = buildGraph(baseSnapshot, packages);
 
   // A consumer is looked up by its base path; a renamed file is keyed by its old path too.
   const changeAtBase = new Map<string, FileChange>();

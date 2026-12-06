@@ -38,6 +38,10 @@ const SCENARIOS: Record<string, { before: string[]; after: string[] }> = {
   'variance-both': { before: ['src/lib/settings.ts'], after: ['src/lib/settings.ts'] },
   'alias-names': { before: ['src/lib/hook-state.ts', 'src/lib/request-types.ts'], after: ['src/lib/hook-state.ts'] },
   'public-api': { before: ['package.json'], after: ['src/lib/math.ts'] },
+  'self-import': {
+    before: ['package.json', 'packages/cli/package.json', 'packages/cli/src/main.ts', 'test/self-math.test.ts', 'test/self-root.test.ts'],
+    after: ['src/lib/math.ts'],
+  },
   'tuple-append': { before: ['src/lib/methods.ts'], after: ['src/lib/methods.ts'] },
   'public-type-chain': {
     before: ['package.json', 'src/lib/fetch-options.ts', 'src/lib/index.ts'],
