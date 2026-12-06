@@ -231,6 +231,31 @@ Ordered by the same categories as before: (1) wrong verdicts, (2) blocking measu
 | Q | 2 measurement | **The colocated test loses ties.** When many tests import the name at the same distance, the alphabetical tie-break wins. The test in the *same folder* as the changed file is the most likely to be its test, but `index.test.ts` (stopword stem) and `sse.test.tsx` (3-letter stem) get no name match. And `runtime-tests/deno/stream.test.ts` was promoted because `streamSSE` contains `stream` | #5676, #5680, #5679 | Add "same folder as the changed file" as a ranking signal above `nameMatch` (decision #40). It is deterministic, free, and printed as a reason. Separately, consider matching only the changed *file* stem for `nameMatch`, not words inside the export name, which caused the `stream` promotion |
 | S | 3 noise | One private helper gave 7 shown findings (4 real callers + 3 cascades that each add files) | #5678 | Keep for now. Each finding adds files, so decision #41 rightly keeps them. Revisit only if reviewers find it long |
 
+### The 8 Hono PRs rerun after fixes P, R, Q (`c71c8c5`): now a dev-set result
+
+Same PRs and same scoring as the frozen table above. The fixes were made *because of* these PRs, so this is a progress report, not a held-out measurement. Labels were checked by hand against the Hono source at each PR.
+
+| PR | Change from the frozen run | PR's tests: rank |
+|---|---|---|
+| #5681 | `parseBody` now **public** (`./utils/*` pattern) ✅ | body.test **1** of 112 |
+| #5680 | unchanged verdicts | sse.test **1** of 6, stream.test **1** of 5 (were 5 and 2) |
+| #5679 | unchanged | sse.test **1** of 6 (was 5) |
+| #5678 | `jsx`, `JSXNode`, `Fragment` now **public** (import-then-export in `jsx/index.ts`) ✅. `JSXFragmentNode`, `jsxFn`, `renderChildren` and `isUntrustedObject` stay internal, which is right: other files import them for use, and no entry re-exports them. Same 7 findings shown | index.test **1** of 23 (best over the findings) |
+| #5677 | `getMimeType` now **public** ✅ | mime.test **1** of 10 |
+| #5676 | unchanged verdict; the colocated test now ranks first (fix Q) | basic-auth/index.test **1** of 7 (was 7) |
+| #5675 | `createMountedRequest` now **public** ✅ | (PR changed no test) |
+| #5673 | `verify` now **public** ✅ | jwt.test **1** of 7 |
+
+| Hono (8) | Held-out, before fixes (frozen, `68aec8a`) | Dev set, after P+R+Q (`c71c8c5`) |
+|---|---|---|
+| Every real changed export found | 8/8 | 8/8 |
+| Right rule for the main change | 8/8 | 8/8 |
+| PRs with no false "breaking" | 8/8 | 8/8 |
+| PR's own test listed at all | 7/7 | 7/7 |
+| PR's own test in the top 5 shown | 6/7 | 7/7 (and ranked 1st in 7/7) |
+| PRs with ≥ 5 noisy extra findings | 0/8 | 0/8 |
+| Public/internal label right | **3/8** | **8/8** |
+
 ## Packaging corpus: public-surface resolution on 26 libraries (decision #48)
 
 Not a PR benchmark: it checks only the public/internal label's foundation, i.e. whether every subpath a package publishes maps to a source file. The 26 libraries in [`bench/corpus.json`](../bench/corpus.json) were picked for varied packaging, and their expected style was written down before the first run. `node scripts/corpus.mjs` clones each one shallowly (no checkout, nothing run), runs `diffwatch surface --json` on it and prints the table. No hand-checking: a failure is a published code subpath with no source file, or a repo with no published package at all. Private packages are not counted.
