@@ -100,3 +100,7 @@ pnpm diffwatch analyze --repo <path-to-repo> --base main --head my-branch
 Design choices and their reasons: see `docs/decisions.md`.
 
 Real-world results (ky, 8 merged PRs) and the problems they exposed: see `docs/benchmark.md`.
+
+## `diffwatch surface` (decision #46)
+
+A second, smaller command that reuses stages 1–4's loaders without any diff: `src/surface.ts` loads one snapshot, the packages (`entryPoints.ts`) and the graph, then reports per package each published subpath → source file(s), the unmapped subpaths, and the number of public files (entries plus everything they re-export). `src/report/surfaceText.ts` formats it. The packaging corpus (`bench/corpus.json`, `scripts/corpus.mjs`) runs it on many libraries.

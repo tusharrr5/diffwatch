@@ -24,6 +24,16 @@ export type Package = {
   subpaths: Map<string, string>;
   /** Subpath patterns (`./utils/*`) and their targets, for imports like `hono/utils/body` (decision #43). */
   patterns: { key: string; targets: string[] }[];
+  /** package.json, or `.diffwatch.yml` when it overrides them (decision #47). */
+  entriesFrom: 'package.json' | '.diffwatch.yml';
+  /** package.json `"private": true`: never published to npm. */
+  private: boolean;
+  /**
+   * Every published code subpath and the source files it maps to (several for a pattern), in
+   * package.json order. Empty `sources` = DiffWatch couldn't find the source: `diffwatch surface`
+   * reports it as unmapped. Subpaths that only publish non-code files (`./package.json`) are left out.
+   */
+  exported: { subpath: string; sources: string[] }[];
 };
 
 export function loadPackages(repo: string, sha: string, codeFiles: string[], isTest: IsTestFile = () => false): Package[] {
@@ -53,17 +63,42 @@ export function packageFrom(dir: string, packageJsonText: string, code: Set<stri
   }
   const subpaths = new Map<string, string>();
   const patterns: Package['patterns'] = [];
+  const exported: Package['exported'] = [];
   for (const [subpath, candidates] of subpathTargets(json)) {
     if (subpath.includes('*')) {
-      patterns.push({ key: subpath, targets: candidates.filter((target) => target.split('*').length === 2) });
+      const targets = candidates.filter((target) => target.split('*').length === 2);
+      patterns.push({ key: subpath, targets });
+      if (targets.some(isCodeTarget)) {
+        const sources = targets.map((target) => patternFiles(dir, target, code, isTest)).find((files) => files.length > 0) ?? [];
+        exported.push({ subpath, sources });
+      }
       continue;
+    }
+    if (candidates.some(isCodeTarget)) {
+      const mapped = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
+      exported.push({ subpath, sources: mapped === undefined ? [] : [mapped] });
     }
     // Document order, like Node: the first condition listed (zod's `@zod/source`) wins if it maps.
     const source = candidates.map((target) => toSourceFile(dir, target, code)).find((file) => file !== undefined);
     if (source !== undefined) subpaths.set(subpath, source);
   }
   const name = typeof json.name === 'string' ? json.name : undefined;
-  return { dir, declared: targets.length > 0, entries: [...entries].sort(), ...(name !== undefined ? { name } : {}), subpaths, patterns };
+  return {
+    dir,
+    declared: targets.length > 0,
+    entries: [...entries].sort(),
+    ...(name !== undefined ? { name } : {}),
+    subpaths,
+    patterns,
+    entriesFrom: 'package.json',
+    private: json.private === true,
+    exported,
+  };
+}
+
+/** A target that publishes code (`.js`, `.d.ts`, `.ts`, …), not a `.json` or `.css` file. */
+function isCodeTarget(target: string): boolean {
+  return /\.(?:[cm]?[jt]sx?|d\.[cm]?ts)$/.test(target);
 }
 
 /** The repo file a bare import like 'zod/v4' or '@scope/pkg/sub' leads to, if it names a package in the repo. */

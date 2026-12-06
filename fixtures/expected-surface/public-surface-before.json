@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "ref": "public-surface-before",
+  "sha": "9933da50122cae9600a72c4d95dd48742b80606d",
+  "packages": [
+    {
+      "dir": "",
+      "name": "fixture-shop",
+      "private": true,
+      "entriesFrom": "package.json",
+      "subpaths": [
+        { "subpath": ".", "sources": ["src/lib/index.ts"] },
+        { "subpath": "./utils/*", "sources": ["src/utils/slug.ts", "src/utils/text/trim.ts"] },
+        { "subpath": "./widgets", "sources": ["src/widgets/index.ts"] }
+      ],
+      "unmapped": [],
+      "publicFiles": 7
+    }
+  ]
+}
