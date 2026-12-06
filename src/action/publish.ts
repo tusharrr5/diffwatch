@@ -49,8 +49,8 @@ export function conclusionFor(report: Report, failOnBreaking: boolean): Conclusi
   return failOnBreaking ? 'failure' : 'neutral';
 }
 
-export function reportTitle(report: Report): string {
-  const { breaking, possiblyBreaking, nonBreaking } = report.summary;
+export function reportTitle(summary: Report['summary']): string {
+  const { breaking, possiblyBreaking, nonBreaking } = summary;
   return `${breaking} breaking · ${possiblyBreaking} possibly breaking · ${nonBreaking} non-breaking`;
 }
 
@@ -60,7 +60,7 @@ export function checkRunRequest(report: Report, reportText: string, headSha: str
     head_sha: headSha,
     status: 'completed',
     conclusion: conclusionFor(report, failOnBreaking),
-    output: { title: reportTitle(report), summary: truncate(reportText, MAX_REPORT) },
+    output: { title: reportTitle(report.summary), summary: truncate(reportText, MAX_REPORT) },
   };
 }
 
