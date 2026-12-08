@@ -1,0 +1,42 @@
+{
+  "set": "heldout",
+  "suffix": "-rescored-strict-oracle",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/frozen-dw/dist/cli.js",
+  "oracleTier": "strict",
+  "repos": [
+    {
+      "name": "trpc/trpc",
+      "counts": {},
+      "examples": {}
+    },
+    {
+      "name": "TanStack/query",
+      "counts": {},
+      "examples": {}
+    },
+    {
+      "name": "statelyai/xstate",
+      "counts": {
+        "workspace-package-root-with-exports": 376,
+        "workspace-package-subpath-with-exports": 1
+      },
+      "examples": {
+        "workspace-package-root-with-exports": {
+          "commit": "71b6b6d",
+          "finding": "packages/xstate-test/src/engine/propertyTest.ts#replayTest",
+          "file": "examples/property-testing-cart/src/cart.test.ts",
+          "specifier": "@xstate/test",
+          "from": "examples/property-testing-cart/src/cart.test.ts"
+        },
+        "workspace-package-subpath-with-exports": {
+          "commit": "b26ff57",
+          "finding": "packages/xstate-test/src/playwright.ts#createPlaywrightSut",
+          "file": "examples/property-testing-playwright/form.spec.ts",
+          "specifier": "@xstate/test/playwright",
+          "from": "examples/property-testing-playwright/form.spec.ts"
+        }
+      }
+    }
+  ],
+  "extendsSomething": false
+}

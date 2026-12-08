@@ -58,11 +58,13 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 
 ## Resume here
 
-- **Branch:** `main`. `origin/main` is at `2fa4936` (pushed 2026-12-08); later local commits: `git log origin/main..main`.
-- **Last full run:** `pnpm typecheck` and `pnpm test` passed with 398 tests in 21 files, twice in a row (28.5 s and 35 s, 2026-12-08).
-- **Not explained:** one earlier full run that day took over 400 s and reported 3 failed tests in one file. Its output was filtered before the names were captured, so which tests failed is unknown. The next two runs, on the same code, passed. Watch for a flaky test: the worker-thread limit tests in `test/limits.test.ts` are the most timing-sensitive.
-- **Benchmark commands:** `pnpm build && pnpm --dir bench/tools install --ignore-scripts`, then `node bench/consumers.mjs dev|heldout` and `node bench/filelevel.mjs dev|heldout`. Mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
-- **Next tasks:**
-  1. Namespace precision in `src/graph/consumers.ts`: check `z.<name>` accesses, with a fallback when the namespace escapes. Measure on the dev set only; it needs a new held-out set to claim a gain.
-  2. Phase 2b: a local GitHub App with simulated webhooks.
+- **Branch:** `main`. `origin/main` is at `2fa4936`; local commits after it: `git log origin/main..main` (`3a26602`, `c7c0ac0`, and the 2026-12-09 commits).
+- **2026-12-09 work, in order:**
+  1. Namespace usage analysis (decision #65) and barrel detection (#66), committed in `c7c0ac0`. Dev set, same oracle, frozen-vs-new build: precision 0.352 -> 0.946, recall 0.974 unchanged.
+  2. Oracle fixes (methodology change 8): directory imports, workspace packages through TypeScript's own resolver, shadowing ambient declarations; an opt-in `preconstruct-dev` tier; coverage and bounds in every result. `bench/unjudged.mjs` uses the oracle's resolver.
+  3. Flaky tests: `retry: 0`, a JSON record per run (`test-results/`), CI artifact on failure, `scripts/repeat-tests.mjs` (decision #67). **10 repeated full runs on 2026-12-09, under load (a benchmark ran alongside): 0 failures, 28-30 s each.** Slowest test: the fixture-SHA build, 6.6-7.5 s against a 20 s timeout. The 2026-12-08 failure did not reproduce; a recurrence will now leave its names and messages.
+  4. M3 race review: the head is read right before the comment write; duplicate comments resolve to the oldest (decision #68).
+- **Next:** results doc update and commit; 10 repeated test runs; push and CI; M3 "older run finishes last" trial on sandbox PR #3 (a `[slow]` commit sleeps before DiffWatch); fresh held-out evaluation (criteria and freeze committed first); then Phases 2b, 4, 5, 6.
+- **Awaiting Tushar:** whether a test that uses an export through a namespace (`z.name`, confirmed) should rank as naming it; this changes `fixtures/expected/test-name-match.json`, so it needs his OK (CLAUDE.md rule).
+- **Benchmark commands:** `pnpm build && pnpm --dir bench/tools install --ignore-scripts`, then `node bench/consumers.mjs dev|heldout` (`ORACLE_TIER`, `DIFFWATCH_CLI`, `RESULT_SUFFIX` env vars) and `node bench/filelevel.mjs dev|heldout`. Mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
 - **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.

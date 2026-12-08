@@ -25,6 +25,17 @@ The unit tests in `test/action.test.ts` cover the same logic with GitHub faked. 
 
 **Pass:** every "Expect" above holds.
 
+### M1 without making anything public (prepared 2026-12-09)
+
+The private sandbox can host M1, so no repository has to be made public:
+
+1. **As A (browser):** `tusharrr5/diffwatch-sandbox` → *Settings → Collaborators* → add account B with **Read** access. Read is enough to fork; it gives no write access to A's repo.
+2. **As A:** *Settings → Actions → General* → under *Fork pull request workflows in private repositories*, tick **Run workflows from fork pull requests**, and leave **Send write tokens to workflows from fork pull requests** and **Send secrets** unticked. If your account doesn't show this section, stop and tell Claude: the test then needs a public repo, which needs your approval.
+3. **As B:** accept the invitation, fork the sandbox, then follow M1 steps 2 to 8 above, in the fork.
+4. **Afterwards, as A:** remove B as a collaborator and untick the fork setting again.
+
+Claude can't do steps 1 to 4: they need a second account and the repository's settings pages. Claude can read the runs afterwards (`gh run view`) and record the results.
+
 ## M2. Token without write permissions (Dependabot-like)
 
 **Needs:** only account A.
@@ -73,7 +84,7 @@ Run on 2026-12-08 in `tusharrr5/diffwatch-sandbox` (private), with the workflow 
 |---|---|---|
 | Basic run (PR #1) | **pass** | Run 48105787096. Check Run `neutral`, "1 breaking · 0 possibly breaking · 0 non-breaking". The sticky comment was updated in place (same comment id). The finding matches the expected one (`formatPrice` gained a required `currency`; `src/cart.ts` affected; `test/cart.test.ts` to run) |
 | M1 fork PR | **not run** | Needs a second GitHub account |
-| M2 read-only token (PR #2) | **pass** | Run 48106050873: green, with two `::warning::` lines (Check Run → `checks: write`, comment → `pull-requests: write`). The comment's 403 came from the head-SHA lookup: `contents: read` alone can't read the PR. Run 48106217700 with `fail-on-breaking: 'true'`: red, with "no Check Run could carry it". **Not verified:** the job summary's content, which the API doesn't return |
+| M2 read-only token (PR #2) | **pass** | Run 48106050873: green, with two `::warning::` lines (Check Run → `checks: write`, comment → `pull-requests: write`). The comment's 403 came from the head-SHA lookup: `contents: read` alone can't read the PR. Run 48106217700 with `fail-on-breaking: 'true'`: red, with "no Check Run could carry it". **Not verified:** the job summary's content, which the API doesn't return. To check it: open https://github.com/tusharrr5/diffwatch-sandbox/actions/runs/48106050873 (the *Summary* page, below the job list) and confirm the report is there with the BREAKING `formatPrice` finding |
 | M3 stale run (PR #3) | **pass, one ordering** | Commit `f268d8d` (breaking) was pushed. `f796d8d` (revert) was pushed while the first run was `in_progress`. Run 48108159929 on `f268d8d`: Check Run `neutral` on its own commit, log `comment stale`. Run 48108210344 on `f796d8d`: Check Run `success`, comment updated, and the comment shows `f796d8d`. In this trial the stale run finished **first**; the case where it finishes last was not exercised. A first attempt was invalid: GitHub started no run for the first of two pushes 3 s apart |
 | M4 private link (PR #1) | **partly verified, from the API** | The comment's link has the title `Not useful: function finding 2f253be0fa8d`. Its body has no path, symbol, repo or PR link. Not clicked in a browser; the "same 12 characters on a later push" check was not done |
 | M4 public link | **not run** | Needs a public test repo (making one public needs approval) |

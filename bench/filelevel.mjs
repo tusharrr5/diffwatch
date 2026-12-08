@@ -1,5 +1,5 @@
 // Q2 of docs/BENCHMARK_METHODOLOGY.md: how file-level dependency tools answer the consumer question.
-// Takes: bench/results/consumers-<set>.json (from bench/consumers.mjs). Returns: bench/results/filelevel-<set>.json.
+// Takes: bench/results/consumers-<set><RESULT_SUFFIX>.json (from bench/consumers.mjs). Returns: bench/results/filelevel-<set><RESULT_SUFFIX>.json.
 // For each scored finding, madge's and dependency-cruiser's answer is "the files that import the origin file";
 // both are scored against the same oracle set (TP + FN of the consumers run). Neither runs the repo's code.
 import { execFileSync } from 'node:child_process';
@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadSet } from './sets.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const tools = createRequire(join(HERE, 'tools', 'package.json'));
@@ -97,8 +98,9 @@ function ratios(t) {
 }
 
 const setName = process.argv[2];
-const consumers = JSON.parse(readFileSync(join(HERE, 'results', `consumers-${setName}.json`), 'utf8'));
-const sets = JSON.parse(readFileSync(join(HERE, 'consumer-sets.json'), 'utf8')).sets[setName];
+const SUFFIX = process.env.RESULT_SUFFIX ?? '';
+const consumers = JSON.parse(readFileSync(join(HERE, 'results', `consumers-${setName}${SUFFIX}.json`), 'utf8'));
+const sets = loadSet(setName);
 const out = { set: setName, madge: tools('madge/package.json').version, dependencyCruiser: JSON.parse(readFileSync(join(cruiserDir, 'package.json'), 'utf8')).version, repos: [] };
 let unjudged = 0;
 const all = { diffwatch: { tp: 0, fp: 0, fn: 0 }, madge: { tp: 0, fp: 0, fn: 0 }, cruiser: { tp: 0, fp: 0, fn: 0 } };
@@ -137,5 +139,5 @@ for (const repoResult of consumers.repos) {
 }
 out.diffwatchUnjudged = unjudged;
 out.totals = { diffwatch: ratios(all.diffwatch), madge: ratios(all.madge), cruiser: ratios(all.cruiser) };
-writeFileSync(join(HERE, 'results', `filelevel-${setName}.json`), JSON.stringify(out, null, 2) + '\n');
+writeFileSync(join(HERE, 'results', `filelevel-${setName}${SUFFIX}.json`), JSON.stringify(out, null, 2) + '\n');
 console.log(JSON.stringify(out.totals, null, 1));

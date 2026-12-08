@@ -8,52 +8,52 @@
       "commits": [
         {
           "commit": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
-          "madgeSeconds": 0.802,
-          "cruiserSeconds": 0.3
+          "madgeSeconds": 0.444,
+          "cruiserSeconds": 0.2
         },
         {
           "commit": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
-          "madgeSeconds": 0.433,
-          "cruiserSeconds": 0.2
+          "madgeSeconds": 0.271,
+          "cruiserSeconds": 0.1
         },
         {
           "commit": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
-          "madgeSeconds": 0.384,
-          "cruiserSeconds": 0.2
+          "madgeSeconds": 0.266,
+          "cruiserSeconds": 0.1
         },
         {
           "commit": "13c8da559c940c4abd9c741a56ea4603c25a0383",
-          "madgeSeconds": 0.391,
+          "madgeSeconds": 0.263,
           "cruiserSeconds": 0.1
         },
         {
           "commit": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
-          "madgeSeconds": 0.361,
+          "madgeSeconds": 0.243,
           "cruiserSeconds": 0.1
         },
         {
           "commit": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
-          "madgeSeconds": 0.428,
+          "madgeSeconds": 0.255,
           "cruiserSeconds": 0.1
         },
         {
           "commit": "692c43575422c7251baea01ef4179100e0215e1b",
-          "madgeSeconds": 0.54,
-          "cruiserSeconds": 0.2
+          "madgeSeconds": 0.241,
+          "cruiserSeconds": 0.1
         },
         {
           "commit": "58233f13203747698c99cc94a8b1b20a6c9925bf",
-          "madgeSeconds": 0.394,
-          "cruiserSeconds": 0.2
+          "madgeSeconds": 0.241,
+          "cruiserSeconds": 0.1
         },
         {
           "commit": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
-          "madgeSeconds": 0.384,
-          "cruiserSeconds": 0.2
+          "madgeSeconds": 0.244,
+          "cruiserSeconds": 0.1
         },
         {
           "commit": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
-          "madgeSeconds": 0.361,
+          "madgeSeconds": 0.238,
           "cruiserSeconds": 0.1
         }
       ],
@@ -84,75 +84,75 @@
       "commits": [
         {
           "commit": "d40c329910436e528d3c26cb1b9179e05abebf05",
-          "madgeSeconds": 2.062,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.351,
+          "cruiserSeconds": 0.5
         },
         {
           "commit": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
-          "madgeSeconds": 1.674,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.109,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
-          "madgeSeconds": 1.709,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.106,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "2a343ed2a4ffbea73fb83862ee1e317662292481",
-          "madgeSeconds": 1.593,
-          "cruiserSeconds": 0.6
+          "madgeSeconds": 1.098,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "41e286c2a1233a3b088d2d2608f2209536b73aea",
-          "madgeSeconds": 1.633,
-          "cruiserSeconds": 0.6
+          "madgeSeconds": 1.082,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
-          "madgeSeconds": 1.587,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.054,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
-          "madgeSeconds": 1.816,
-          "cruiserSeconds": 0.6
+          "madgeSeconds": 1.032,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "00f532f1c59f534168eb13154f91a09e2721a8d1",
-          "madgeSeconds": 1.679,
-          "cruiserSeconds": 0.6
+          "madgeSeconds": 1.105,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
-          "madgeSeconds": 1.585,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.029,
+          "cruiserSeconds": 0.4
         },
         {
           "commit": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
-          "madgeSeconds": 1.641,
-          "cruiserSeconds": 0.7
+          "madgeSeconds": 1.045,
+          "cruiserSeconds": 0.4
         }
       ],
       "diffwatch": {
-        "tp": 37,
-        "fp": 469,
-        "fn": 5,
-        "precision": 0.07312252964426877,
-        "recall": 0.8809523809523809
+        "tp": 91,
+        "fp": 67,
+        "fn": 84,
+        "precision": 0.5759493670886076,
+        "recall": 0.52
       },
       "madge": {
-        "tp": 31,
-        "fp": 113,
-        "fn": 11,
-        "precision": 0.2152777777777778,
-        "recall": 0.7380952380952381
+        "tp": 40,
+        "fp": 135,
+        "fn": 135,
+        "precision": 0.22857142857142856,
+        "recall": 0.22857142857142856
       },
       "cruiser": {
-        "tp": 31,
-        "fp": 113,
-        "fn": 11,
-        "precision": 0.2152777777777778,
-        "recall": 0.7380952380952381
+        "tp": 40,
+        "fp": 135,
+        "fn": 135,
+        "precision": 0.22857142857142856,
+        "recall": 0.22857142857142856
       }
     },
     {
@@ -160,100 +160,100 @@
       "commits": [
         {
           "commit": "19069e711d0411a36595526234ad1c57a3f9b00d",
-          "madgeSeconds": 1.515,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.93,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "0c91d4e72099e5698a04a105b790c6250f23acd9",
-          "madgeSeconds": 1.342,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.831,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "d6e480481384a04ae2404a40243caebb5b2344ab",
-          "madgeSeconds": 1.317,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.82,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "a325a49160682f5ada172f9f02a96627eef3987c",
-          "madgeSeconds": 1.275,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.832,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "d867b9deb6a75907e57651fe8d615a8789355ce5",
-          "madgeSeconds": 1.29,
-          "cruiserSeconds": 0.6
+          "madgeSeconds": 0.822,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "79f23af6080ad49f35f9e4fd1a4d9becb63c552f",
-          "madgeSeconds": 1.442,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.87,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "a4b4e9344f54afec23e9b653807485d4418e0731",
-          "madgeSeconds": 1.234,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.825,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "979ebdfd7a62000fabfdd7aafd5e1901a700d2aa",
-          "madgeSeconds": 1.35,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.854,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "dd30c11ee00db2c4712735de9f31287a92d4b852",
-          "madgeSeconds": 1.371,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.845,
+          "cruiserSeconds": 0.3
         },
         {
           "commit": "5704c751370ebbdbb7d34587db0696277982274e",
-          "madgeSeconds": 1.245,
-          "cruiserSeconds": 0.5
+          "madgeSeconds": 0.811,
+          "cruiserSeconds": 0.3
         }
       ],
       "diffwatch": {
-        "tp": 65,
+        "tp": 76,
         "fp": 3,
         "fn": 2,
-        "precision": 0.9558823529411765,
-        "recall": 0.9701492537313433
+        "precision": 0.9620253164556962,
+        "recall": 0.9743589743589743
       },
       "madge": {
-        "tp": 47,
-        "fp": 137,
-        "fn": 20,
-        "precision": 0.2554347826086957,
-        "recall": 0.7014925373134329
+        "tp": 48,
+        "fp": 136,
+        "fn": 30,
+        "precision": 0.2608695652173913,
+        "recall": 0.6153846153846154
       },
       "cruiser": {
-        "tp": 47,
-        "fp": 141,
-        "fn": 20,
-        "precision": 0.25,
-        "recall": 0.7014925373134329
+        "tp": 48,
+        "fp": 140,
+        "fn": 30,
+        "precision": 0.2553191489361702,
+        "recall": 0.6153846153846154
       }
     }
   ],
-  "diffwatchUnjudged": 1096,
+  "diffwatchUnjudged": 40,
   "totals": {
     "diffwatch": {
-      "tp": 258,
-      "fp": 483,
-      "fn": 7,
-      "precision": 0.3481781376518219,
-      "recall": 0.9735849056603774
+      "tp": 323,
+      "fp": 81,
+      "fn": 86,
+      "precision": 0.7995049504950495,
+      "recall": 0.7897310513447433
     },
     "madge": {
-      "tp": 211,
-      "fp": 373,
-      "fn": 54,
-      "precision": 0.3613013698630137,
-      "recall": 0.7962264150943397
+      "tp": 221,
+      "fp": 394,
+      "fn": 188,
+      "precision": 0.359349593495935,
+      "recall": 0.5403422982885085
     },
     "cruiser": {
-      "tp": 211,
-      "fp": 377,
-      "fn": 54,
-      "precision": 0.358843537414966,
-      "recall": 0.7962264150943397
+      "tp": 221,
+      "fp": 398,
+      "fn": 188,
+      "precision": 0.3570274636510501,
+      "recall": 0.5403422982885085
     }
   }
 }

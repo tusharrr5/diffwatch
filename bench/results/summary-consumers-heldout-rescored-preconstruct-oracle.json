@@ -1,0 +1,74 @@
+{
+  "source": "consumers-heldout-rescored-preconstruct-oracle.json",
+  "oracleTier": "preconstruct-dev",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/frozen-dw/dist/cli.js",
+  "perRepo": [
+    {
+      "name": "trpc/trpc",
+      "commits": 10,
+      "tp": 545,
+      "fp": 6,
+      "fn": 12,
+      "unjudged": 0,
+      "precision": 0.9891107078039928,
+      "recall": 0.9784560143626571,
+      "coverage": 1
+    },
+    {
+      "name": "TanStack/query",
+      "commits": 10,
+      "tp": 215,
+      "fp": 24,
+      "fn": 5,
+      "unjudged": 0,
+      "precision": 0.899581589958159,
+      "recall": 0.9772727272727273,
+      "coverage": 1
+    },
+    {
+      "name": "statelyai/xstate",
+      "commits": 10,
+      "tp": 965,
+      "fp": 92,
+      "fn": 8,
+      "unjudged": 1,
+      "precision": 0.912961210974456,
+      "recall": 0.9917780061664954,
+      "coverage": 0.999054820415879
+    }
+  ],
+  "micro": {
+    "tp": 1725,
+    "fp": 122,
+    "fn": 25,
+    "unjudged": 1,
+    "precision": 0.9339469409853817,
+    "recall": 0.9857142857142858,
+    "coverage": 0.9994588744588745,
+    "precisionCI": [
+      0.8895326380842024,
+      0.9838403041825095
+    ],
+    "recallCI": [
+      0.9702048417132216,
+      0.9924337957124842
+    ]
+  },
+  "macro": {
+    "precision": 0.9338845029122025,
+    "recall": 0.9825022492672932,
+    "precisionCI": [
+      0.8917777648003025,
+      0.9711262017198091
+    ],
+    "recallCI": [
+      0.960145999802703,
+      0.9904545807261959
+    ]
+  },
+  "bounds": {
+    "allUnjudgedWrong": 0.9334415584415584,
+    "allUnjudgedRight": 0.933982683982684
+  },
+  "resamples": 2000
+}

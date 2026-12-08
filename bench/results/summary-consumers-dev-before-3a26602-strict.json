@@ -1,0 +1,74 @@
+{
+  "source": "consumers-dev-before-3a26602-strict.json",
+  "oracleTier": "strict",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/old-dw/dist/cli.js",
+  "perRepo": [
+    {
+      "name": "sindresorhus/ky",
+      "commits": 10,
+      "tp": 156,
+      "fp": 11,
+      "fn": 0,
+      "unjudged": 35,
+      "precision": 0.9341317365269461,
+      "recall": 1,
+      "coverage": 0.8267326732673267
+    },
+    {
+      "name": "colinhacks/zod",
+      "commits": 10,
+      "tp": 70,
+      "fp": 1481,
+      "fn": 68,
+      "unjudged": 0,
+      "precision": 0.04513217279174726,
+      "recall": 0.5072463768115942,
+      "coverage": 1
+    },
+    {
+      "name": "honojs/hono",
+      "commits": 10,
+      "tp": 76,
+      "fp": 3,
+      "fn": 2,
+      "unjudged": 5,
+      "precision": 0.9620253164556962,
+      "recall": 0.9743589743589743,
+      "coverage": 0.9404761904761905
+    }
+  ],
+  "micro": {
+    "tp": 302,
+    "fp": 1495,
+    "fn": 70,
+    "unjudged": 40,
+    "precision": 0.16805787423483584,
+    "recall": 0.8118279569892473,
+    "coverage": 0.9782253674469243,
+    "precisionCI": [
+      0.09658068386322735,
+      0.2550813008130081
+    ],
+    "recallCI": [
+      0.6623376623376623,
+      0.9276807980049875
+    ]
+  },
+  "macro": {
+    "precision": 0.6470964085914632,
+    "recall": 0.8272017837235229,
+    "precisionCI": [
+      0.6282948646793383,
+      0.6755421040533293
+    ],
+    "recallCI": [
+      0.7548690791409237,
+      0.9016548463356974
+    ]
+  },
+  "bounds": {
+    "allUnjudgedWrong": 0.16439847577572128,
+    "allUnjudgedRight": 0.18617310832879694
+  },
+  "resamples": 2000
+}

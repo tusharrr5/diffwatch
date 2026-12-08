@@ -2,55 +2,91 @@
 
 These are measured results for the questions in [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md). That file was committed before any result here (`b527427`), and the scripts were frozen before the held-out run (`a1da832`). Every change made after that is listed in its "Changes" section. Raw outputs are in `bench/results/`. Earlier measurements (32 labeled PRs, the 26-library packaging corpus, run time and memory) are in [benchmark.md](benchmark.md).
 
-Run on 2026-12-08: macOS, Node 24.11.1, TypeScript 6.0.2, madge 8.0.0, dependency-cruiser 18.9.0. Same input, same output: every tool here is deterministic.
+Run on 2026-12-08, re-scored on 2026-12-09: macOS, Node 24.11.1, TypeScript 6.0.2, madge 8.0.0, dependency-cruiser 18.9.0. Same input, same output: every tool here is deterministic.
 
 ## Q1. Consumer tracing against the `findReferences` oracle
 
-| Set | Repos | Commits | Findings scored | TP | FP | FN | Precision | Recall | Not judgeable |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Held-out** | trpc, TanStack/query, xstate | 30 | 232 | 1,230 | 7 | 18 | **0.994** | **0.986** | 611 |
-| Development | ky, zod, hono | 30 | 108 | 258 | 483 | 7 | 0.348 | 0.974 | 1,096 |
+**Updated 2026-12-09.** The oracle was fixed and extended (methodology changes 6 and 8), and every result below was re-scored with it. The numbers first published on 2026-12-08 are kept at the end of this section. **The first held-out set is no longer held out:** decision #64 and the oracle fixes were found on it. The fresh set `heldout2` (registered in the methodology before any run) is what can show how DiffWatch does on unseen code.
 
-**Per repository:**
+Each cell is precision / recall on the claims the oracle can judge, micro-averaged; brackets are 95% bootstrap intervals (commits resampled within each repo). **Coverage** is the share of DiffWatch's claims the oracle could judge; the rest are not dropped, see the bounds.
 
-| Repo | Set | Precision | Recall | FP | FN |
-|---|---|---:|---:|---:|---:|
-| trpc/trpc | held-out | 0.988 | 0.977 | 6 | 12 |
-| TanStack/query | held-out | 1.000 | 1.000 | 0 | 0 |
-| statelyai/xstate | held-out | 0.999 | 0.991 | 1 | 6 |
-| sindresorhus/ky | dev | 0.934 | 1.000 | 11 | 0 |
-| colinhacks/zod | dev | 0.073 | 0.881 | 469 | 5 |
-| honojs/hono | dev | 0.956 | 0.970 | 3 | 2 |
+### First held-out set (trpc, TanStack Query, xstate), 30 commits, 232 findings
+
+| DiffWatch build | Oracle tier | Precision | Recall | Coverage | Precision if unjudged all wrong / all right |
+|---|---|---|---|---:|---|
+| frozen `a1da832` | strict | **0.979** [0.958, 0.990] | **0.984** [0.968, 0.992] | 79.6% | 0.779 / 0.983 |
+| frozen `a1da832` | preconstruct-dev | 0.934 [0.890, 0.984] | 0.986 [0.970, 0.992] | 99.9% | 0.933 / 0.934 |
+| current (`c7c0ac0`, not held out) | strict | 0.987 [0.973, 0.995] | 0.990 [0.973, 0.997] | 79.6% | 0.785 / 0.990 |
+| current (`c7c0ac0`, not held out) | preconstruct-dev | 0.940 [0.895, 0.990] | 0.990 [0.975, 0.997] | 99.9% | 0.940 / 0.940 |
+
+Macro averages (mean of the three repos), frozen build, strict: precision 0.962 [0.925, 0.976], recall 0.982 [0.960, 0.991].
+
+**Per repository, frozen build:**
+
+| Repo | Strict: P / R, coverage | preconstruct-dev: P / R, coverage |
+|---|---|---|
+| trpc/trpc | 0.989 / 0.978, 100% | same (no preconstruct) |
+| TanStack/query | 0.900 / 0.977, 100% | same (no preconstruct) |
+| statelyai/xstate | 0.999 / 0.991, **64.4%** | 0.913 / 0.992, 99.9% |
+
+### Development set (ky, zod, hono), 30 commits, 112 findings, current build
+
+| Repo | Precision | Recall | Coverage | Confirmed-only precision | Confirmed-tests variant: P / R |
+|---|---:|---:|---:|---:|---|
+| sindresorhus/ky | 0.934 | 1.000 | 82.7% | 0.934 | 0.912 / 1.000 |
+| colinhacks/zod | 0.576 | **0.520** | 100% | 0.989 | 0.723 / 1.000 |
+| honojs/hono | 0.962 | 0.974 | 94.0% | 0.962 | 0.962 / 0.974 |
+| **All (micro)** | 0.800 [0.703, 0.852] | 0.790 [0.656, 0.899] | 91.0% | 0.956 | 0.827 / 0.995 |
+
+**Namespace analysis, before and after (decisions #65, #66), same oracle:** the build just before it (`3a26602`) against the current one, both scored with the strict oracle on the dev set.
+
+| Repo | Before: P / R, FP | After: P / R, FP |
+|---|---|---|
+| colinhacks/zod | 0.045 / 0.507, 1,481 FP (1,393 `whole-module`) | 0.576 / 0.520, 67 FP (66 `whole-module`) |
+| sindresorhus/ky | 0.934 / 1.000 | unchanged |
+| honojs/hono | 0.962 / 0.974 | unchanged |
+| **All (micro)** | 0.168 [0.097, 0.255] / 0.812 | **0.800** [0.703, 0.852] / 0.790 |
+
+Zod's TPs rose from 70 to 91: findings that cascade suppression (decision #41) used to hide are now reported. The before build has 108 findings, the after build 112. Measured on the dev set, where the change was developed, so this is not a held-out gain.
 
 ### Reading these numbers honestly
 
-- **"Not judgeable" is large.** These are DiffWatch consumers reached through an import between workspace packages (`import … from '@tanstack/query-core'` inside the TanStack monorepo). DiffWatch follows them through the package's `package.json` (decision #39). The oracle uses TypeScript alone, with no `node_modules`, so it can't. They are counted as neither right nor wrong. **On the held-out set they are 611 of 1,848 DiffWatch claims (33%)**, and the precision above says nothing about them.
-- **Zod's precision of 0.073 is real, and has one cause.** All 469 false positives are labeled `whole-module`. Zod's files take the module as a namespace (`export * as core from './core/index.js'`, then `import * as z from 'zod'`). DiffWatch lists every such file as a consumer, because a namespace *can* reach any name in it. Most never use the changed one. This is a deliberate over-approximation: a namespace object can be passed around and used anywhere, which a name check can't see. But it costs a lot of precision on namespace-heavy code. It is the main precision weakness this benchmark found. See "What to improve" below.
-- **Re-exports in files that also have code:** `re-export-in-file-with-code`, 13 dev FPs and 7 held-out. Ky's `source/index.ts` re-exports types and also defines `ky`. DiffWatch counts the re-export as a use (src/graph/consumers.ts); the oracle doesn't count re-exports. This is a difference in definition, not a resolution error.
-- **Misses (FN):**
-  - **Tests counted only as whole-module** (`listed-as-whole-module-test`, 17 held-out and 7 dev). DiffWatch does list these tests, but as taking the whole module (`await import('../../index.js')`, then `z.compile(...)`). Q1 counts only tests that import the export by name, so they score as misses. They are still in the report, ranked lower.
-  - **One true miss** in xstate (`not-listed`): a type-level `import('../src').AnyStateConfig` inside a type. DiffWatch's graph reads `import()` calls, but not `import()` *types*. It is a real gap, listed below.
-- **One DiffWatch bug was found and fixed on the development set** (decision #63). A test that imports the export by name *and* loads the module with `import()` was ranked as namespace-only. Ky's dev recall went from 0.987 to 1.000. That fix was made before the held-out run.
+- **The oracle's reach changed the picture more than DiffWatch did.** Fixing the oracle (directory imports, workspace packages, a shadowing test fixture) turned 234 unjudged held-out claims into judged ones. TanStack Query's precision went from 1.000 on 80 judged claims to 0.900 on 239: the claims that used to be invisible were less precise than the visible ones. **A precision measured on two thirds of the claims was not a good estimate of the whole.**
+- **xstate is still only 64% covered by the strict oracle.** Its packages publish only build output (`dist/`), which isn't in git, so plain TypeScript can't follow `import … from 'xstate'`. The `preconstruct-dev` tier writes the redirect files xstate's own build tool writes, and then covers 99.9%. Its 285 newly judged TPs and 91 FPs are all on that one repo. Both tiers are shown; neither replaces the other.
+- **What the false positives are.** On every set, nearly all FPs are of two kinds: (1) `whole-module` claims, where a file takes the module as a namespace and DiffWatch can't show it uses this export (it says so in the report: "may use it: takes the whole module"); (2) re-exports in files that also have code, which DiffWatch counts as a use and the oracle doesn't (a definition difference). **Confirmed-only precision**, which drops the claims DiffWatch itself marks as not confirmed, is 0.956 on the dev set and 0.987 on the current-build held-out set.
+- **Zod's recall of 0.520 is a definition, not a tracing gap.** All 84 zod misses are tests DiffWatch lists, reached as `z.<name>` with the use confirmed. Q1 counts a test only if it imports the export by name (decision #6). Counting tests that take the module themselves and use the export (the confirmed-tests variant, methodology change 9) gives zod recall 1.000, at precision 0.723. Whether the report should rank those tests as naming the export is Tushar's call, because it changes an expected report.
+- **One real miss in the preconstruct tier:** an xstate type-check fixture imports `../../packages/core/dist/xstate.cjs.mjs` by relative path. DiffWatch doesn't follow paths into build output, by design; only the tier that writes that file can see the import.
+
+### First published numbers (2026-12-08, old oracle), kept for the record
+
+| Set | Commits | Findings | TP | FP | FN | Precision | Recall | Not judgeable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Held-out, frozen build | 30 | 232 | 1,230 | 7 | 18 | 0.994 | 0.986 | 611 |
+| Development, build before #65/#66 | 30 | 108 | 258 | 483 | 7 | 0.348 | 0.974 | 1,096 |
+
+Two oracle bugs inflated or hid parts of these: the merged-declaration bug (change 6) and the resolution gaps (change 8). Re-scoring the same frozen build with only change 6 gave identical held-out numbers.
 
 ## Q2. File-level tools on the same question
 
-For each finding, madge and dependency-cruiser answer "who imports the origin file?". The answers are scored against the same oracle set. For DiffWatch, claims the oracle can't judge are left out, as in Q1.
+For each finding, madge and dependency-cruiser answer "who imports the origin file?". The answers are scored against the same oracle set. For DiffWatch, claims the oracle can't judge are left out, as in Q1. **Re-scored 2026-12-09 with the strict oracle** (methodology change 8); the held-out rows use the frozen DiffWatch build, the dev rows the current one.
 
 | Set | Tool | TP | FP | FN | Precision | Recall |
 |---|---|---:|---:|---:|---:|---:|
-| **Held-out** | **DiffWatch** | 1,230 | 7 | 18 | **0.994** | **0.986** |
-| Held-out | madge 8.0.0 | 484 | 5,779 | 764 | 0.077 | 0.388 |
-| Held-out | dependency-cruiser 18.9.0 | 498 | 5,807 | 750 | 0.079 | 0.399 |
-| Development | DiffWatch | 258 | 483 | 7 | 0.348 | 0.974 |
-| Development | madge 8.0.0 | 211 | 373 | 54 | 0.361 | 0.796 |
-| Development | dependency-cruiser 18.9.0 | 211 | 377 | 54 | 0.359 | 0.796 |
+| **Held-out** | **DiffWatch** (frozen `a1da832`) | 1,440 | 31 | 23 | **0.979** | **0.984** |
+| Held-out | madge 8.0.0 | 490 | 5,773 | 973 | 0.078 | 0.335 |
+| Held-out | dependency-cruiser 18.9.0 | 504 | 5,801 | 959 | 0.080 | 0.344 |
+| Development | DiffWatch (current) | 323 | 81 | 86 | 0.800 | 0.790 |
+| Development | madge 8.0.0 | 221 | 394 | 188 | 0.359 | 0.540 |
+| Development | dependency-cruiser 18.9.0 | 221 | 398 | 188 | 0.357 | 0.540 |
+
+DiffWatch leaves out 377 held-out claims and 40 dev claims the oracle can't judge; the file-level tools' answers are all scored.
 
 **Why the file-level tools fall short:**
 - **Low recall:** they list only the files that import the origin file *directly*. Barrels sit between most exports and their users, so the real consumers import the barrel, not the origin file.
 - **Low precision:** every importer of the file is listed, whether or not it uses the changed export.
 - **Not judged:** whether they could do better with transitive closure. That would raise their recall but lower their precision further. Only their direct answer was measured.
 
-**On Zod (dev), DiffWatch's precision is no better than madge's** (0.073 against 0.215, per repo). This is the namespace over-approximation again: there, DiffWatch is no more precise than a file-level tool.
+**Zod (dev), per repo:** DiffWatch 0.576 / 0.520, madge 0.229 / 0.229. On 2026-12-08, before the namespace analysis and with the old oracle, DiffWatch was no more precise than madge on zod; it now is, by a wide margin.
 
 ## Q4. Test quality: mutation testing (StrykerJS 10.1.1)
 
@@ -85,6 +121,28 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 **Note:** the full run measured the code at `b527427`, before decisions #63 and #64 changed `consumers.ts` and `buildGraph.ts` slightly. The re-run measured the current code.
 
+## Resource use: heap limit against process memory (A13 review, 2026-12-09)
+
+`--max-memory` sets the analysis worker's V8 heap limit (`maxOldGenerationSizeMb`, decision #61). Peak process memory (RSS) was measured with `/usr/bin/time -l` on benchmark commits (macOS, Node 24.11.1, built CLI). Times were taken while a benchmark ran in the background, so they are upper bounds.
+
+| Repo, commit | Heap limit | Outcome | Peak RSS | Time |
+|---|---:|---|---:|---:|
+| TanStack/query `a1e24973` | 4,096 MB (default) | complete | 1,162 MB | 5.7 s |
+| TanStack/query `a1e24973` | 800 MB | complete | 1,073 MB | |
+| TanStack/query `a1e24973` | 400 MB | stopped, exit 3 | 664 MB | |
+| TanStack/query `a1e24973` | 200 MB | stopped, exit 3 | 502 MB | |
+| statelyai/xstate `36ae907b` | 4,096 MB (default) | complete | 1,315 MB | 9.1 s |
+| statelyai/xstate `36ae907b` | 300 MB | stopped, exit 3 | 575 MB | 2.0 s |
+| trpc/trpc `d45d5527` | 4,096 MB (default) | complete | 990 MB | 3.9 s |
+| trpc/trpc `d45d5527` | 300 MB | stopped, exit 3 | 585 MB | 2.1 s |
+
+**What this shows:**
+- **The limit works as a heap limit:** a run that needs more is stopped and reports itself incomplete (exit 3), as `test/limits.test.ts` checks.
+- **It is not a process limit.** Peak RSS was 270 to 300 MB above the heap limit whenever the limit was hit. That is the main thread, the worker's own baseline (a second V8 isolate with its code), and memory outside the V8 heap (buffers for `git` output). The CLI help and the README now say so.
+- **For the hosted App (Phase 2b),** a worker thread is not enough isolation: it shares the process with the server, and its memory outside the heap is not limited. Each analysis will run in its own child process, killed by the parent on timeout, under an operating-system memory limit (a container's cgroup) set about 400 MB above the heap limit. A crash or an out-of-memory kill then ends one job, not the server.
+
+**Not measured:** a GitHub-hosted runner (7 GB), Linux RSS (it may differ from macOS), and repos larger than xstate.
+
 ## Not measured
 
 - **`vitest related`:** not run, because it loads the target repo's config (methodology).
@@ -93,8 +151,10 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 ## What to improve (found by this benchmark)
 
-1. **Namespace precision:** for `import * as z`, check whether the file accesses `z.<name>` or `z.<ns>.<name>`. Keep the file as a consumer when the namespace object escapes (passed, spread, indexed with a non-literal). Expected effect: most of Zod's 469 FPs.
-2. **`import()` types:** read `ImportTypeNode` (`import('./x').Name`) as an edge that names `Name`. This is xstate's only true miss.
-3. **Whole-module tests:** a test that destructures a dynamic import (`const { jsx } = await import('./index')`) names the export. It could count as importing it by name.
+1. **Namespace precision:** done (decisions #65, #66); zod's FPs went from 1,481 to 67 with the same oracle. Measured on dev only.
+2. **`import()` types:** done (decision #64).
+3. **Tests that use the export through a namespace** (`z.name`, confirmed) could rank as naming it. On dev, that turns zod's recall from 0.520 into 1.000 (methodology change 9). Waiting for Tushar: it changes `fixtures/expected/test-name-match.json`.
+4. **Re-exports in files that also have code** (19 held-out FPs): DiffWatch counts `export { x } from` there as a use. A definition question first, then possibly a change.
+5. **`whole-module` claims** remain the main FP source wherever the namespace escapes (91 in xstate under the preconstruct tier, 66 in zod). They are labelled "may use it" in the report.
 
 Any of these, once made, is measured on a **new** held-out set. These held-out numbers stay as they are.
