@@ -80,6 +80,24 @@ describe('findDirectImporters', () => {
     expect(findDirectImporters(g, 'a.ts', 'x').map((r) => r.file)).toEqual(['c.ts', 'd.ts']);
   });
 
+  it('a file that imports the name AND loads the whole module is not "namespace only"', () => {
+    // Found by the consumer benchmark on ky's test/retry.ts: `import ky from '../source/index.js'`
+    // plus a later `await import('../source/index.js')`. Both edges give the same path, so which
+    // one was kept depended on edge order, and the by-name import could be lost.
+    const g = buildGraph(snapshotOf({
+      'a.ts': 'export const x = 1;',
+      'dynamic-first.ts': "async function f() { await import('./a'); }\nimport { x } from './a'; x;",
+      'static-first.ts': "import { x } from './a'; x;\nasync function f() { await import('./a'); }",
+      'only-dynamic.ts': "async function f() { const m = await import('./a'); m.x; }",
+    }));
+    const reaches = findDirectImporters(g, 'a.ts', 'x');
+    expect(reaches.map((r) => [r.file, r.viaNamespace])).toEqual([
+      ['dynamic-first.ts', false],
+      ['only-dynamic.ts', true],
+      ['static-first.ts', false],
+    ]);
+  });
+
   it('follows an `export { x }` of an imported x under its new name (decision #44)', () => {
     const g = buildGraph(snapshotOf({
       'base.ts': 'export const jsx = 1;',

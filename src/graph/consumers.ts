@@ -46,7 +46,10 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
       // An `export { x }` of an imported `x` isn't a second use: its import edge already is one.
       if (!isBarrel && edge.localReExport !== true) {
         const current = best.get(edge.importer);
-        if (isBetterPath(path, current?.path)) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
+        // One file can reach the export twice with the same path: `import { x } from './a'` and a
+        // later `import('./a')`. Keep the by-name edge then, whichever came first (decision #63).
+        const sameButByName = current !== undefined && current.viaNamespace === true && !viaNamespace && pathKey(path) === pathKey(current.path);
+        if (isBetterPath(path, current?.path) || sameButByName) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
       }
       // Re-exports make the export visible under a (maybe new) name in another file: keep walking.
       // A state is revisited only when a better path to it is found, so cycles can't loop forever.

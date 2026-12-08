@@ -479,3 +479,19 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **Why the expected reports didn't change:** the field is optional and absent when no limit is hit.
 - **What is not limited separately:** graph traversal and dependency depth. The walk visits each file at most once (a visited set), so it is bounded by the file-count limit, and the timeout covers the rest.
 - **Revisit if:** GitHub-hosted runners (7 GB for private repos) run out of memory below the 4 GB heap cap; or users want partial results after a timeout, which would need the stages to report as they go.
+
+### 62. Benchmark-only tools live in their own package (`bench/tools/`), not in the root `devDependencies`
+
+- **Decision:** StrykerJS (`@stryker-mutator/core` and `vitest-runner` 10.1.1), madge 8.0.0 and dependency-cruiser 18.9.0 are pinned to exact versions in `bench/tools/package.json`, which has its own lockfile. They are installed with `pnpm --dir bench/tools install --ignore-scripts`. The root `package.json` doesn't change. The consumer-tracing oracle (`bench/consumers.mjs`) uses only the root `typescript` devDependency.
+- **Why:**
+  - **Install cost:** the GitHub Action installs the root package on every PR it analyzes. A cold install measured 51 packages in 0.9 s without these tools, and 353 packages in 2.3 s with them. Every user would pay that for tools only the benchmark uses.
+  - **Exposure:** their transitive dependencies carry 6 moderate advisories (qs, minimatch) from `pnpm audit`. None of them run in the Action or the CLI. Kept apart, they never reach a user's runner, and `pnpm audit` at the root stays clean.
+  - **Fixed versions:** a benchmark number has to be reproducible. Exact versions and a lockfile make "madge said X" mean the same thing next month.
+- **Advisories accepted:** they are dev-only, behind a separate install, and the benchmark runs only on Tushar's machine on public repos.
+- **Revisit if:** a tool's advisory reaches something the benchmark feeds untrusted input to (for example a parser of the analyzed repo's files), or the benchmark moves into CI. Then update or replace that tool first.
+
+### 63. When one file reaches an export twice with the same path, the by-name edge wins
+
+- **Decision:** in `findDirectImporters`, a file can reach the export through two edges that give an identical path. For example, `import { x } from './a'` and a later `await import('./a')` both end in the same step. The reach that names the export replaces the one that takes the whole module. Otherwise the first path found is kept, as before.
+- **Why:** this was found by the consumer benchmark's development set (docs/BENCHMARK_METHODOLOGY.md, Q1). ky's `test/retry.ts` does `import ky from '../source/index.js'`, and also `await import('../source/index.js')` in two tests. Edge order decided which reach was kept, so a test that imports `ky` by name was ranked as "namespace only" (decision #40). Ranking must not depend on statement order.
+- **Revisit if:** reaches keep every path instead of the best one. Then `importsChangedName` can be "any by-name reach" directly.
