@@ -125,6 +125,29 @@ describe('build output -> source guesses found by the packaging corpus', () => {
     // Not named after the package: stays unmapped rather than guessing src/index.ts.
     expect(map({ name: 'srv', main: './build/server.cjs' }, ['src/index.ts'])).toEqual({ '.': '' });
   });
+
+  it('Z1: a subpath never collapses onto the root index by dropping a folder that is not a build folder (date-fns tz)', () => {
+    // Found by checking mappings, not counts: `./date` mapped to the package's own src/index.ts (audit A2).
+    const tz = { exports: { '.': './src/index.ts', './date': './date/index.ts' } };
+    expect(map(tz, ['src/index.ts'])).toEqual({ '.': 'src/index.ts', './date': '' });
+    // Build folders may still be dropped, at any depth they were before.
+    expect(map({ exports: { '.': './dist/index.js', './x': './dist/esm/x.js' } }, ['src/index.ts', 'src/x.ts'])).toEqual({ '.': 'src/index.ts', './x': 'src/x.ts' });
+  });
+
+  it('Z2: a target is tried under src/ with its folders kept, and a .ts target may be JS with a hand-written .d.ts (date-fns tz)', () => {
+    const tz = { exports: { '.': './src/index.ts', './date': './date/index.ts', './date/mini': './date/mini.ts' } };
+    const files = ['src/index.ts', 'src/date/index.js', 'src/date/index.d.ts', 'src/date/mini.js', 'src/date/mini.d.ts'];
+    expect(map(tz, files)).toEqual({ '.': 'src/index.ts', './date': 'src/date/index.js', './date/mini': 'src/date/mini.js' });
+    // A real .ts source still wins over a .js beside it.
+    expect(map({ exports: { './a': './a/b.ts' } }, ['src/a/b.ts', 'src/a/b.js'])).toEqual({ './a': 'src/a/b.ts' });
+  });
+
+  it('Z3: a target starting with ../ is read from the folder it points into (redux-toolkit shim package.json)', () => {
+    const shim = { name: '@reduxjs/toolkit-query', main: '../dist/query/cjs/index.js', types: './../dist/query/index.d.ts' };
+    expect(map(shim, ['packages/toolkit/src/query/index.ts'], 'packages/toolkit/query')).toEqual({ '.': 'packages/toolkit/src/query/index.ts' });
+    // Never above the repo root.
+    expect(map({ types: './../../x.d.ts' }, ['x.ts'], 'a')).toEqual({ '.': '' });
+  });
 });
 
 describe('packageOf', () => {

@@ -283,11 +283,29 @@ function subpathTargets(json: Record<string, unknown>): Map<string, string[]> {
  * Last, a bundle named after its package (`dist/compiler-sfc.cjs.js`) is `src/index` (decision #50).
  */
 function toSourceFile(dir: string, target: string, code: Set<string>, packageNames: string[] = []): string | undefined {
-  for (const guess of sourceGuesses(target, packageNames)) {
-    const candidate = posix.join(dir, guess);
+  const from = rebased(dir, target);
+  if (from === undefined) return undefined;
+  for (const guess of sourceGuesses(from.target, packageNames)) {
+    const candidate = posix.join(from.dir, guess);
     if (code.has(candidate)) return candidate;
   }
   return undefined;
+}
+
+/**
+ * A target that starts with `../` (a shim package.json pointing into its parent's `dist/`, as in
+ * redux-toolkit) is guessed from the folder it points into, as if that folder had named it.
+ * Nothing above the repo root: such a target is unmappable (audit finding A9).
+ */
+function rebased(dir: string, target: string): { dir: string; target: string } | undefined {
+  let folder = dir;
+  let rest = posix.normalize(target);
+  while (rest.startsWith('../')) {
+    if (folder === '') return undefined;
+    folder = posix.dirname(folder) === '.' ? '' : posix.dirname(folder);
+    rest = rest.slice(3);
+  }
+  return { dir: folder, target: rest };
 }
 
 /** Folders a build tool writes into, below the first one: these may be dropped too. */
@@ -320,8 +338,14 @@ function placedGuesses(target: string): { literal: string[]; dropped: string[] }
   const file = folders.pop()!;
   const at = (place: string) => fileGuesses(file).map((name) => (place === '' ? name : `${place}/${name}`));
   const places: string[] = [];
+  // `date/mini.ts` -> `src/date/mini.ts`: a folder that isn't build output is part of the name.
+  if (folders.length > 0 && !BUILD_FOLDERS.has(folders[0]!)) {
+    places.push(posix.join('src', ...folders), posix.join('source', ...folders));
+  }
+  // Only build folders are dropped. Dropping any other first folder could land a subpath on a
+  // different file, e.g. `./date` on the package's own `src/index.ts` (audit finding A2).
   for (let drop = 1; drop <= folders.length; drop++) {
-    if (drop > 1 && !BUILD_FOLDERS.has(folders[drop - 1]!)) break;
+    if (!BUILD_FOLDERS.has(folders[drop - 1]!)) break;
     const rest = folders.slice(drop).join('/');
     places.push(rest, posix.join('src', rest), posix.join('source', rest));
   }
@@ -361,6 +385,9 @@ function withoutFormatWords(stem: string): string {
 function sourceEndings(extension: string): string[] {
   const declaration = /^\.d\.([cm]?)ts$/.exec(extension);
   if (declaration) return [...new Set([`.${declaration[1]}ts`, '.ts', '.tsx', extension])];
+  // A target naming a `.ts` file may be JS source with a hand-written `.d.ts` (date-fns tz); the `.ts` wins.
+  const typescript = /^\.([cm]?)ts(x?)$/.exec(extension);
+  if (typescript) return [...new Set([extension, `.${typescript[1]}js${typescript[2]}`, '.js'])];
   const output = /^\.([cm]?)js$/.exec(extension);
   if (output) return [...new Set([extension, `.${output[1]}ts`, '.ts', '.tsx', '.jsx'])];
   return extension === '' ? [''] : [extension];

@@ -434,3 +434,12 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **Inside a span** GitHub shows HTML, links and mentions as text, so a span that can't be closed early is enough.
   - **No expected file changed:** ordinary text still gets single backticks, so all 29 expected reports are unchanged.
 - **Revisit if:** reports gain Markdown that isn't a code span (tables, links built from repo text), which would need their own escaping.
+
+### 58. Entry-point guesses drop only build folders, keep other folders under `src/`, and follow `../`
+
+- **Decision:** Three changes to the build-output → source guesses (decisions #34, #49):
+  1. A target's first folder is dropped only if it is a build folder (`dist`, `lib`, `esm`, …), like the deeper ones already were.
+  2. A target whose first folder isn't a build folder is also tried under `src/` and `source/` with every folder kept (`date/mini.ts` → `src/date/mini.ts`).
+  3. A `.ts` target may come from `.js` (JS with a hand-written `.d.ts`), and a target starting with `../` is guessed from the folder it points into, never above the repo root.
+- **Why:** Checking mappings by hand, not just counting them, found `@date-fns/tz` `./date` mapped to the package's root `src/index.ts`. Dropping a non-build folder from a target can move a subpath onto a different file. A missing mapping makes DiffWatch say "unknown"; a wrong one makes it confidently wrong, so the stricter rule is worth it. Measured on all 1,488 corpus mappings: the stricter rule lost none, and the three changes fixed 1 wrong mapping and 7 missing ones (docs/benchmark.md, third run).
+- **Revisit if:** a library publishes from an output folder whose name is not in `BUILD_FOLDERS`; add the name there, with a corpus run.
