@@ -88,10 +88,14 @@ export function gitHubApi(target: GitHubTarget, fetchImpl: typeof fetch = fetch,
       }
     },
     async createComment(body: string) {
-      await call('POST', `/issues/${target.pullNumber}/comments`, { body });
+      const created = (await call('POST', `/issues/${target.pullNumber}/comments`, { body })) as { id: number };
+      return created.id;
     },
     async updateComment(id: number, body: string) {
       await call('PATCH', `/issues/comments/${id}`, { body });
+    },
+    async deleteComment(id: number) {
+      await call('DELETE', `/issues/comments/${id}`);
     },
     async pullHeadSha() {
       const pull = (await call('GET', `/pulls/${target.pullNumber}`)) as { head: { sha: string } };

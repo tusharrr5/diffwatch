@@ -29,8 +29,11 @@ export type IssueComment = { id: number; body?: string | null; user?: { type?: s
 export type GitHubApi = {
   createCheckRun(request: CheckRunRequest): Promise<void>;
   listComments(): Promise<IssueComment[]>;
-  createComment(body: string): Promise<void>;
+  /** Returns the new comment's id. */
+  createComment(body: string): Promise<number>;
   updateComment(id: number, body: string): Promise<void>;
+  /** Only ever called on a comment this Action created (see `publish`). */
+  deleteComment(id: number): Promise<void>;
   /** The PR's head commit now, which may be newer than the one this run analyzed. */
   pullHeadSha(): Promise<string>;
 };
@@ -92,8 +95,10 @@ export function commentBody(reportText: string, headSha: string): string {
  * Our earlier comment: the first one written by a bot that starts with the marker. A person
  * quoting the marker isn't a bot, so their comment is never overwritten.
  */
+/** The oldest comment this Action wrote: a bot's, starting with the marker. GitHub ids only grow. */
 export function findOwnComment(comments: IssueComment[]): number | undefined {
-  return comments.find((comment) => comment.user?.type === 'Bot' && (comment.body ?? '').startsWith(MARKER))?.id;
+  const own = comments.filter((comment) => comment.user?.type === 'Bot' && (comment.body ?? '').startsWith(MARKER)).map((c) => c.id);
+  return own.length === 0 ? undefined : Math.min(...own);
 }
 
 /** Cuts at the last line break that fits, so Markdown isn't broken mid-line. */
@@ -122,17 +127,28 @@ export async function publish(report: Report, reportText: string, context: Publi
     // A Check Run belongs to one commit, so posting it is always right. The comment is shared by
     // every push: if a newer commit exists, its own run owns the comment, and this older report
     // must not overwrite it, even if this run finishes last (audit finding A5).
-    if ((await api.pullHeadSha()) !== context.headSha) return { checkRun, comment: 'stale', warnings };
     // Links only in the comment: the Check Run and the CLI keep the plain report.
     const linked = formatText(report, { afterHeading: (finding) => feedbackLine(finding, context.source) });
     const body = commentBody(linked, context.headSha);
     const existing = findOwnComment(await api.listComments());
-    if (existing === undefined) {
-      await api.createComment(body);
-      return { checkRun, comment: 'created', warnings };
+    // The head is read last, right before the write: GitHub has no conditional write for comments,
+    // so the window in which a newer push can slip in is this one request (decision #68).
+    if ((await api.pullHeadSha()) !== context.headSha) return { checkRun, comment: 'stale', warnings };
+    if (existing !== undefined) {
+      await api.updateComment(existing, body);
+      return { checkRun, comment: 'updated', warnings };
     }
-    await api.updateComment(existing, body);
-    return { checkRun, comment: 'updated', warnings };
+    const created = await api.createComment(body);
+    // Two runs on the same commit (a re-run, two events) can both find no comment and both create
+    // one. The oldest wins: a run whose new comment isn't the oldest deletes its own and updates
+    // the oldest, so the PR ends with one comment whichever run finishes last.
+    const oldest = findOwnComment(await api.listComments());
+    if (oldest !== undefined && oldest !== created && oldest < created) {
+      await api.deleteComment(created);
+      await api.updateComment(oldest, body);
+      return { checkRun, comment: 'updated', warnings };
+    }
+    return { checkRun, comment: 'created', warnings };
   } catch (error) {
     if (!isMissingPermission(error)) throw error;
     warnings.push(`Could not post the PR comment (${error.status}: ${error.body.slice(0, 200)}). Give the workflow \`pull-requests: write\`.`);

@@ -20,9 +20,15 @@ function report(breaking: number, possiblyBreaking = 0, nonBreaking = 0): Report
   };
 }
 
-/** Records every call, and serves a fixed list of existing comments. */
-function fakeApi(existing: { id: number; body: string; user: { type: string } }[] = [], prHead = 'def5678') {
+type Comment = { id: number; body: string; user: { type: string } };
+
+/**
+ * Records every call. `existing` is what every list returns, unless `laterLists` is given: then the
+ * first list returns `existing` and each later one the next entry (another run's comment appearing).
+ */
+function fakeApi(existing: Comment[] = [], prHead = 'def5678', laterLists: Comment[][] = []) {
   const calls: string[] = [];
+  let lists = 0;
   const api: GitHubApi = {
     async pullHeadSha() {
       calls.push('head');
@@ -33,13 +39,18 @@ function fakeApi(existing: { id: number; body: string; user: { type: string } }[
     },
     async listComments() {
       calls.push('list');
-      return existing;
+      lists++;
+      return lists === 1 || laterLists.length === 0 ? existing : laterLists[Math.min(lists - 2, laterLists.length - 1)]!;
     },
     async createComment(body) {
       calls.push(`create ${body.startsWith(MARKER)}`);
+      return 99;
     },
     async updateComment(id, body) {
       calls.push(`update ${id} ${body.startsWith(MARKER)}`);
+    },
+    async deleteComment(id) {
+      calls.push(`delete ${id}`);
     },
   };
   return { api, calls };
@@ -109,13 +120,13 @@ describe('publish', () => {
   it('first push: creates the Check Run and a new comment', async () => {
     const { api, calls } = fakeApi();
     expect(await publish(report(1), '# r', context, api)).toEqual({ checkRun: true, comment: 'created', warnings: [] });
-    expect(calls).toEqual(['check-run neutral 1 breaking · 0 possibly breaking · 0 non-breaking', 'head', 'list', 'create true']);
+    expect(calls).toEqual(['check-run neutral 1 breaking · 0 possibly breaking · 0 non-breaking', 'list', 'head', 'create true', 'list']);
   });
 
   it('later pushes: updates the same comment in place instead of adding one', async () => {
     const { api, calls } = fakeApi([{ id: 42, body: `${MARKER}\nold`, user: { type: 'Bot' } }]);
     expect(await publish(report(0), '# r', context, api)).toEqual({ checkRun: true, comment: 'updated', warnings: [] });
-    expect(calls).toEqual(['check-run success 0 breaking · 0 possibly breaking · 0 non-breaking', 'head', 'list', 'update 42 true']);
+    expect(calls).toEqual(['check-run success 0 breaking · 0 possibly breaking · 0 non-breaking', 'list', 'head', 'update 42 true']);
   });
 
   it('fork PR (read-only token): posts nothing', async () => {
@@ -128,7 +139,37 @@ describe('publish', () => {
     const { api, calls } = fakeApi([{ id: 42, body: `${MARKER}\nnewer`, user: { type: 'Bot' } }], 'fff9999');
     const result = await publish(report(1), '# r', context, api);
     expect(result.comment).toBe('stale');
-    expect(calls).toEqual(['check-run neutral 1 breaking · 0 possibly breaking · 0 non-breaking', 'head']);
+    expect(calls).toEqual(['check-run neutral 1 breaking · 0 possibly breaking · 0 non-breaking', 'list', 'head']);
+  });
+
+  // M3 / TOCTOU: the head is read after the slow list, right before the write, so the window in
+  // which a newer push can slip between check and write is a single request.
+  it('reads the PR head after listing comments, immediately before writing', async () => {
+    const { api, calls } = fakeApi([{ id: 42, body: `${MARKER}\nold`, user: { type: 'Bot' } }]);
+    await publish(report(0), '# r', context, api);
+    expect(calls.slice(1)).toEqual(['list', 'head', 'update 42 true']);
+  });
+
+  it('two runs created a comment at the same time: keeps the oldest, deletes its own new one', async () => {
+    const own = (id: number) => ({ id, body: `${MARKER}\nsame commit`, user: { type: 'Bot' } });
+    const { api, calls } = fakeApi([], 'def5678', [[own(7), own(99)]]);
+    expect(await publish(report(1), '# r', context, api)).toMatchObject({ comment: 'updated' });
+    expect(calls.slice(1)).toEqual(['list', 'head', 'create true', 'list', 'delete 99', 'update 7 true']);
+  });
+
+  it('two runs created a comment at the same time, and ours is the oldest: keeps ours, deletes nothing', async () => {
+    const own = (id: number) => ({ id, body: `${MARKER}\nsame commit`, user: { type: 'Bot' } });
+    const { api, calls } = fakeApi([], 'def5678', [[own(99), own(120)]]);
+    expect(await publish(report(1), '# r', context, api)).toMatchObject({ comment: 'created' });
+    expect(calls.slice(1)).toEqual(['list', 'head', 'create true', 'list']);
+  });
+
+  it('never deletes a comment that is not its own, even one with the marker written by a person', async () => {
+    const person = { id: 5, body: `${MARKER}\nquoted by a person`, user: { type: 'User' } };
+    const { api, calls } = fakeApi([], 'def5678', [[person, { id: 99, body: `${MARKER}\nours`, user: { type: 'Bot' } }]]);
+    expect(await publish(report(1), '# r', context, api)).toMatchObject({ comment: 'created' });
+    expect(calls).not.toContain('delete 99');
+    expect(calls).not.toContain('delete 5');
   });
 
   it('no permission for the Check Run (e.g. a Dependabot PR): warns and still posts the comment', async () => {
@@ -139,7 +180,7 @@ describe('publish', () => {
     const result = await publish(report(1), '# r', context, api);
     expect(result).toMatchObject({ checkRun: false, comment: 'created' });
     expect(result.warnings.join()).toMatch(/Check Run.*403.*checks: write/);
-    expect(calls).toEqual(['head', 'list', 'create true']);
+    expect(calls).toEqual(['list', 'head', 'create true', 'list']);
   });
 
   it('no permission for the comment: warns, keeps the Check Run', async () => {
@@ -199,6 +240,18 @@ describe('gitHubApi (fetch faked)', () => {
     ]);
   });
 
+  it('creates a comment and returns its id; deletes by comment id', async () => {
+    const seen: string[] = [];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      seen.push(`${init.method} ${url.replace(target.apiUrl, '')}`);
+      return init.method === 'POST' ? new Response(JSON.stringify({ id: 321 }), { status: 201 }) : new Response(null, { status: 204 });
+    }) as typeof fetch;
+    const api = gitHubApi(target, fakeFetch);
+    expect(await api.createComment('x')).toBe(321);
+    await api.deleteComment(321);
+    expect(seen).toEqual(['POST /repos/o/r/issues/7/comments', 'DELETE /repos/o/r/issues/comments/321']);
+  });
+
   it("fails with GitHub's own message, e.g. a missing permission", async () => {
     const fakeFetch = (async () => new Response('{"message":"Resource not accessible by integration"}', { status: 403 })) as unknown as typeof fetch;
     await expect(gitHubApi(target, fakeFetch).createComment('x')).rejects.toThrow(/403.*Resource not accessible by integration/);
@@ -221,20 +274,20 @@ describe('gitHubApi (fetch faked)', () => {
 
   it('retries a server error with backoff, then succeeds', async () => {
     const s = scripted([new Response('', { status: 502 }), new Response('', { status: 503 }), new Response(null, { status: 204 })]);
-    await s.api.createComment('x');
+    await s.api.updateComment(1, 'x');
     expect(s.calls()).toBe(3);
     expect(s.waits).toEqual([1000, 2000]);
   });
 
   it('gives up after 3 attempts with the last error', async () => {
     const s = scripted([new Response('', { status: 500 }), new Response('', { status: 500 }), new Response('boom', { status: 500 })]);
-    await expect(s.api.createComment('x')).rejects.toThrow(/500.*boom/);
+    await expect(s.api.updateComment(1, 'x')).rejects.toThrow(/500.*boom/);
     expect(s.calls()).toBe(3);
   });
 
   it('retries a network failure', async () => {
     const s = scripted([new TypeError('fetch failed'), new Response(null, { status: 204 })]);
-    await s.api.createComment('x');
+    await s.api.updateComment(1, 'x');
     expect(s.calls()).toBe(2);
   });
 
@@ -244,27 +297,27 @@ describe('gitHubApi (fetch faked)', () => {
       new Response('{"message":"You have exceeded a secondary rate limit"}', { status: 403, headers: { 'retry-after': '600' } }),
       new Response(null, { status: 204 }),
     ]);
-    await s.api.createComment('x');
+    await s.api.updateComment(1, 'x');
     expect(s.waits).toEqual([7000, 60000]);
   });
 
   it('a rate limit that never clears is reported as one, not as a missing permission', async () => {
     const limited = () => new Response('{"message":"API rate limit exceeded"}', { status: 403, headers: { 'x-ratelimit-remaining': '0' } });
     const s = scripted([limited(), limited(), limited()]);
-    const error = await s.api.createComment('x').catch((e: unknown) => e);
+    const error = await s.api.updateComment(1, 'x').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitHubError);
     expect((error as GitHubError).rateLimited).toBe(true);
   });
 
   it('does not retry a missing permission', async () => {
     const s = scripted([new Response('{"message":"Resource not accessible by integration"}', { status: 403 })]);
-    await expect(s.api.createComment('x')).rejects.toThrow(/403/);
+    await expect(s.api.updateComment(1, 'x')).rejects.toThrow(/403/);
     expect(s.calls()).toBe(1);
   });
 
   it('gives every request a timeout, so a hung connection cannot hold the job', async () => {
     const s = scripted([new Response(null, { status: 204 })]);
-    await s.api.createComment('x');
+    await s.api.updateComment(1, 'x');
     expect(s.signals[0]).toBeInstanceOf(AbortSignal);
   });
 
@@ -347,8 +400,10 @@ describe('"Not useful?" links (decisions #53, #55)', () => {
       },
       async createComment(body) {
         posted = body;
+        return 1;
       },
       async updateComment() {},
+      async deleteComment() {},
       async pullHeadSha() {
         return 'abc';
       },
