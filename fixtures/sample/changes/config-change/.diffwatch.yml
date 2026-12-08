@@ -1,0 +1,4 @@
+# Which files users import (decision #47). Added in this PR, so this PR is still
+# analyzed with the base commit's settings.
+entryPoints:
+  - src/lib/math.ts

@@ -11,6 +11,8 @@ const TEST_FILE = /\.(test|spec)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const DOCS_EXTENSION = /\.(md|markdown|rst|adoc|txt)$/i;
 /** Folders whose code files are tests, wherever they appear (`test/`, `packages/a/tests/`, ...). */
 const TEST_FOLDERS = new Set(['test', 'tests', '__tests__', 'spec', 'test-d']);
+/** Same name as CONFIG_FILE in src/repo/config.ts; repeated here to keep this module free of imports. */
+const DIFFWATCH_CONFIG = '.diffwatch.yml';
 const LOCKFILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb', 'npm-shrinkwrap.json']);
 
 export function isCodeFile(path: string): boolean {
@@ -38,6 +40,11 @@ export function globalImpactReason(path: string): string | undefined {
   if (name === 'package.json') return 'package manifest changed: can affect how every file is resolved, built or run';
   if (LOCKFILES.has(name)) return 'lockfile changed: installed dependency versions may differ';
   if (/^tsconfig.*\.json$/.test(name)) return 'TypeScript config changed: can affect how every file is compiled or resolved';
+  // Only the root file is read (decision #47), and always from the base commit, so a PR can't
+  // change the settings it is analyzed with. Its effect starts with the next PR (decision #60).
+  if (path === DIFFWATCH_CONFIG) {
+    return "DiffWatch config changed: decides which exports are public for every later PR; this PR is analyzed with the base commit's config";
+  }
   return undefined;
 }
 

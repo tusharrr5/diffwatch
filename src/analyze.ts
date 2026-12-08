@@ -293,7 +293,7 @@ function untracedEntries(changes: FileChange[], graph: ImportGraph): Report['unt
     }
     for (const path of changedCode) {
       if (path.startsWith(dynamic.prefix)) {
-        entries.push({ ...where, reason: `dynamic import ${code(dynamic.expression)} may load changed file ${path}` });
+        entries.push({ ...where, reason: `dynamic import ${code(dynamic.expression)} may load changed file ${code(path)}` });
       }
     }
   }

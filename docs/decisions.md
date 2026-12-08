@@ -451,3 +451,9 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **Pinning:** a tag like `@v5` can be moved by whoever controls that repo. Every repo that uses DiffWatch runs the actions named in `action.yml` with its own token, so a compromised tag there would reach all of them. A SHA can't be moved.
   - **Build step:** the Action builds DiffWatch with `pnpm build` (`tsconfig.build.json`), which CI didn't run before, so a broken build could only be found by users.
 - **Revisit if:** updates fall behind. Then let Dependabot propose SHA bumps (`package-ecosystem: github-actions`).
+
+### 60. A change to `.diffwatch.yml` is global impact; the PR is still analyzed with the base commit's config
+
+- **Decision:** `categorize.ts` reports the root `.diffwatch.yml` as `global impact`. The reason says the change affects which exports are public for every later PR, and that this PR used the base commit's config. Nested `.diffwatch.yml` files are not read, so they stay `untraced`. Separately, the one untraced reason that named a file as plain text now puts it in a code span (decision #57). Tushar approved that change to `fixtures/expected/plugin-change.json`; it is formatting only: same file, line, finding and severity.
+- **Why:** The file changes how every later PR is labeled public or internal, like a `tsconfig.json`. Calling it an "untraced non-JS file" undersold that. Reading the config from base (decision #47) is kept on purpose: if the head's config were used, a PR could mark its own breaking change internal by editing one file.
+- **Revisit if:** the config gains settings that affect the current PR's own analysis. Even then, they should come from base.

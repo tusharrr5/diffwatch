@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "base", "sha": "472eb0f67513e11034e79d480693ee17e9579c89" },
+  "head": { "ref": "config-change", "sha": "00227895745db82dd828e9e07d9568974d746f28" },
+  "findings": [],
+  "globalImpact": [
+    {
+      "file": ".diffwatch.yml",
+      "reason": "DiffWatch config changed: decides which exports are public for every later PR; this PR is analyzed with the base commit's config"
+    }
+  ],
+  "untraced": [],
+  "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 0, "filesChanged": 1 }
+}

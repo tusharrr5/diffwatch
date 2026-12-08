@@ -31,7 +31,7 @@
     {
       "file": "src/loader.ts",
       "line": 4,
-      "reason": "dynamic import `./plugins/${name}` may load changed file src/plugins/greeter.ts"
+      "reason": "dynamic import `./plugins/${name}` may load changed file `src/plugins/greeter.ts`"
     }
   ],
   "summary": { "breaking": 0, "possiblyBreaking": 0, "nonBreaking": 1, "filesChanged": 1 }

@@ -17,6 +17,7 @@ const EXPECTED_CHANGED_FILES: Record<string, string[]> = {
   'added-exports': ['src/lib/math.ts', 'src/lib/stats.ts'],
   'callers-updated': ['src/lib/format.ts', 'src/services/profile.ts'],
   'comment-only': ['src/lib/math.ts'],
+  'config-change': ['.diffwatch.yml'],
   'css-change': ['src/styles.css'],
   'docs-change': ['README.md', 'docs/guide.md'],
   'global-config': ['package.json'],

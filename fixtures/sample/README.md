@@ -48,6 +48,7 @@ Barrel files only re-export, so they do **not** count as a hop.
 | `internal-helper` | only private `roundTo()` changes | non-breaking `internal-helper-changed` on `average` |
 | `comment-only` | a comment and whitespace inside `add()` | **zero findings** |
 | `global-config` | `package.json` version bump | no findings; one `globalImpact` entry |
+| `config-change` | adds `.diffwatch.yml` naming `src/lib/math.ts` as an entry point | no findings; one `globalImpact` entry. The PR is analyzed with the base commit's config (none), so nothing becomes public in this PR (decision #60) |
 | `css-change` | `styles.css` colour change | no findings; one `untraced` entry |
 | `docs-change` | adds `README.md` and `docs/guide.md` | no findings and **no** `untraced` entries (docs are ignored) |
 | `plugin-change` | body of `src/plugins/greeter.ts` changes | no static consumers; `untraced` entry for `loader.ts`'s dynamic import (its prefix `./plugins/` matches) |
