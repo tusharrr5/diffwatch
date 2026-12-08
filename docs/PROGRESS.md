@@ -2,7 +2,7 @@
 
 Status of each task in [COMPLETION_PLAN.md](COMPLETION_PLAN.md). Statuses: `pending`, `in progress`, `verified` (checked by tests or by hand, with the evidence below), `blocked` (needs Tushar; the reason is given).
 
-A new session should read this file first, then the plan. **Everything below is committed locally on `main` and not pushed.**
+A new session should read this file first, then the plan. Commits up to `f000afb` are pushed (2026-12-08); later commits are local until pushed.
 
 ## Baseline
 
@@ -25,8 +25,8 @@ A new session should read this file first, then the plan. **Everything below is 
 | A7 Private-repo feedback has no names | verified by unit test | `cdf7b92` | Test "private or unknown repo"; a real click is M4 (not run). Decision #55 |
 | A8 Feedback id length cap | verified | `cdf7b92` | Test "caps a very long id" (URL under 2,000 characters) |
 | A2, A9, A10 Entry points | verified | `81f1cbd` | Tests Z1–Z3. Corpus before/after on the same 26 clones: 21→23 of 26 fully mapped, failures 9→4, **8 of 1,488 mappings changed, 0 lost**, all 8 checked by hand (docs/benchmark.md, third run). Decision #58 |
-| A11 Actions pinned to SHAs | done, **not verified on GitHub** | `f9e4825` | SHAs read with `git ls-remote` (checkout v5.1.0, setup-node v5.0.0, action-setup v6.1.1). The YAML parses locally. Only a CI run proves the pins resolve, and that needs a push |
-| A12 Build in CI | done, **not verified on GitHub** | `f9e4825` | Same: needs a push |
+| A11 Actions pinned to SHAs | verified | `f9e4825` | CI run 48022156062 on `f000afb`: the log shows "Download action repository" for each pinned SHA (checkout v5.1.0, setup-node v5.0.0, action-setup v6.1.1). In `action.yml` they run only inside the Action, so that use waits for M2/M3 |
+| A12 Build in CI | verified | `f9e4825` | CI run 48022156062: `pnpm build` passed on Node 20 and 24, followed by 359 tests |
 | A14 Fork-PR test procedure | written | (this commit) | `docs/MANUAL_TESTS.md` M1–M4. **None run** |
 | A13 Resource limits / partial analysis | pending | | Not started: needs a design for what "partial" means in the report |
 
@@ -39,7 +39,6 @@ A new session should read this file first, then the plan. **Everything below is 
 
 | Task | Status | Waiting for |
 |---|---|---|
-| Push these commits, and check CI with the pinned actions | blocked | Tushar's OK to push |
 | Phase 2b GitHub App | blocked | CLAUDE.md scope change; App registration; hosting |
 | Phase 3 benchmark tooling | blocked | approval for StrykerJS, madge and dependency-cruiser (and scope) |
 | Phase 4 risk score | blocked | CLAUDE.md scope change; Phase 3 data |
