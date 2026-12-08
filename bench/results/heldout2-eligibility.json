@@ -1,0 +1,114 @@
+{
+  "rule": {
+    "rootTsconfig": true,
+    "minTsShare": 0.6,
+    "minTestFiles": 5,
+    "how": "At the remote default branch tip: a root tsconfig.json; at least 60% of code files (DiffWatch's isCodeFile, outside node_modules) are .ts/.tsx/.mts/.cts and not .d.ts; at least 5 test files (isTestFile)."
+  },
+  "rows": [
+    {
+      "repo": "ajv-validator/ajv",
+      "tip": "f177fe323420ccb23e1a79445fd470cbf80aee7c",
+      "rootTsconfig": true,
+      "tsShare": 0.937,
+      "testFiles": 87,
+      "eligible": true
+    },
+    {
+      "repo": "apollographql/apollo-client",
+      "tip": "1cb127b05b082b069250a5be421c3432c50bffc0",
+      "rootTsconfig": true,
+      "tsShare": 0.97,
+      "testFiles": 271,
+      "eligible": true
+    },
+    {
+      "repo": "arktypeio/arktype",
+      "tip": "7d9dc981fcf6d13194c0fc48912b076d76202123",
+      "rootTsconfig": true,
+      "tsShare": 0.99,
+      "testFiles": 558,
+      "eligible": true
+    },
+    {
+      "repo": "gcanti/fp-ts",
+      "tip": "c0a6472121c67a2b083e62fcff13e7d022e39d8f",
+      "rootTsconfig": true,
+      "tsShare": 0.996,
+      "testFiles": 81,
+      "eligible": true
+    },
+    {
+      "repo": "mobxjs/mobx",
+      "tip": "0872778d60bc6e424fef02fd4f8101a0f0927802",
+      "rootTsconfig": true,
+      "tsShare": 0.662,
+      "testFiles": 77,
+      "eligible": true
+    },
+    {
+      "repo": "pmndrs/valtio",
+      "tip": "26d8ca8cb6e5bb3b9516d429e50bc5aab1f42e0d",
+      "rootTsconfig": true,
+      "tsShare": 0.886,
+      "testFiles": 42,
+      "eligible": true
+    },
+    {
+      "repo": "react-hook-form/react-hook-form",
+      "tip": "6d23cafa55850c5f7f3aef8c3fa780dedb5dac3f",
+      "rootTsconfig": true,
+      "tsShare": 0.96,
+      "testFiles": 172,
+      "eligible": true
+    },
+    {
+      "repo": "sinclairzx81/typebox",
+      "tip": "8f120aaacbda5c99123c388639962ad21d12fd91",
+      "rootTsconfig": true,
+      "tsShare": 0.999,
+      "testFiles": 576,
+      "eligible": true
+    },
+    {
+      "repo": "TanStack/router",
+      "tip": "00406620b20b0cbce778da6bedda6bf2421d6bb3",
+      "rootTsconfig": true,
+      "tsShare": 0.951,
+      "testFiles": 2452,
+      "eligible": true
+    },
+    {
+      "repo": "TanStack/table",
+      "tip": "9fd5282b5d7d62401a7b60bcef21e7d0675f49c8",
+      "rootTsconfig": true,
+      "tsShare": 0.818,
+      "testFiles": 544,
+      "eligible": true
+    },
+    {
+      "repo": "vuejs/pinia",
+      "tip": "6a42c76b9535055cc9e7564c15a1bf4a18075703",
+      "rootTsconfig": true,
+      "tsShare": 0.878,
+      "testFiles": 35,
+      "eligible": true
+    },
+    {
+      "repo": "vueuse/vueuse",
+      "tip": "980c2f9c577c49b5ca5af9602d5970dc183eda99",
+      "rootTsconfig": true,
+      "tsShare": 0.907,
+      "testFiles": 289,
+      "eligible": true
+    }
+  ],
+  "chosen": [
+    "ajv-validator/ajv",
+    "apollographql/apollo-client",
+    "arktypeio/arktype",
+    "gcanti/fp-ts",
+    "mobxjs/mobx",
+    "pmndrs/valtio"
+  ]
+}
