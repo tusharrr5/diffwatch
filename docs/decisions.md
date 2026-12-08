@@ -396,3 +396,41 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **A moving major tag.** It is the usual convention for Actions: compatible fixes reach users without them editing their workflow, while breaking changes wait for `v1`.
   - **Dogfood stays on `@main`.** That way each change is tried on DiffWatch's own PRs before it is released. A PR still can't change the code that analyzes it, because `@main` is read from the default branch, not from the PR.
 - **Revisit if:** releases become frequent enough to automate (a workflow on tag push), or users ask for prebuilt releases (a bundled `dist/` on the tag instead of building at run time, decision #51).
+
+### 55. "Not useful?" links from a private repo carry a hashed reference, not the finding id
+
+- **Decision:** For a repo whose event doesn't say it is public, the prefilled issue names no file path, symbol, repo or PR. The title is `Not useful: <kind> finding <12 hex chars>`, the first 12 characters of the SHA-256 of the finding id. Severity, rules and visibility are still included. Public repos keep the full id and the PR link (decision #53). Ids over 200 characters are cut with `…`.
+- **Why:** Decision #53 relied on the person editing the issue before submitting it. But the tracker is public, and one click on "Submit" would publish a private path and symbol name. The hash keeps what feedback is for: the same finding gives the same reference, so repeated noise still groups together, and rules and severity say which rule was noisy. The length cap keeps a crafted 4 KB path from producing a link that browsers or GitHub reject.
+- **Revisit if:** private-repo users want feedback that can be traced to code; then send it to a tracker they choose (an Action input).
+
+### 56. The Action retries transient GitHub failures, softens only missing permissions, and never posts a stale comment
+
+- **Decision:**
+  - **Requests:** each GitHub request has a 30 s timeout. Network errors, 5xx responses and rate limits (429, or 403 with `x-ratelimit-remaining: 0` or a "secondary rate limit" message) are tried up to 3 times. The wait is GitHub's `retry-after` when given, else 1 s then 2 s, never over 60 s.
+  - **Missing permission:** a 403 or 404 that isn't a rate limit becomes a `::warning::` naming the permission to add. The other post (comment or Check Run) still goes ahead.
+  - **Everything else** fails the job with GitHub's message.
+  - **Stale comments:** before touching the comment, the Action reads the PR's current head commit. If it is newer than the analyzed one, the comment is left alone; the Check Run, which belongs to one commit, is still posted.
+  - **The gate:** with `fail-on-breaking: 'true'`, if a breaking change is found and no Check Run could be posted, the job itself fails.
+- **Why:**
+  - **Permissions:** Dependabot PRs and workflows without a `permissions:` block get a token that can't write checks. Before this, that made the job red even though the report was in the job summary.
+  - **Retries:** one hung request could hold the job for the runner's 6-hour limit, and a single 502 lost the report.
+  - **Stale comments:** the `concurrency` block in the README cancels older runs, but users may leave it out. Then an older run that finishes last would overwrite a newer report.
+  - **The gate:** without it, a missing permission would quietly turn off the gate the user asked for.
+  - **What is not softened:** only missing permissions are, because they are a known configuration and the report is still delivered. Rate limits and server errors are not.
+- **Revisit if:** GitHub's rate-limit signals change, or the App (Phase 2b) replaces the Action's token handling.
+
+### 57. Every piece of repo text in a report goes through one escaping helper, `code()`
+
+- **Decision:** Types, file paths, symbol names, import specifiers and dynamic-import expressions in a report are wrapped by `code()` (`src/report/markdown.ts`), not by hand-written backticks:
+  - **Fence:** the code-span fence is one backtick longer than the longest run inside.
+  - **Padding:** a space pads the text when it starts or ends with a backtick or a space.
+  - **Control characters** are shown as escapes (`\n`).
+
+  Import specifiers in dependency paths changed from `('../lib')` to ``(`../lib`)``.
+- **Why:**
+  - **Backticks:** template literal types (`` `id-${string}` ``) and dynamic imports (`` import(`./${x}`) ``) contain backticks. These ended the span early and broke the rest of the PR comment.
+  - **Bot authority:** a file path is chosen by the PR author, so a crafted one could inject Markdown into a comment posted by the bot.
+  - **Mentions:** a plain-text specifier like `'@lib/math'` was read by GitHub as an @mention.
+  - **Inside a span** GitHub shows HTML, links and mentions as text, so a span that can't be closed early is enough.
+  - **No expected file changed:** ordinary text still gets single backticks, so all 29 expected reports are unchanged.
+- **Revisit if:** reports gain Markdown that isn't a code span (tables, links built from repo text), which would need their own escaping.

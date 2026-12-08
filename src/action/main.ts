@@ -5,7 +5,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { analyze } from '../analyze.js';
 import { formatText } from '../report/text.js';
 import { gitHubApi } from './github.js';
-import { publish } from './publish.js';
+import { keepGate, publish } from './publish.js';
 
 type Inputs = {
   repoDir: string;
@@ -71,7 +71,12 @@ async function main(): Promise<void> {
     readOnly: inputs.readOnly,
     ...(inputs.isPublic ? { source: { repository: inputs.repository, pullNumber: inputs.pullNumber } } : {}),
   }, api);
+  for (const warning of result.warnings) console.log(`::warning::DiffWatch: ${warning} The full report is in the job summary.`);
   console.log(`DiffWatch: ${report.summary.breaking} breaking, ${report.summary.possiblyBreaking} possibly breaking, ${report.summary.nonBreaking} non-breaking; check run ${result.checkRun ? 'posted' : 'skipped'}, comment ${result.comment}.`);
+  if (keepGate(report, inputs.failOnBreaking, result)) {
+    console.log('::error::DiffWatch: breaking change found and fail-on-breaking is on, but no Check Run could carry it, so this job fails instead.');
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error: unknown) => {

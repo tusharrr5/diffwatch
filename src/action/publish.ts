@@ -1,9 +1,11 @@
 // GitHub Action, step 2 of 2: turns a finished Report into one Check Run and one PR comment
 // that is updated in place on every push (decision #51).
-// Takes: the Report, its text form, the PR context and a GitHubApi. Returns: what was posted.
-// The analysis never talks to the network; only this step does, through GitHubApi.
+// Takes: the Report, its text form, the PR context and a GitHubApi. Returns: what was posted, and
+// warnings for what could not be (decision #56). The analysis never talks to the network; only this step does.
+import { formatText } from '../report/text.js';
 import type { Report } from '../types.js';
-import { withFeedbackLinks, type FeedbackSource } from './feedback.js';
+import { feedbackLine, type FeedbackSource } from './feedback.js';
+import { GitHubError } from './github.js';
 
 /** Hidden first line of our comment, so the next push finds and edits it instead of adding one. */
 export const MARKER = '<!-- diffwatch:report -->';
@@ -23,12 +25,14 @@ export type CheckRunRequest = {
 
 export type IssueComment = { id: number; body?: string | null; user?: { type?: string } | null };
 
-/** The four GitHub calls the Action needs. github.ts implements them with fetch; tests fake them. */
+/** The GitHub calls the Action needs. github.ts implements them with fetch; tests fake them. */
 export type GitHubApi = {
   createCheckRun(request: CheckRunRequest): Promise<void>;
   listComments(): Promise<IssueComment[]>;
   createComment(body: string): Promise<void>;
   updateComment(id: number, body: string): Promise<void>;
+  /** The PR's head commit now, which may be newer than the one this run analyzed. */
+  pullHeadSha(): Promise<string>;
 };
 
 export type PublishContext = {
@@ -41,7 +45,13 @@ export type PublishContext = {
   source?: FeedbackSource;
 };
 
-export type PublishResult = { checkRun: boolean; comment: 'created' | 'updated' | 'skipped' };
+export type PublishResult = {
+  checkRun: boolean;
+  /** `stale`: a newer commit was pushed while this run worked, so its comment is left alone. */
+  comment: 'created' | 'updated' | 'skipped' | 'stale' | 'no-permission';
+  /** What could not be posted and why, for the job log. The report is in the job summary either way. */
+  warnings: string[];
+};
 
 /**
  * A breaking change makes the Check Run neutral, not failed, by default: DiffWatch says where
@@ -92,15 +102,53 @@ export function truncate(text: string, max: number): string {
 }
 
 export async function publish(report: Report, reportText: string, context: PublishContext, api: GitHubApi): Promise<PublishResult> {
-  if (context.readOnly) return { checkRun: false, comment: 'skipped' };
-  await api.createCheckRun(checkRunRequest(report, reportText, context.headSha, context.failOnBreaking));
-  // Links only in the comment: the Check Run and the CLI keep the plain report.
-  const body = commentBody(withFeedbackLinks(reportText, report.findings, context.source), context.headSha);
-  const existing = findOwnComment(await api.listComments());
-  if (existing === undefined) {
-    await api.createComment(body);
-    return { checkRun: true, comment: 'created' };
+  const warnings: string[] = [];
+  if (context.readOnly) return { checkRun: false, comment: 'skipped', warnings };
+
+  let checkRun = true;
+  try {
+    await api.createCheckRun(checkRunRequest(report, reportText, context.headSha, context.failOnBreaking));
+  } catch (error) {
+    if (!isMissingPermission(error)) throw error;
+    checkRun = false;
+    warnings.push(`Could not post the Check Run (${error.status}: ${error.body.slice(0, 200)}). Give the workflow \`checks: write\`.`);
   }
-  await api.updateComment(existing, body);
-  return { checkRun: true, comment: 'updated' };
+
+  try {
+    // A Check Run belongs to one commit, so posting it is always right. The comment is shared by
+    // every push: if a newer commit exists, its own run owns the comment, and this older report
+    // must not overwrite it, even if this run finishes last (audit finding A5).
+    if ((await api.pullHeadSha()) !== context.headSha) return { checkRun, comment: 'stale', warnings };
+    // Links only in the comment: the Check Run and the CLI keep the plain report.
+    const linked = formatText(report, { afterHeading: (finding) => feedbackLine(finding, context.source) });
+    const body = commentBody(linked, context.headSha);
+    const existing = findOwnComment(await api.listComments());
+    if (existing === undefined) {
+      await api.createComment(body);
+      return { checkRun, comment: 'created', warnings };
+    }
+    await api.updateComment(existing, body);
+    return { checkRun, comment: 'updated', warnings };
+  } catch (error) {
+    if (!isMissingPermission(error)) throw error;
+    warnings.push(`Could not post the PR comment (${error.status}: ${error.body.slice(0, 200)}). Give the workflow \`pull-requests: write\`.`);
+    return { checkRun, comment: 'no-permission', warnings };
+  }
+}
+
+/**
+ * A token without the right permission (a Dependabot PR, a workflow without `permissions:`) gets
+ * 403, or 404 for a repo it can't see. Only that is softened to a warning: the report is still in
+ * the job summary. A rate limit is also 403 but is a real failure, as is anything else.
+ */
+function isMissingPermission(error: unknown): error is GitHubError {
+  return error instanceof GitHubError && !error.rateLimited && (error.status === 403 || error.status === 404);
+}
+
+/**
+ * With `fail-on-breaking`, the Check Run is the gate. If it could not be posted (fork PR, missing
+ * permission), the job itself fails instead, so the gate never disappears silently (finding A6).
+ */
+export function keepGate(report: Report, failOnBreaking: boolean, result: PublishResult): boolean {
+  return failOnBreaking && conclusionFor(report, true) === 'failure' && !result.checkRun;
 }
