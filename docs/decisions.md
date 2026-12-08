@@ -495,3 +495,12 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** in `findDirectImporters`, a file can reach the export through two **equally short** paths: the same importer hops and the same number of steps. For example, `import ky from './index'` and a later `await import('./index')`. Then the reach that names the export wins over the one that takes the whole module, whatever the edge order or the alphabetical tie-break (decision #20) would pick. Otherwise path ranking is unchanged.
 - **Why:** this was found by the consumer benchmark's development set (docs/BENCHMARK_METHODOLOGY.md, Q1). ky's `test/retry.ts` does `import ky from '../source/index.js'`, and also `await import('../source/index.js')` in two tests. The two paths differ only in the last step's name (`ky` against `default`), so the alphabetical tie-break picked the `import()`, so a test that imports `ky` by name was ranked as "namespace only" (decision #40). Ranking must not depend on statement order.
 - **Revisit if:** reaches keep every path instead of the best one. Then `importsChangedName` can be "any by-name reach" directly.
+
+### 64. `import('./a').X` in a type is an import edge that names `X`
+
+- **Decision:** `buildGraph` reads type-level imports (`ImportTypeNode`) as well as `import()` calls.
+  - **`import('./a').X`** (also `import('./a').X.Y`, or the qualified name inside a larger type) is an edge that imports `X`, like `import type { X } from './a'`.
+  - **`typeof import('./a')`** takes the whole module (`*`), like a namespace import.
+  - **The argument** of an import type is always a string literal, so none of these is ever untraced.
+- **Why:** this was found by the consumer benchmark's held-out set. xstate's `packages/core/test/types.test.ts` uses `import('../src').AnyStateConfig['_nodes']`, and that was DiffWatch's only true miss there (docs/BENCHMARK_RESULTS.md). The held-out numbers stay as they were measured; this fix counts only on a later held-out set.
+- **Revisit if:** JSDoc `@type {import('./a').X}` in JS files should count too. Those are in comments, which ts-morph parses only with `checkJs`-style JSDoc parsing, and they're not read now.

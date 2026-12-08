@@ -104,6 +104,20 @@ describe('findDirectImporters', () => {
     expect(defaults.map((r) => [r.file, r.viaNamespace, r.path.at(-1)?.name])).toEqual([['renamed-default.ts', false, 'ky']]);
   });
 
+  it('follows `import()` types: a qualified one names the export, a bare one takes the module', () => {
+    // Found by the consumer benchmark on xstate: `import('../src').AnyStateConfig['_nodes']` in a test.
+    const g = buildGraph(snapshotOf({
+      'a.ts': 'export interface X { n: number } export interface Y {}',
+      'named.ts': "export type N = import('./a').X['n'];",
+      'other-name.ts': "export type O = import('./a').Y;",
+      'whole.ts': "export type W = typeof import('./a');",
+    }));
+    expect(findDirectImporters(g, 'a.ts', 'X').map((r) => [r.file, r.viaNamespace, r.path.at(-1)?.specifier])).toEqual([
+      ['named.ts', false, './a'],
+      ['whole.ts', true, './a'],
+    ]);
+  });
+
   it('follows an `export { x }` of an imported x under its new name (decision #44)', () => {
     const g = buildGraph(snapshotOf({
       'base.ts': 'export const jsx = 1;',

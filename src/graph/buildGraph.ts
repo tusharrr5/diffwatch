@@ -63,7 +63,9 @@ export function buildGraph(snapshot: Snapshot, packages: Package[] = []): Import
       importersOf.set(edge.target, list);
     }
     const { edges, unresolvable } = callEdges(file, path, resolve);
-    for (const edge of edges) importersOf.set(edge.target, [...(importersOf.get(edge.target) ?? []), edge]);
+    for (const edge of [...edges, ...typeImportEdges(file, path, resolve)]) {
+      importersOf.set(edge.target, [...(importersOf.get(edge.target) ?? []), edge]);
+    }
     dynamicImports.push(...unresolvable);
   }
 
@@ -164,6 +166,34 @@ function callEdges(file: SourceFile, path: string, resolve: Resolver): { edges: 
     }
   }
   return { edges, unresolvable };
+}
+
+/**
+ * `import('./a').X` used as a TYPE (an ImportTypeNode, not a call). A qualified one names its first
+ * identifier, the way `import { X }` would; `typeof import('./a')` takes the whole module ('*').
+ * The argument is always a string literal in a type, so nothing here is untraced (decision #64).
+ */
+function typeImportEdges(file: SourceFile, path: string, resolve: Resolver): Edge[] {
+  const edges: Edge[] = [];
+  for (const node of file.getDescendantsOfKind(SyntaxKind.ImportType)) {
+    const argument = node.getArgument();
+    if (!Node.isLiteralTypeNode(argument)) continue;
+    const literal = argument.getLiteral();
+    if (!Node.isStringLiteral(literal)) continue;
+    const specifier = literal.getLiteralText();
+    const target = resolve(path, specifier);
+    if (target === undefined) continue;
+    const qualifier = node.getQualifier();
+    const first = qualifier === undefined ? '*' : firstIdentifier(qualifier.getText());
+    const bindings = [{ imported: first, local: first }];
+    edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(node) });
+  }
+  return edges;
+}
+
+/** 'Foo.Bar.Baz' -> 'Foo' */
+function firstIdentifier(entityName: string): string {
+  return entityName.split('.')[0]!.trim();
 }
 
 function isImportOrRequire(call: CallExpression): boolean {
