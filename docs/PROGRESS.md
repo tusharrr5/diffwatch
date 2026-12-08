@@ -52,17 +52,17 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 | Phase 4 risk score | to do | |
 | Phase 5 website and gallery (not deployed) | to do | |
 | Phase 6 opt-in AI explanations | to do | |
-| Manual tests M1–M4 and sandbox runs at a pinned SHA | blocked | **Pushing `main` needs Tushar's OK.** The push was refused by the permission check on 2026-12-08, and the sandbox can only use commits that are on GitHub. M1 also needs a second GitHub account |
+| Sandbox runs at a pinned SHA | verified (2026-12-08) | `main` pushed with Tushar's OK (`f000afb..2fa4936`); CI run 48105293126 green, with 398 tests on Node 20 and 24. Sandbox pinned to `2fa4936…`: the basic run, M2 and M3 pass; M4 private is partly verified. See docs/MANUAL_TESTS.md, "Results" |
+| Manual tests still open | blocked | M1 (needs a second GitHub account); M4 public (needs a public test repo); M3 with the stale run finishing last |
 | Study exercises (release checkpoint) | Tushar's to do | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4 |
 
 ## Resume here
 
-- **Branch:** `main`. Local commits after `f000afb` are not pushed; run `git log origin/main..main` for the list.
+- **Branch:** `main`. `origin/main` is at `2fa4936` (pushed 2026-12-08); later local commits: `git log origin/main..main`.
 - **Last full run:** `pnpm typecheck` and `pnpm test` passed with 398 tests in 21 files, twice in a row (28.5 s and 35 s, 2026-12-08).
 - **Not explained:** one earlier full run that day took over 400 s and reported 3 failed tests in one file. Its output was filtered before the names were captured, so which tests failed is unknown. The next two runs, on the same code, passed. Watch for a flaky test: the worker-thread limit tests in `test/limits.test.ts` are the most timing-sensitive.
 - **Benchmark commands:** `pnpm build && pnpm --dir bench/tools install --ignore-scripts`, then `node bench/consumers.mjs dev|heldout` and `node bench/filelevel.mjs dev|heldout`. Mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
 - **Next tasks:**
   1. Namespace precision in `src/graph/consumers.ts`: check `z.<name>` accesses, with a fallback when the namespace escapes. Measure on the dev set only; it needs a new held-out set to claim a gain.
   2. Phase 2b: a local GitHub App with simulated webhooks.
-  3. When Tushar approves the push: push `main`, then run the sandbox tests at that SHA.
 - **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.

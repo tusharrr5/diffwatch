@@ -64,3 +64,18 @@ The unit tests in `test/action.test.ts` cover the same logic with GitHub faked. 
 5. Close the tab without submitting.
 
 **Pass:** both forms match exactly.
+
+## Results
+
+Run on 2026-12-08 in `tusharrr5/diffwatch-sandbox` (private), with the workflow pinned to `tusharrr5/diffwatch@2fa4936879a48998f38285097e37d38433f077ff`. Each run's log shows "Download action repository" for that SHA.
+
+| Test | Result | Evidence |
+|---|---|---|
+| Basic run (PR #1) | **pass** | Run 48105787096. Check Run `neutral`, "1 breaking · 0 possibly breaking · 0 non-breaking". The sticky comment was updated in place (same comment id). The finding matches the expected one (`formatPrice` gained a required `currency`; `src/cart.ts` affected; `test/cart.test.ts` to run) |
+| M1 fork PR | **not run** | Needs a second GitHub account |
+| M2 read-only token (PR #2) | **pass** | Run 48106050873: green, with two `::warning::` lines (Check Run → `checks: write`, comment → `pull-requests: write`). The comment's 403 came from the head-SHA lookup: `contents: read` alone can't read the PR. Run 48106217700 with `fail-on-breaking: 'true'`: red, with "no Check Run could carry it". **Not verified:** the job summary's content, which the API doesn't return |
+| M3 stale run (PR #3) | **pass, one ordering** | Commit `f268d8d` (breaking) was pushed. `f796d8d` (revert) was pushed while the first run was `in_progress`. Run 48108159929 on `f268d8d`: Check Run `neutral` on its own commit, log `comment stale`. Run 48108210344 on `f796d8d`: Check Run `success`, comment updated, and the comment shows `f796d8d`. In this trial the stale run finished **first**; the case where it finishes last was not exercised. A first attempt was invalid: GitHub started no run for the first of two pushes 3 s apart |
+| M4 private link (PR #1) | **partly verified, from the API** | The comment's link has the title `Not useful: function finding 2f253be0fa8d`. Its body has no path, symbol, repo or PR link. Not clicked in a browser; the "same 12 characters on a later push" check was not done |
+| M4 public link | **not run** | Needs a public test repo (making one public needs approval) |
+
+The sandbox PRs #2 and #3 were left open as evidence. Closing them is safe once these results are accepted.
