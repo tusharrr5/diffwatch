@@ -3,7 +3,7 @@
 // For each scored finding, madge's and dependency-cruiser's answer is "the files that import the origin file";
 // both are scored against the same oracle set (TP + FN of the consumers run). Neither runs the repo's code.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
@@ -12,13 +12,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const tools = createRequire(join(HERE, 'tools', 'package.json'));
 const madge = tools('madge');
-const { cruise } = await import(pathToFileURL(tools.resolve('dependency-cruiser')).href);
-const ts = tools('typescript'); // the version the tools themselves use
+// dependency-cruiser is ESM-only with an `exports` map, so `require.resolve` can't find it: read the map.
+const cruiserDir = join(HERE, 'tools', 'node_modules', 'dependency-cruiser');
+const cruiserEntry = JSON.parse(readFileSync(join(cruiserDir, 'package.json'), 'utf8')).exports['.'];
+const { cruise } = await import(pathToFileURL(join(cruiserDir, typeof cruiserEntry === 'string' ? cruiserEntry : cruiserEntry.import ?? cruiserEntry.default)).href);
+const ts = (await import('typescript')).default; // the root devDependency, as in the oracle
 const EXTENSIONS = ['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs'];
 
 /** Writes the commit's tree to a new folder. `git archive` runs no hook, install or script. */
 function exportTree(repo, sha) {
-  const dir = mkdtempSync(join(tmpdir(), 'diffwatch-bench-'));
+  // The real path: on macOS tmpdir() is a symlink (/var -> /private/var), and dependency-cruiser
+  // then reports `resolved` paths that climb across it, so they match no module.
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'diffwatch-bench-')));
   const tar = execFileSync('git', ['-C', repo, 'archive', '--format=tar', sha], { maxBuffer: 2 ** 31 });
   execFileSync('tar', ['-x', '-C', dir], { input: tar, maxBuffer: 2 ** 31 });
   return dir;
@@ -64,7 +69,6 @@ async function cruiserImporters(dir, compilerOptions) {
     const { output } = await cruise(
       ['.'],
       {
-        baseDir: dir,
         exclude: { path: 'node_modules' },
         doNotFollow: { path: 'node_modules' },
         tsPreCompilationDeps: true,
@@ -95,7 +99,8 @@ function ratios(t) {
 const setName = process.argv[2];
 const consumers = JSON.parse(readFileSync(join(HERE, 'results', `consumers-${setName}.json`), 'utf8'));
 const sets = JSON.parse(readFileSync(join(HERE, 'consumer-sets.json'), 'utf8')).sets[setName];
-const out = { set: setName, madge: tools('madge/package.json').version, dependencyCruiser: tools('dependency-cruiser/package.json').version, repos: [] };
+const out = { set: setName, madge: tools('madge/package.json').version, dependencyCruiser: JSON.parse(readFileSync(join(cruiserDir, 'package.json'), 'utf8')).version, repos: [] };
+let unjudged = 0;
 const all = { diffwatch: { tp: 0, fp: 0, fn: 0 }, madge: { tp: 0, fp: 0, fn: 0 }, cruiser: { tp: 0, fp: 0, fn: 0 } };
 
 for (const repoResult of consumers.repos) {
@@ -115,8 +120,9 @@ for (const repoResult of consumers.repos) {
         if (f.error !== undefined) continue;
         const origin = f.id.slice(0, f.id.lastIndexOf('#'));
         const truth = new Set([...f.tp, ...f.fn]);
-        // DiffWatch scored the same way as the tools, so the three rows are comparable (unresolvable = FP here).
-        add(totals.diffwatch, { tp: f.tp.length, fp: f.fp.length + f.unresolvable.length, fn: f.fn.length });
+        // As in Q1: DiffWatch claims the oracle can't follow are neither TP nor FP; counted apart.
+        add(totals.diffwatch, { tp: f.tp.length, fp: f.fp.length, fn: f.fn.length });
+        unjudged += f.unresolvable.length;
         add(totals.madge, score(byMadge.get(origin) ?? new Set(), truth));
         add(totals.cruiser, score(byCruiser.get(origin) ?? new Set(), truth));
       }
@@ -129,6 +135,7 @@ for (const repoResult of consumers.repos) {
   for (const k of Object.keys(all)) add(all[k], totals[k]);
   out.repos.push({ name: repoResult.name, commits, diffwatch: ratios(totals.diffwatch), madge: ratios(totals.madge), cruiser: ratios(totals.cruiser) });
 }
+out.diffwatchUnjudged = unjudged;
 out.totals = { diffwatch: ratios(all.diffwatch), madge: ratios(all.madge), cruiser: ratios(all.cruiser) };
 writeFileSync(join(HERE, 'results', `filelevel-${setName}.json`), JSON.stringify(out, null, 2) + '\n');
 console.log(JSON.stringify(out.totals, null, 1));

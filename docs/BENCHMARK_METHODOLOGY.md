@@ -92,3 +92,7 @@ All of these were made while debugging the scripts on the **development** set, b
 2. **The walk starts at the remote default branch** (`origin/HEAD`), not the local checkout, which can lag behind it (Hono's did).
 3. **Cause labels:** every FP and FN gets a label (`whole-module`, `re-export-in-file-with-code`, `listed-as-whole-module-test`, `other`, `not-listed`). The labels are diagnostic only, so the numbers can be explained. See `causes()` in `bench/consumers.mjs`.
 4. **A DiffWatch bug was found and fixed** during this debugging: decision #63, where a test importing the export by name was ranked as namespace-only. This is a fix found on the development set, which is what that set is for. The dev numbers in the results are from after the fix; the held-out numbers are from the frozen code.
+5. **After the freeze, `bench/filelevel.mjs` was fixed twice:** both fixes are about loading the tools and matching paths, never about scoring.
+   - **Loading:** dependency-cruiser is ESM-only, so it is loaded through its `exports` map, and TypeScript comes from the root package.
+   - **Paths:** the temporary folder is now its real path, and `baseDir` is no longer passed. On macOS the temp folder is a symlink, so dependency-cruiser's `resolved` paths climbed across it and matched no file. Its first held-out output was empty (recall 0), which was a setup error, not the tool's answer.
+   - **Scoring rule:** the DiffWatch row in Q2 now leaves out claims the oracle can't follow, as Q1 does, and reports them as `diffwatchUnjudged`.
