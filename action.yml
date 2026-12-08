@@ -14,8 +14,17 @@ inputs:
     description: Token for the Check Run and the PR comment. Needs checks write and pull-requests write.
     default: ${{ github.token }}
   fail-on-breaking:
-    description: "'true' makes the Check Run fail on a breaking change. Default: neutral, since some breaks are intended."
+    description: "'true' makes the Check Run fail on a breaking change, or on an incomplete analysis. Default: neutral, since some breaks are intended."
     default: 'false'
+  timeout-seconds:
+    description: Stop the analysis after this many seconds; the report then says it is incomplete. Empty = 600.
+    default: ''
+  max-memory-mb:
+    description: Stop the analysis if its heap grows past this many MB; the report then says it is incomplete. Empty = 4096.
+    default: ''
+  max-file-size-kb:
+    description: Code files larger than this are not parsed, and the report says which. Empty = 1024.
+    default: ''
 
 runs:
   using: composite
@@ -82,4 +91,7 @@ runs:
         DIFFWATCH_HEAD: ${{ github.event.pull_request.head.sha }}
         DIFFWATCH_TOKEN: ${{ inputs.github-token }}
         DIFFWATCH_FAIL_ON_BREAKING: ${{ inputs.fail-on-breaking }}
+        DIFFWATCH_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        DIFFWATCH_MAX_MEMORY_MB: ${{ inputs.max-memory-mb }}
+        DIFFWATCH_MAX_FILE_KB: ${{ inputs.max-file-size-kb }}
       run: node "$GITHUB_ACTION_PATH/dist/action/main.js"

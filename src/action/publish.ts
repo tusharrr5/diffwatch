@@ -58,6 +58,9 @@ export type PublishResult = {
  * to look, it doesn't decide whether a break is intended (a major release may want it).
  */
 export function conclusionFor(report: Report, failOnBreaking: boolean): Conclusion {
+  // An incomplete analysis is never a pass: findings may be missing (decision #61). Under
+  // fail-on-breaking it fails, since "no break found" could not be established.
+  if (report.incomplete !== undefined) return failOnBreaking ? 'failure' : 'neutral';
   if (report.summary.breaking === 0) return 'success';
   return failOnBreaking ? 'failure' : 'neutral';
 }
@@ -66,7 +69,8 @@ export function reportTitle(report: Report): string {
   const { breaking, possiblyBreaking, nonBreaking } = report.summary;
   const set = report.summary.breakingCallersUpdated;
   const apart = set === undefined ? '' : ` · ${set} breaking (internal) with all callers updated`;
-  return `${breaking} breaking · ${possiblyBreaking} possibly breaking · ${nonBreaking} non-breaking${apart}`;
+  const counts = `${breaking} breaking · ${possiblyBreaking} possibly breaking · ${nonBreaking} non-breaking${apart}`;
+  return report.incomplete === undefined ? counts : `Incomplete analysis (${report.incomplete.map((hit) => hit.limit).join(', ')}) · ${counts}`;
 }
 
 export function checkRunRequest(report: Report, reportText: string, headSha: string, failOnBreaking: boolean): CheckRunRequest {

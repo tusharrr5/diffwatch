@@ -206,8 +206,24 @@ export type GitRefInfo = { ref: string; sha: string };
  *   hiddenCovered      id
  *   addedExports       id
  */
+/**
+ * A resource limit the analysis hit (decision #61). `effect` says what may be missing from the
+ * report because of it; `files` names the files involved (at most 20, sorted).
+ */
+export type LimitHit = {
+  limit: 'file-size' | 'file-count' | 'snapshot-size' | 'timeout' | 'memory';
+  detail: string;
+  effect: string;
+  files?: string[];
+};
+
 export type Report = {
   schemaVersion: 1;
+  /**
+   * Present only when a resource limit was hit: the report is then incomplete, and findings may
+   * be missing. Never read an incomplete report as "nothing breaks".
+   */
+  incomplete?: LimitHit[];
   base: GitRefInfo;
   head: GitRefInfo;
   findings: Finding[];

@@ -2,10 +2,12 @@
 // Command-line entry point: `diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]`
 // and `diffwatch surface --repo <path> [--ref <ref>] [--json]`.
 // Takes: command-line flags. Prints: the report as text (default) or JSON.
-// Exit codes: 0 = report printed, 2 = could not analyze (bad repo path, unknown ref, ...).
+// Exit codes: 0 = report printed, 2 = could not analyze (bad repo path, unknown ref, ...),
+// 3 = report printed but INCOMPLETE: a resource limit was hit, so findings may be missing (decision #61).
 import { resolve } from 'node:path';
 import { Command } from 'commander';
-import { analyze } from './analyze.js';
+import { analyzeIsolated } from './isolated.js';
+import { DEFAULT_LIMITS } from './limits.js';
 import { formatJson } from './report/json.js';
 import { formatText } from './report/text.js';
 import { formatSurfaceText } from './report/surfaceText.js';
@@ -24,21 +26,49 @@ program
   .option('--json', 'print the report as JSON')
   .option('--show-mentions', 'also report exports that only name a changed type in their own types')
   .option('--show-hidden', 'report every hidden finding in full (mention-only and covered ones)')
-  .action((options: { repo: string; base: string; head: string; json?: boolean; showMentions?: boolean; showHidden?: boolean }) => {
+  .option('--timeout <seconds>', 'stop the analysis after this long', String(DEFAULT_LIMITS.timeoutMs / 1000))
+  .option('--max-memory <mb>', 'stop the analysis if its heap grows past this', String(DEFAULT_LIMITS.maxMemoryMb))
+  .option('--max-file-size <kb>', 'do not parse code files larger than this', String(DEFAULT_LIMITS.maxFileBytes / 1024))
+  .action(async (options: AnalyzeFlags) => {
     try {
       const showHidden = options.showHidden === true;
-      const report = analyze({
+      const report = await analyzeIsolated({
         repo: resolve(options.repo),
         base: options.base,
         head: options.head,
         showMentions: showHidden || options.showMentions === true,
         showCovered: showHidden,
+        limits: {
+          timeoutMs: positive(options.timeout, '--timeout') * 1000,
+          maxMemoryMb: positive(options.maxMemory, '--max-memory'),
+          maxFileBytes: Math.floor(positive(options.maxFileSize, '--max-file-size') * 1024),
+        },
       });
       process.stdout.write(options.json ? formatJson(report) : formatText(report));
+      if (report.incomplete !== undefined) process.exitCode = 3;
     } catch (error) {
       fail(error);
     }
   });
+
+type AnalyzeFlags = {
+  repo: string;
+  base: string;
+  head: string;
+  json?: boolean;
+  showMentions?: boolean;
+  showHidden?: boolean;
+  timeout: string;
+  maxMemory: string;
+  maxFileSize: string;
+};
+
+/** A flag that must be a number above zero; anything else is a usage error (exit 2). */
+function positive(value: string, flag: string): number {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) throw new Error(`${flag} must be a number above 0 (got '${value}')`);
+  return number;
+}
 
 program
   .command('surface')
@@ -62,4 +92,4 @@ function fail(error: unknown): void {
   process.exitCode = 2;
 }
 
-program.parse();
+await program.parseAsync();

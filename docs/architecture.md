@@ -61,6 +61,17 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 
 All shared data shapes are in `src/types.ts`.
 
+## Resource limits (decision #61)
+
+| File | Takes | Does |
+|---|---|---|
+| `src/limits.ts` | caller overrides | the five limits and their measured defaults; `LimitExceeded` |
+| `src/repo/snapshot.ts` | repo, SHA, limits | reads sizes with `git ls-tree -l` first. Refuses a snapshot over the file-count or code-size limit; leaves files over the size limit unparsed and lists them in `skipped` |
+| `src/analyze.ts` | | turns `LimitExceeded` into `incompleteReport()`; keeps skipped changed files out of the contract comparison; adds a `file-size` entry to `incomplete` |
+| `src/isolated.ts`, `src/analyzeWorker.ts` | AnalyzeOptions | runs `analyze()` in a worker thread with a heap cap and a timer; a stopped worker becomes an incomplete report (`timeout` or `memory`); real errors still throw |
+
+The CLI and the Action call `analyzeIsolated()`. Tests call `analyze()` directly; only `test/limits.test.ts` starts workers, from the built `dist/`, which the test setup builds.
+
 ## Key data-flow facts
 
 - **Two snapshots, one graph.** Base and head are both loaded (stage 2 and 3 need both versions of a file), but the import graph is built only from **base**: that's where the code that depended on the old contract lives (decision #9, #23).
@@ -114,7 +125,7 @@ Wraps the same pipeline for pull requests. Nothing in the analysis changes; only
 | Step | File | Takes | Does |
 |---|---|---|---|
 | 1 | `action.yml` | `pull_request` event | refuses other events; builds DiffWatch from the action's own ref (`--ignore-scripts`); `git init` + `git fetch` of base and head into an empty folder (no checkout); finds the merge base |
-| 2 | `src/action/main.ts` | env vars from step 1 and GitHub | runs `analyze()` and `formatText()`, appends the report to the job summary, detects fork PRs (read-only token) |
+| 2 | `src/action/main.ts` | env vars from step 1 and GitHub | runs `analyzeIsolated()` and `formatText()`, appends the report to the job summary, detects fork PRs (read-only token) |
 | 3 | `src/action/publish.ts` | Report, its text, PR context, a `GitHubApi` | pure decisions: Check Run conclusion and title, comment body with the hidden marker, which existing comment to edit, cutting text to GitHub's limit; then one Check Run, and one comment create-or-update unless a newer commit was pushed meanwhile. A missing permission becomes a warning; `keepGate` fails the job when fail-on-breaking has no Check Run to carry it (decision #56) |
 | 3b | `src/action/feedback.ts` | a finding, the PR (public repos only) | the "Not useful?" link that `formatText`'s `afterHeading` puts under each finding heading of the comment: a prefilled issue on DiffWatch's repo; private repos get a hashed reference instead of names (decisions #53, #55) |
 | 4 | `src/action/github.ts` | API URL, repo, PR number, token | the REST calls (create check run; list, create and update comments; the PR's head commit) with Node's `fetch`: 30 s timeout per request, up to 3 tries on network errors, 5xx and rate limits; failures are a `GitHubError` (decision #56) |

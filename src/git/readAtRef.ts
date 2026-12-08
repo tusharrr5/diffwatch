@@ -29,6 +29,19 @@ export function listFiles(repo: string, sha: string): string[] {
     .filter((path) => path !== '');
 }
 
+/** Every tracked file at `sha` with its size in bytes, from one `ls-tree -l` (no file is read). */
+export function listFilesWithSizes(repo: string, sha: string): { path: string; bytes: number }[] {
+  // Each entry: "<mode> <type> <oid> <size>\t<path>"; size is "-" for submodules.
+  return runGit(repo, ['ls-tree', '-r', '-l', '-z', sha])
+    .split('\0')
+    .filter((entry) => entry !== '')
+    .map((entry) => {
+      const tab = entry.indexOf('\t');
+      const size = entry.slice(0, tab).trim().split(/\s+/)[3];
+      return { path: entry.slice(tab + 1), bytes: size === undefined || size === '-' ? 0 : Number(size) };
+    });
+}
+
 /**
  * Reads many files at `sha` with ONE git process (`cat-file --batch`) instead of one
  * `git show` per file, which would be far too slow for a repo with thousands of files.

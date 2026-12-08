@@ -398,6 +398,29 @@ Remaining failures. None of these can be fixed by a general rule; `.diffwatch.ym
 
 Not measured yet: whether the mapped file is right for **every** mapping, not just the changed ones. Each run's spot check covers only what changed. A full labeled check is part of the Phase 3 benchmark.
 
+## Resource use and limits (2026-12-08, decision #61)
+
+Measured on an M-series Mac with Node 24. Time and peak memory come from `/usr/bin/time -l`, and the worker thread runs inside the same process, so its memory is counted. Each repo is a shallow `--no-checkout` clone at the SHA in the corpus table.
+
+| Run | Code files | Code size | Time | Peak memory (RSS) |
+|---|---|---|---|---|
+| `surface`, hono | 462 | 2 MB | 1.0 s | 413 MB |
+| `surface`, vite | 1,705 | 3 MB | 1.1 s | 439 MB |
+| `surface`, vue core | 529 | 4 MB | 1.2 s | 455 MB |
+| `surface`, TanStack Query | 2,344 | 7 MB | 1.9 s | 613 MB |
+| `surface`, Effect | 3,480 | 58 MB | 9.4 s | 2.2 GB |
+| `analyze`, Effect, one added export, default limits (5 files over 1 MB skipped) | 3,475 parsed | 46 MB | 23 s | 4.0 GB |
+| `analyze`, same, `--max-file-size 8192` (all parsed) | 3,480 | 58 MB | 89 s | 3.8 GB |
+
+The Effect probe commit was made in the local clone with git plumbing: a temporary index and `commit-tree`, no checkout. It adds one export to `packages/effect/src/Effect.ts`.
+
+What the numbers set:
+- **File size, 1 MB:** the largest hand-written file in the corpus is 194 KB. All five files over 1 MB are generated (`Generated.ts` API clients, `httpApiScalar.ts`). Parsing them made the Effect run about 4× slower (89 s instead of 23 s), and the answer was the same. When they are skipped, the report says so and is marked incomplete.
+- **Heap, 4 GB:** Effect, the largest repo measured, peaks just under 4 GB for base and head together. A repo bigger than that gets an incomplete report rather than a crash.
+- **Code size, 100 MB per snapshot, and 20,000 code files:** about twice Effect's size and file count. These are refused before anything is read.
+- **Time, 10 minutes:** about 25× the slowest run measured. This limit only stops a runaway.
+- **Not measured yet:** a GitHub-hosted runner, which has less memory than this Mac (7 GB for private repos). The next sandbox run records it.
+
 ## Reproduce
 
 ```bash

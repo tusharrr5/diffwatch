@@ -2,7 +2,7 @@
 // Takes: environment variables set by action.yml and GitHub (see readInputs). Does: analyze base vs
 // head, write the report to the job summary, then post the Check Run and the PR comment (publish.ts).
 import { appendFileSync, readFileSync } from 'node:fs';
-import { analyze } from '../analyze.js';
+import { analyzeIsolated } from '../isolated.js';
 import { formatText } from '../report/text.js';
 import { gitHubApi } from './github.js';
 import { keepGate, publish } from './publish.js';
@@ -20,6 +20,8 @@ type Inputs = {
   /** Public repos only: lets the "Not useful?" links name the PR (decision #53). */
   isPublic: boolean;
   summaryPath?: string;
+  /** From the `timeout-seconds`, `max-memory-mb` and `max-file-size-kb` inputs, when set. */
+  limits: { timeoutMs?: number; maxMemoryMb?: number; maxFileBytes?: number };
 };
 
 function required(name: string): string {
@@ -52,12 +54,34 @@ function readInputs(): Inputs {
     readOnly: event.pull_request.head.repo?.full_name !== repository,
     isPublic: event.repository?.private === false,
     ...(summaryPath ? { summaryPath } : {}),
+    limits: {
+      ...(optionalNumber('DIFFWATCH_TIMEOUT_SECONDS') === undefined ? {} : { timeoutMs: optionalNumber('DIFFWATCH_TIMEOUT_SECONDS')! * 1000 }),
+      ...(optionalNumber('DIFFWATCH_MAX_MEMORY_MB') === undefined ? {} : { maxMemoryMb: optionalNumber('DIFFWATCH_MAX_MEMORY_MB')! }),
+      ...(optionalNumber('DIFFWATCH_MAX_FILE_KB') === undefined ? {} : { maxFileBytes: Math.floor(optionalNumber('DIFFWATCH_MAX_FILE_KB')! * 1024) }),
+    },
   };
+}
+
+/** An optional numeric input; empty means "use the default", anything else must be above 0. */
+function optionalNumber(name: string): number | undefined {
+  const value = process.env[name];
+  if (value === undefined || value === '') return undefined;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) throw new Error(`${name} must be a number above 0 (got '${value}')`);
+  return number;
 }
 
 async function main(): Promise<void> {
   const inputs = readInputs();
-  const report = analyze({ repo: inputs.repoDir, base: inputs.base, head: inputs.head, showMentions: false, showCovered: false });
+  // In a worker with time and memory limits (decision #61): a huge PR yields an incomplete report, not a hung job.
+  const report = await analyzeIsolated({
+    repo: inputs.repoDir,
+    base: inputs.base,
+    head: inputs.head,
+    showMentions: false,
+    showCovered: false,
+    limits: inputs.limits,
+  });
   const text = formatText(report);
   // The job summary has room for the whole report, and works even with a read-only token.
   if (inputs.summaryPath) appendFileSync(inputs.summaryPath, `${text}\n`);

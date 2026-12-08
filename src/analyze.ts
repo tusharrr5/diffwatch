@@ -20,7 +20,8 @@ import { sortReport, worstSeverity } from './report/sort.js';
 import { findAugmentations, isScript, withoutAugmentations } from './symbols/augmentations.js';
 import { findTouchedExports } from './symbols/changedExports.js';
 import { fileDeclarations, overlaps } from './symbols/declarations.js';
-import type { Consumer, FileChange, Finding, Report } from './types.js';
+import { LimitExceeded, type Limits } from './limits.js';
+import type { Consumer, FileChange, Finding, LimitHit, Report } from './types.js';
 
 export type AnalyzeOptions = {
   repo: string;
@@ -30,6 +31,8 @@ export type AnalyzeOptions = {
   showMentions?: boolean;
   /** Also report same-signature findings that add no affected file or test (decision #41). Default: off. */
   showCovered?: boolean;
+  /** Overrides for the size limits (decision #61); time and memory are enforced by src/isolated.ts. */
+  limits?: Partial<Limits>;
 };
 
 const NON_JS_REASON = 'non-JS file changed: what uses it cannot be traced';
@@ -45,8 +48,20 @@ export function analyze(options: AnalyzeOptions): Report {
 
   // Stage 1
   const changes = diffCommits(repo, baseSha, headSha, isTest);
-  const baseSnapshot = loadSnapshot(repo, baseSha);
-  const headSnapshot = loadSnapshot(repo, headSha);
+  let baseSnapshot: Snapshot;
+  let headSnapshot: Snapshot;
+  try {
+    baseSnapshot = loadSnapshot(repo, baseSha, options.limits);
+    headSnapshot = loadSnapshot(repo, headSha, options.limits);
+  } catch (error) {
+    // Too big to analyze at all: say so, with what the diff alone can tell (decision #61).
+    if (error instanceof LimitExceeded) return incompleteReport({ ref: base, sha: baseSha }, { ref: head, sha: headSha }, changes, [error.hit]);
+    throw error;
+  }
+  // A file too big to parse is absent from that snapshot. A changed one must not be compared:
+  // missing at base would look "added", missing at head "removed", and invent findings.
+  const skipped = new Set([...baseSnapshot.skipped, ...headSnapshot.skipped].map((file) => file.path));
+  const notAnalyzed = changes.filter((change) => change.category === 'source' && (skipped.has(change.path) || skipped.has(change.oldPath ?? change.path)));
   // What each package publishes, from BASE: that's the API users depended on. The graph needs it
   // too, for imports by package name ('zod/v4').
   const packages = loadPackages(repo, baseSha, baseSnapshot.codeFiles, isTest);
@@ -61,7 +76,7 @@ export function analyze(options: AnalyzeOptions): Report {
   // graph), and a copy of every changed file's base text inside the head program. All copies
   // are added before any type is asked for, so the head program is rebuilt only once.
   const polarity = computePolarity(baseSnapshot, isTest);
-  const sourceChanges = changes.filter((change) => change.category === 'source');
+  const sourceChanges = changes.filter((change) => change.category === 'source' && !notAnalyzed.includes(change));
   const variances = new Map(sourceChanges.map((change) => [change.path, varianceFor(change, baseSnapshot, headSnapshot, polarity)]));
 
   const findings: Finding[] = [];
@@ -95,8 +110,10 @@ export function analyze(options: AnalyzeOptions): Report {
     }
   }
 
+  const incomplete = fileSizeHits(baseSnapshot, headSnapshot, notAnalyzed);
   const report: Report = {
     schemaVersion: 1,
+    ...(incomplete.length > 0 ? { incomplete } : {}),
     base: { ref: base, sha: baseSha },
     head: { ref: head, sha: headSha },
     findings,
@@ -118,6 +135,46 @@ export function analyze(options: AnalyzeOptions): Report {
   };
   // Stage 6 (formatting) happens in report/text.ts and report/json.ts.
   return sortReport(report);
+}
+
+/** At most this many files are named per limit; the detail gives the full count. */
+const FILES_NAMED = 20;
+
+/** The file-size limit, if any file was skipped: which ones, and what that may hide. */
+function fileSizeHits(base: Snapshot, head: Snapshot, notAnalyzed: FileChange[]): LimitHit[] {
+  const sizes = new Map([...base.skipped, ...head.skipped].map((file) => [file.path, file.bytes]));
+  if (sizes.size === 0) return [];
+  const files = [...sizes.keys()].sort();
+  const changed = notAnalyzed.map((change) => change.path).sort();
+  const effect =
+    changed.length > 0
+      ? `changes in ${changed.length} of these file(s) were not analyzed, so their findings are missing; consumers reached only through these files may be missing`
+      : 'consumers reached only through these files may be missing';
+  return [{
+    limit: 'file-size',
+    detail: `${files.length} code file(s) over the size limit were not parsed (largest: ${Math.max(...sizes.values())} bytes)`,
+    effect,
+    files: [...new Set([...changed, ...files])].slice(0, FILES_NAMED),
+  }];
+}
+
+/**
+ * A report for an analysis that could not run: no findings, the diff's global and untraced
+ * entries, and the limit that stopped it. Also used by src/isolated.ts for time and memory.
+ */
+export function incompleteReport(base: Report['base'], head: Report['head'], changes: FileChange[], hits: LimitHit[]): Report {
+  return sortReport({
+    schemaVersion: 1,
+    incomplete: hits,
+    base,
+    head,
+    findings: [],
+    globalImpact: changes
+      .filter((change) => change.category === 'global')
+      .map((change) => ({ file: change.path, reason: globalImpactReason(change.path)! })),
+    untraced: changes.filter((change) => change.category === 'untraced').map((change) => ({ file: change.path, reason: NON_JS_REASON })),
+    summary: { breaking: 0, possiblyBreaking: 0, nonBreaking: 0, filesChanged: changes.length },
+  });
 }
 
 function callersUpdatedCount(findings: Finding[]): number {

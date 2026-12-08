@@ -457,3 +457,25 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** `categorize.ts` reports the root `.diffwatch.yml` as `global impact`. The reason says the change affects which exports are public for every later PR, and that this PR used the base commit's config. Nested `.diffwatch.yml` files are not read, so they stay `untraced`. Separately, the one untraced reason that named a file as plain text now puts it in a code span (decision #57). Tushar approved that change to `fixtures/expected/plugin-change.json`; it is formatting only: same file, line, finding and severity.
 - **Why:** The file changes how every later PR is labeled public or internal, like a `tsconfig.json`. Calling it an "untraced non-JS file" undersold that. Reading the config from base (decision #47) is kept on purpose: if the head's config were used, a PR could mark its own breaking change internal by editing one file.
 - **Revisit if:** the config gains settings that affect the current PR's own analysis. Even then, they should come from base.
+
+### 61. Resource limits: size checks before parsing, time and memory enforced by a worker thread, and an explicit `incomplete` report
+
+- **Decision:**
+  - **Checked before parsing:** five limits (`src/limits.ts`), with defaults from measurements (docs/benchmark.md, "Resource use and limits"). Using `git ls-tree -l` sizes:
+    - a code file over **1 MB** is not parsed;
+    - a snapshot over **20,000 code files** or **100 MB** of code is not analyzed at all.
+  - **Enforced from outside:** `analyze()` runs in a worker thread (`src/isolated.ts`) with a **4 GB** V8 heap cap and a **10-minute** timer; the timer terminates the worker. This is used by both the CLI and the Action.
+  - **When a limit is hit**, the report gets `incomplete: [{ limit, detail, effect, files? }]`:
+    - **The text report** opens with an "INCOMPLETE ANALYSIS" section, and the headline ends in `INCOMPLETE`. "No exported contract changed" becomes "No finding in what could be analyzed".
+    - **The Check Run** is never `success` (neutral, or failure under `fail-on-breaking`), and its title starts with "Incomplete analysis".
+    - **The CLI** exits with **3**.
+  - **Skipped changed files:** a changed file that was skipped is left out of the contract comparison entirely. Comparing it would make a file missing at base look "added", and missing at head look "removed". Findings in other files are kept.
+  - **Unchanged skipped files** still mark the report incomplete, because consumers reached only through them may be missing.
+  - **Overrides:** CLI flags `--timeout`, `--max-memory` and `--max-file-size`; Action inputs `timeout-seconds`, `max-memory-mb` and `max-file-size-kb`.
+- **Why:**
+  - **Measured need:** one generated 5 MB file made an Effect analysis 4× slower, and Effect's two snapshots peak near 4 GB.
+  - **Why a worker:** the TypeScript compiler can't be interrupted from inside, so only a worker with a heap cap and a timer can enforce time and memory. A child process would also work, but costs a second Node start-up and serialization.
+  - **Why say "incomplete":** an analysis that silently drops work would turn "nothing found" into a false "nothing breaks". An explicit field, a distinct exit code and a never-green check keep that from happening.
+  - **Why the expected reports didn't change:** the field is optional and absent when no limit is hit.
+- **What is not limited separately:** graph traversal and dependency depth. The walk visits each file at most once (a visited set), so it is bounded by the file-count limit, and the timeout covers the rest.
+- **Revisit if:** GitHub-hosted runners (7 GB for private repos) run out of memory below the 4 GB heap cap; or users want partial results after a timeout, which would need the stages to report as they go.

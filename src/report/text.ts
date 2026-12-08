@@ -18,11 +18,20 @@ export function formatText(report: Report, options: TextOptions = {}): string {
     `${summary.breaking} breaking · ${summary.possiblyBreaking} possibly breaking · ` +
       `${summary.nonBreaking} non-breaking · ${summary.filesChanged} file(s) changed` +
       // Not in the breaking total, but never silently dropped (decision #52).
-      (summary.breakingCallersUpdated === undefined ? '' : ` · ${summary.breakingCallersUpdated} breaking (internal) with all callers updated`),
+      (summary.breakingCallersUpdated === undefined ? '' : ` · ${summary.breakingCallersUpdated} breaking (internal) with all callers updated`) +
+      (report.incomplete === undefined ? '' : ' · INCOMPLETE'),
   );
 
+  if (report.incomplete !== undefined) {
+    // First, before any finding: a partial report must never read as a clean one (decision #61).
+    lines.push('', '## INCOMPLETE ANALYSIS', '', 'A resource limit was hit, so findings may be missing. Do not read this report as "nothing breaks".', '');
+    for (const hit of report.incomplete) {
+      lines.push(`- ${hit.limit}: ${hit.detail}. Effect: ${hit.effect}.`);
+      if (hit.files !== undefined) lines.push(`  - files: ${hit.files.map((file) => code(file)).join(', ')}`);
+    }
+  }
   if (report.findings.length === 0) {
-    lines.push('', 'No exported contract changed.');
+    lines.push('', report.incomplete === undefined ? 'No exported contract changed.' : 'No finding in what could be analyzed.');
   }
   for (const finding of report.findings) lines.push('', ...formatFinding(finding, options));
 

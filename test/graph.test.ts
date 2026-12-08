@@ -15,7 +15,7 @@ const importers = (file: string, name: string) => findDirectImporters(graph, fil
 function snapshotOf(files: Record<string, string>): Snapshot {
   const project = new Project({ useInMemoryFileSystem: true, compilerOptions: { allowJs: true } });
   for (const [path, text] of Object.entries(files)) project.createSourceFile(`/repo/${path}`, text);
-  return { sha: 'test', project, codeFiles: Object.keys(files).sort() };
+  return { sha: 'test', project, codeFiles: Object.keys(files).sort(), skipped: [] };
 }
 
 describe('buildGraph', () => {

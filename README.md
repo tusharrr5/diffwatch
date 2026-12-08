@@ -49,7 +49,7 @@ pnpm build
 pnpm diffwatch analyze --repo /path/to/your-ts-repo --base main --head my-branch
 ```
 
-Add `--json` for machine-readable output. Two kinds of finding are hidden by default and listed by id at the end: exports that only *name* a changed type in their own types, and cascades whose every affected file and test is already listed by the export they use. `--show-mentions` reports the first kind in full, `--show-hidden` both. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo).
+Add `--json` for machine-readable output. Two kinds of finding are hidden by default and listed by id at the end: exports that only *name* a changed type in their own types, and cascades whose every affected file and test is already listed by the export they use. `--show-mentions` reports the first kind in full, `--show-hidden` both. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo). Exit code 3 means the report is **incomplete**: a resource limit was hit, so findings may be missing. `--timeout <seconds>` (600), `--max-memory <mb>` (4096) and `--max-file-size <kb>` (1024) set the limits.
 
 ### Checking and overriding what counts as public
 
@@ -99,6 +99,11 @@ Inputs (all optional):
 |---|---|---|
 | `fail-on-breaking` | `'false'` | `'true'` makes the Check Run fail, not just go neutral, on a breaking change |
 | `github-token` | `${{ github.token }}` | Token used to post. It needs the `checks: write` and `pull-requests: write` permissions shown above |
+| `timeout-seconds` | `600` | Stop the analysis after this long |
+| `max-memory-mb` | `4096` | Stop the analysis if its heap grows past this |
+| `max-file-size-kb` | `1024` | Don't parse code files larger than this (usually generated code) |
+
+When a limit is hit, the report starts with **INCOMPLETE ANALYSIS**, names the limit and what may be missing, and the Check Run is never green. With `fail-on-breaking: 'true'` it fails.
 If the token can't post (no `checks: write`, or a Dependabot PR), the run warns and names the missing permission instead of failing; the report is still in the job summary. With `fail-on-breaking: 'true'`, a breaking change still fails the job when no Check Run could be posted. If a newer commit was pushed while a run worked, that run leaves the comment to the newer one. GitHub errors are retried up to 3 times.
 
 The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
