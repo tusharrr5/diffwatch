@@ -53,7 +53,7 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 | Phase 5 website and gallery (not deployed) | to do | |
 | Phase 6 opt-in AI explanations | to do | |
 | Sandbox runs at a pinned SHA | verified (2026-12-08) | `main` pushed with Tushar's OK (`f000afb..2fa4936`); CI run 48105293126 green, with 398 tests on Node 20 and 24. Sandbox pinned to `2fa4936…`: the basic run, M2 and M3 pass; M4 private is partly verified. See docs/MANUAL_TESTS.md, "Results" |
-| Manual tests still open | blocked | M1 (needs a second GitHub account); M4 public (needs a public test repo); M3 with the stale run finishing last |
+| Manual tests still open | blocked | M1 (needs a second GitHub account; a private-repo route is in docs/MANUAL_TESTS.md); M4 (a browser click). M3 with the stale run finishing last: **pass** on 2026-12-09 at `04cdb03` (runs 48177635766, 48177575666) |
 | Study exercises (release checkpoint) | Tushar's to do | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4 |
 
 ## Resume here
