@@ -17,3 +17,6 @@ bench/repos/
 # Mutation testing scratch and HTML reports
 .stryker-tmp/
 reports/
+
+# Test run records (vitest.json, repeated-run summaries)
+test-results/
