@@ -504,3 +504,37 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **The argument** of an import type is always a string literal, so none of these is ever untraced.
 - **Why:** this was found by the consumer benchmark's held-out set. xstate's `packages/core/test/types.test.ts` uses `import('../src').AnyStateConfig['_nodes']`, and that was DiffWatch's only true miss there (docs/BENCHMARK_RESULTS.md). The held-out numbers stay as they were measured; this fix counts only on a later held-out set.
 - **Revisit if:** JSDoc `@type {import('./a').X}` in JS files should count too. Those are in comments, which ts-morph parses only with `checkJs`-style JSDoc parsing, and they're not read now.
+
+### 65. Namespace usage: a file that takes a whole module is a consumer of one export only if a use reaches it
+
+- **Decision:** when a file takes a module as a whole (`import * as z`, a named import of a re-exported namespace such as `import { core }`, `import()`, `require()`, `typeof import()`), DiffWatch follows how the binding is used (`src/graph/namespaceUsage.ts`). The consumer walk carries the **member path** from the binding to the export: `z.core.memoizer` → `['core', 'memoizer']`. Each use becomes an access chain.
+  - **Static chains are followed:** property access, `?.`, `["x"]`, parentheses, `!` and `as`; qualified type names (`z.ZodType`, `typeof z.x`); JSX tags (`<z.Foo />`).
+  - **Destructuring is followed,** renamed, nested or not. A `...rest` counts as the whole remaining object.
+  - **Aliases are followed:** `const y = z`, up to 4 levels deep.
+  - **Uses are matched by symbol,** not by name, so a parameter or local with the same name (lexical shadowing) is not mistaken for the import.
+  - **`export { z }` is left to the graph,** which follows it as a re-export (decision #44).
+  - **Each file gets one usage:**
+    - `confirmed`: a chain reaches the export. Named imports are confirmed without looking further, as before.
+    - `potential`: a part of the namespace that contains the export escapes (`register(z.core)`).
+    - `whole-module`: the namespace itself escapes. That covers passing it as an argument, returning it, storing it in an object or by shorthand, spreading it, `export default z`, `typeof z`, `...rest`, and an `import()` handed to `.then()`.
+    - `unresolved`: a member is chosen at run time (`z[key]`), or there are more aliases than are followed.
+    - **not a consumer:** every chain reaches other members, or there is no use at all. This is the only case where a file is dropped.
+  - **Re-exports and ranking:** a re-export of a namespace that contains the export, in a file with its own code, is `whole-module`. That file has no local name to follow. When one file is reached twice, the more certain usage wins first, then decisions #63 and #20.
+  - **Report:** `Consumer.usage` and `usageDetail` are set only when the usage is not confirmed. The text report labels those files "may use it", with the reason, and every existing expected report is unchanged.
+- **Kept unchanged on purpose:** `importsChangedName` (decision #40). A test that does `geo.circleArea(1)` through `import * as geo` is confirmed, but it is still ranked as not naming the export. Making it rank as naming would change `fixtures/expected/test-name-match.json`, and that needs Tushar's OK (CLAUDE.md). It is proposed in docs/PROGRESS.md.
+- **Why:** on the development set, all 469 of Zod's false positives were files that took a namespace and never used the changed export. The fix was measured with the corrected oracle (methodology change 6), on the same 108 findings, against the build before the change (`3a26602`):
+  - **Zod:** precision went from 0.079 to 0.976, and recall stayed at 0.889.
+  - **ky and hono:** unchanged.
+  - **No true positive was lost.**
+  - **Dropped claims checked:** of the 1,426 claims the change dropped (mostly ones the oracle couldn't judge), 1,414 don't contain the export's name at all. The other 12 were read by hand: all are comments, or other symbols with the same name.
+- **Not followed:**
+  - functions the namespace is passed to (no interprocedural analysis): `whole-module`, never dropped;
+  - reassignments of an alias (`let y = z; y = other;`): the alias is still followed;
+  - `Object.keys(z)` and other reflection: `whole-module`.
+- **Revisit if:** a confirmed-namespace test should rank as naming the export (needs the expected-file change above); or `whole-module` consumers turn out to be mostly noise on a fresh held-out set.
+
+### 66. An import-then-export entry file is a barrel (revisits #22)
+
+- **Decision:** a file is a barrel when every statement is either an `export … from`, or a local `export { … }` of imported names, or an import whose bindings are all re-exported. Zod's `src/index.ts` is one: `import * as z from './v4/classic/external.js'; export * from './v4/classic/external.js'; export { z, z as default };`. A barrel is a path step and never a consumer (decision #7).
+- **Why:** decision #22 said to revisit "if real repos use the import-then-export pattern for public entry points". Zod does, in all its entry files, so they were reported as consumers of every export they pass on: 130 of the remaining development false positives. With only import and export declarations in the file, no statement can use an imported name, so nothing is lost. A file that imports a name it doesn't re-export, or has any other statement, is still a normal importer. Every expected report is unchanged.
+- **Revisit if:** files mix re-exports with side-effect imports (`import './polyfill'`). Those are not barrels now.

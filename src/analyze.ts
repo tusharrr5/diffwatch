@@ -306,6 +306,8 @@ function buildFinding(result: ContractResult, origin: string, visibility: Visibi
     file: reach.file,
     path: reach.path,
     status: consumerStatus(reach, changeAtBase.get(reach.file), getSourceFile(baseSnapshot, reach.file)),
+    // A test reached beyond the first hop carries the first consumer's use (src/impact/tests.ts).
+    ...(reach.usage !== 'confirmed' ? { usage: reach.usage, ...(reach.usageDetail !== undefined ? { usageDetail: reach.usageDetail } : {}) } : {}),
   });
   return {
     id: `${result.export.file}#${result.export.name}`,

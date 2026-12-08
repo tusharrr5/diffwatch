@@ -104,6 +104,25 @@ describe('findDirectImporters', () => {
     expect(defaults.map((r) => [r.file, r.viaNamespace, r.path.at(-1)?.name])).toEqual([['renamed-default.ts', false, 'ky']]);
   });
 
+  it('import-then-export entry files are barrels (decision #66, revisiting #22)', () => {
+    // zod's src/index.ts: `import * as z from './external'; export * from './external'; export { z, z as default };`
+    const g = buildGraph(snapshotOf({
+      'a.ts': 'export const x = 1; export const y = 2;',
+      'entry.ts': "import * as z from './a';\nexport * from './a';\nexport { z, z as default };",
+      'named-entry.ts': "import { x } from './a';\nexport { x };",
+      'with-code.ts': "import { x } from './a';\nexport { x };\nexport const version = 1;",
+      'unexported-import.ts': "import { y } from './a';\nexport * from './a';",
+      'app.ts': "import { z } from './entry';\nz.x;",
+    }));
+    expect([...g.barrels].sort()).toEqual(['entry.ts', 'named-entry.ts']);
+    // entry.ts is a path step now, not a consumer; app.ts still reaches x through it.
+    expect(findDirectImporters(g, 'a.ts', 'x').map((r) => [r.file, r.usage])).toEqual([
+      ['app.ts', 'confirmed'],
+      ['unexported-import.ts', 'confirmed'],
+      ['with-code.ts', 'confirmed'],
+    ]);
+  });
+
   it('follows `import()` types: a qualified one names the export, a bare one takes the module', () => {
     // Found by the consumer benchmark on xstate: `import('../src').AnyStateConfig['_nodes']` in a test.
     const g = buildGraph(snapshotOf({

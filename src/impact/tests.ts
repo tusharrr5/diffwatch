@@ -37,6 +37,10 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
         edge,
         localNames: edge.kind === 'import' ? edge.bindings.map((b) => b.local) : [],
         viaNamespace: reach.viaNamespace,
+        // Beyond the first hop the walk is file-level: the first consumer's use carries on, and its
+        // detail names that consumer, since its line numbers are in that file, not in the test.
+        usage: reach.usage,
+        ...(reach.usageDetail !== undefined ? { usageDetail: throughDetail(reach) } : {}),
       });
     }
   }
@@ -45,6 +49,11 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
     .filter((reach) => isTest(reach.file))
     .map((reach) => ({ ...reach, distance: distanceOf(reach.path) }))
     .sort((a, b) => a.distance - b.distance || compareText(a.file, b.file));
+}
+
+function throughDetail(reach: Reach): string {
+  const detail = reach.usageDetail ?? '';
+  return detail.startsWith('through ') ? detail : `through \`${reach.file}\`: ${detail}`;
 }
 
 /** What a file takes from the previous one, for the evidence path: "cartTotal", "a, b", "*", or "" (side effect). */

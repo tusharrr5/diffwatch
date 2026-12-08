@@ -44,8 +44,9 @@ diffwatch analyze --repo <path> --base <ref> --head <ref> [--json]
 | | `src/contracts/variance.ts` | position + old/new types | widened/narrowed/equivalent/unrelated, and the severity table |
 | | `src/contracts/compare.ts` | `TouchedExport[]` of one file | `ChangedExport` + `ContractChange[]`, severity from a fixed table; a second pass adds **indirect** findings for same-file exports that use a changed one |
 | 4 Consumers | `src/graph/resolve.ts` | snapshot, packages | `(fromFile, specifier) → file` using TypeScript's resolver; imports by package name (`zod/v4`) fall back to the repo's package.json `exports` (decision #39) |
-| | `src/graph/buildGraph.ts` | base snapshot, packages | `ImportGraph`: edges by target, barrels, dynamic imports; `import { x }` + `export { x }` becomes a re-export edge (decision #44) |
-| | `src/graph/consumers.ts` | graph, export | `Reach[]`: files importing it by name, with the path |
+| | `src/graph/buildGraph.ts` | base snapshot, packages | `ImportGraph`: edges by target, barrels (incl. import-then-export entry files, decision #66), dynamic imports, and a cached `usageOf`; `import { x }` + `export { x }` becomes a re-export edge (decision #44) |
+| | `src/graph/consumers.ts` | graph, export | `Reach[]`: files that reach the export, with the path and a `usage` (confirmed / potential / whole-module / unresolved). Carries the member path through namespaces (`z.core.memoizer`) |
+| | `src/graph/namespaceUsage.ts` | a file, a binding (or an `import()` call) | access chains of the binding, and how they classify for one member path (decision #65) |
 | | `src/graph/paths.ts` | paths | distance, stable key, "better path" order |
 | | `publicPathOf` in `src/graph/consumers.ts` | graph, export, entry files | the re-export path to an entry point → finding is `public`, else `internal` |
 | | `visibilityInFile` in `src/analyze.ts` | one file's contract results | upgrades `internal` to `public` (with `publicThrough`) for exports a public export names in its types; decides which mention-only findings stay shown (decision #37) |

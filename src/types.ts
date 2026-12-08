@@ -128,6 +128,17 @@ export type Consumer = {
    */
   path: PathStep[];
   status: ConsumerStatus;
+  /**
+   * Only set when the file may use the export but that isn't confirmed (decision #65). It took a
+   * namespace or module that contains the export, and then:
+   * - potential:    a part of it that contains the export escapes (`register(z.core)`)
+   * - whole-module: the whole namespace escapes (`use(z)`, `{ ...z }`, `typeof z`)
+   * - unresolved:   it reads a member chosen at run time (`z[key]`), or aliases too deep to follow
+   * Absent: confirmed, the file names the export or reaches it by a static access (`z.core.memoizer`).
+   */
+  usage?: 'potential' | 'whole-module' | 'unresolved';
+  /** Where and why, e.g. "the namespace `z` is used as a whole at line 12, so any of its exports may be used". */
+  usageDetail?: string;
 };
 
 export type TestHit = Consumer & {

@@ -116,8 +116,18 @@ function testReasons(test: TestHit): string {
 function formatConsumer(consumer: Consumer | TestHit): string[] {
   const distance = 'distance' in consumer ? `, ${testReasons(consumer)}distance ${consumer.distance}` : '';
   const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
-  return [`- ${code(consumer.file)} (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
+  const usage = consumer.usage === undefined ? '' : `, ${USAGE_LABEL[consumer.usage]}`;
+  const lines = [`- ${code(consumer.file)} (${status}${usage}${distance})`, `  - via: ${formatPath(consumer.path)}`];
+  if (consumer.usageDetail !== undefined) lines.push(`  - not confirmed: ${consumer.usageDetail}`);
+  return lines;
 }
+
+/** A use that isn't confirmed (decision #65); a confirmed use gets no label. */
+const USAGE_LABEL: Record<NonNullable<Consumer['usage']>, string> = {
+  potential: 'may use it',
+  'whole-module': 'may use it: takes the whole module',
+  unresolved: 'use unknown',
+};
 
 /** e.g. src/lib/format.ts#formatPrice → [barrel] src/lib/index.ts → src/services/profile.ts ('../lib') */
 function formatPath(path: PathStep[]): string {

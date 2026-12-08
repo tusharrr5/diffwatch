@@ -2,10 +2,11 @@
 // Takes: a Snapshot. Returns: ImportGraph (who imports each file, which files are barrels,
 // and dynamic imports we cannot follow). Walking the graph is done in consumers.ts and tests.ts.
 import { posix } from 'node:path';
-import { Node, SyntaxKind, type CallExpression, type SourceFile } from 'ts-morph';
+import { Node, SyntaxKind, type CallExpression, type ImportDeclaration, type SourceFile } from 'ts-morph';
 import type { Package } from '../repo/entryPoints.js';
 import { getSourceFile, type Snapshot } from '../repo/snapshot.js';
 import type { LineRange } from '../types.js';
+import { chainsOfCall, chainsOfImport, classifyUsage, type AccessChain, type UsageResult } from './namespaceUsage.js';
 import { createResolver, type Resolver } from './resolve.js';
 
 /** `imported` is the name in the target file ('default', or '*' for the whole module). */
@@ -28,6 +29,10 @@ export type Edge = {
    * the name on like `export { x } from`, but the file's own use of `x` is its import edge.
    */
   localReExport?: true;
+  /** Only on an `import()` / `require()` edge: where the call starts, to find how its result is used. */
+  call?: number;
+  /** Only on an `import('./a').X.Y` type edge: the members after the first (['Y']), see decision #65. */
+  typeQualifier?: string[];
 };
 
 export type DynamicImport = {
@@ -45,6 +50,12 @@ export type ImportGraph = {
   /** Files whose statements are all `export ... from` re-exports. */
   barrels: Set<string>;
   dynamicImports: DynamicImport[];
+  /**
+   * How the file of `edge` uses what it took under `local`, for an export reached as `members`
+   * from it (`A.core.memoizer` -> ['core', 'memoizer']). Undefined: no use reaches the export.
+   * Only called when the file took more than the export itself (decision #65).
+   */
+  usageOf: (edge: Edge, local: string, members: string[]) => UsageResult | undefined;
 };
 
 /** `packages`: the repo's package.json files, so imports by package name resolve (decision #39). */
@@ -72,7 +83,25 @@ export function buildGraph(snapshot: Snapshot, packages: Package[] = []): Import
   for (const list of importersOf.values()) {
     list.sort((a, b) => compareText(a.importer, b.importer) || a.lines.start - b.lines.start);
   }
-  return { importersOf, barrels, dynamicImports };
+  return { importersOf, barrels, dynamicImports, usageOf: usageAnalyzer(snapshot) };
+}
+
+/** Chains depend only on the file and the binding, so they are computed once and kept. */
+function usageAnalyzer(snapshot: Snapshot): ImportGraph['usageOf'] {
+  const cache = new Map<string, AccessChain[]>();
+  return (edge, local, members) => {
+    const key = `${edge.importer}\0${edge.call ?? ''}\0${edge.lines.start}\0${local}`;
+    let chains = cache.get(key);
+    if (chains === undefined) {
+      const file = getSourceFile(snapshot, edge.importer)!;
+      if (edge.typeQualifier !== undefined) chains = [{ path: edge.typeQualifier, end: 'use', line: edge.lines.start }];
+      else if (edge.call !== undefined) chains = chainsOfCall(file, edge.call);
+      else chains = chainsOfImport(file, local);
+      cache.set(key, chains);
+    }
+    const label = edge.call !== undefined ? `import('${edge.specifier}')` : local;
+    return classifyUsage(chains, members, label);
+  };
 }
 
 /** `import ... from` and `export ... from` statements that resolve to a file in the repo. */
@@ -157,7 +186,7 @@ function callEdges(file: SourceFile, path: string, resolve: Resolver): { edges: 
       const target = resolve(path, specifier);
       if (target === undefined) continue;
       const bindings = [{ imported: '*', local: '*' }];
-      edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(call) });
+      edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(call), call: call.getStart() });
     } else {
       const dynamicImport: DynamicImport = { file: path, line: call.getStartLineNumber(), expression: expressionText(argument) };
       const prefix = staticPrefix(argument, path);
@@ -183,17 +212,13 @@ function typeImportEdges(file: SourceFile, path: string, resolve: Resolver): Edg
     const specifier = literal.getLiteralText();
     const target = resolve(path, specifier);
     if (target === undefined) continue;
-    const qualifier = node.getQualifier();
-    const first = qualifier === undefined ? '*' : firstIdentifier(qualifier.getText());
+    const names = node.getQualifier()?.getText().split('.').map((name) => name.trim()) ?? [];
+    const first = names[0] ?? '*';
     const bindings = [{ imported: first, local: first }];
-    edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(node) });
+    const typeQualifier = names.slice(1);
+    edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines: linesOf(node), typeQualifier });
   }
   return edges;
-}
-
-/** 'Foo.Bar.Baz' -> 'Foo' */
-function firstIdentifier(entityName: string): string {
-  return entityName.split('.')[0]!.trim();
 }
 
 function isImportOrRequire(call: CallExpression): boolean {
@@ -221,9 +246,45 @@ function expressionText(argument: Node): string {
   return Node.isTemplateExpression(argument) ? text.slice(1, -1) : text;
 }
 
+/**
+ * A barrel only passes names on (decisions #22, #66). Every statement is either:
+ * - `export ... from '...'`, or
+ * - an import whose bindings are all re-exported by a local `export { ... }`, or such an export.
+ * With nothing else in the file, no statement can USE an imported name: zod's
+ * `import * as z from './external'; export * from './external'; export { z, z as default };`
+ */
 function isBarrel(file: SourceFile): boolean {
   const statements = file.getStatements();
-  return statements.length > 0 && statements.every((s) => Node.isExportDeclaration(s) && s.getModuleSpecifier() !== undefined);
+  if (statements.length === 0) return false;
+  const reExported = new Set<string>();
+  for (const statement of statements) {
+    if (Node.isExportDeclaration(statement) && statement.getModuleSpecifier() === undefined) {
+      statement.getNamedExports().forEach((named) => reExported.add(named.getName()));
+    }
+  }
+  return statements.every((statement) => {
+    if (Node.isExportDeclaration(statement)) {
+      if (statement.getModuleSpecifier() !== undefined) return true;
+      return statement.getNamedExports().length > 0 && statement.getNamedExports().every((named) => importedNames(file).has(named.getName()));
+    }
+    if (Node.isImportDeclaration(statement)) {
+      const names = bindingNames(statement);
+      return names.length > 0 && names.every((name) => reExported.has(name));
+    }
+    return false;
+  });
+}
+
+function bindingNames(declaration: ImportDeclaration): string[] {
+  return [
+    declaration.getDefaultImport()?.getText(),
+    declaration.getNamespaceImport()?.getText(),
+    ...declaration.getNamedImports().map((named) => named.getAliasNode()?.getText() ?? named.getName()),
+  ].filter((name): name is string => name !== undefined);
+}
+
+function importedNames(file: SourceFile): Set<string> {
+  return new Set(file.getImportDeclarations().flatMap(bindingNames));
 }
 
 function linesOf(node: Node): LineRange {
