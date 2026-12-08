@@ -41,24 +41,28 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 1. **`fixtures/expected/plugin-change.json`:** the untraced reason pins `may load changed file src/plugins/greeter.ts`, with the path as plain text. Every other path in a report is now in a code span (decision #57). Changing the expected file to `` `src/plugins/greeter.ts` `` is a format change, not a fix to make a test pass. Under the project's rules, it needs your OK.
 2. **`.diffwatch.yml` changes:** they show as "non-JS file changed, untraced". They change which exports count as public for every later PR, so `global impact` might fit better, like `tsconfig.json`. That adds a file to the list in CLAUDE.md, so it needs your OK.
 
-## Gated
+## Phases after 2a (approved 2026-12-08)
 
-| Task | Status | Waiting for |
+| Task | Status | Evidence |
 |---|---|---|
-| Phase 2b GitHub App | blocked | CLAUDE.md scope change; App registration; hosting |
-| Phase 3 benchmark tooling | blocked | approval for StrykerJS, madge and dependency-cruiser (and scope) |
-| Phase 4 risk score | blocked | CLAUDE.md scope change; Phase 3 data |
-| Phase 5 website and launch | blocked | approval to publish |
-| Phase 6 AI explanations | blocked | scope; provider; cost |
-| Manual tests M1–M4 and sandbox runs at a pinned SHA | blocked | **The push of `main` was refused by the permission check on 2026-12-08** (the commits have to be on GitHub for the sandbox to use them); M1 also needs a second GitHub account |
-| Study exercises | Tushar's to do | |
-| Developer guide (`docs/DEVELOPER_GUIDE.md`) | done | `176e82f`. Its two example outputs come from real runs (fixture `interface-field`, ky #606). Exercises E1–E6 and X1–X4 are Tushar's |
+| Phase 3 benchmark | in progress | Methodology fixed before results (`b527427`); scripts frozen before the held-out run (`a1da832`). Held-out consumer tracing: precision 0.994, recall 0.986, on 30 commits and 232 findings, with 33% of claims not judgeable. madge and dependency-cruiser: about 0.08 / 0.39. Mutation score 75.6% overall; `paths.ts` raised from 44% to 94% and `polarity.ts` from 62% to 96% (strict 81%) by new tests. See docs/BENCHMARK_RESULTS.md. Bench tools isolated in `bench/tools` (decision #62) |
+| Fixes found by the benchmark | done | decision #63 (by-name reach beats a whole-module one; ky), decision #64 (`import()` types; xstate) |
+| Phase 3 open items | to do | namespace precision (zod: 469 FPs), a larger labeled contract set (Q3), surviving mutants in compare/signature/variance/buildGraph |
+| Phase 2b GitHub App (local, simulated) | to do | |
+| Phase 4 risk score | to do | |
+| Phase 5 website and gallery (not deployed) | to do | |
+| Phase 6 opt-in AI explanations | to do | |
+| Manual tests M1–M4 and sandbox runs at a pinned SHA | blocked | **Pushing `main` needs Tushar's OK.** The push was refused by the permission check on 2026-12-08, and the sandbox can only use commits that are on GitHub. M1 also needs a second GitHub account |
+| Study exercises (release checkpoint) | Tushar's to do | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4 |
 
 ## Resume here
 
 - **Branch:** `main`. Local commits after `f000afb` are not pushed; run `git log origin/main..main` for the list.
-- **Last full run:** `pnpm typecheck`, `pnpm build` and `pnpm test` passed with 377 tests in 19 files (2026-12-08).
+- **Last full run:** `pnpm typecheck` and `pnpm test` passed with 398 tests in 21 files, twice in a row (28.5 s and 35 s, 2026-12-08).
+- **Not explained:** one earlier full run that day took over 400 s and reported 3 failed tests in one file. Its output was filtered before the names were captured, so which tests failed is unknown. The next two runs, on the same code, passed. Watch for a flaky test: the worker-thread limit tests in `test/limits.test.ts` are the most timing-sensitive.
+- **Benchmark commands:** `pnpm build && pnpm --dir bench/tools install --ignore-scripts`, then `node bench/consumers.mjs dev|heldout` and `node bench/filelevel.mjs dev|heldout`. Mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
 - **Next tasks:**
-  1. Phase 3: dev dependencies for the benchmark, StrykerJS on `src/contracts` and `src/graph`, methodology doc, labeled dataset and scoring script.
-  2. When Tushar approves the push: push `main`, then run the sandbox tests (M2, M3 and the basic run) at that SHA.
+  1. Namespace precision in `src/graph/consumers.ts`: check `z.<name>` accesses, with a fallback when the namespace escapes. Measure on the dev set only; it needs a new held-out set to claim a gain.
+  2. Phase 2b: a local GitHub App with simulated webhooks.
+  3. When Tushar approves the push: push `main`, then run the sandbox tests at that SHA.
 - **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.

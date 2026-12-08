@@ -52,6 +52,39 @@ For each finding, madge and dependency-cruiser answer "who imports the origin fi
 
 **On Zod (dev), DiffWatch's precision is no better than madge's** (0.073 against 0.215, per repo). This is the namespace over-approximation again: there, DiffWatch is no more precise than a file-level tool.
 
+## Q4. Test quality: mutation testing (StrykerJS 10.1.1)
+
+StrykerJS changes one small thing in the code at a time (a condition, an operator, a string), then runs the tests. A mutant is "killed" when some test fails. Scope: `src/contracts/**` and `src/graph/**` (`bench/stryker.config.json`), vitest runner, per-test coverage. The full run took 34.6 minutes on 1,333 mutants.
+
+**Stryker's score counts timeouts as killed.** A mutant that makes a loop never end is caught, but machine load can also turn a slow test into a timeout. So the strict score (killed only) is shown as well.
+
+| File | Score | Strict (killed only) | Survived | No coverage |
+|---|---:|---:|---:|---:|
+| **All files** | **75.6%** | 74.7% | 234 | 91 |
+| contracts/compare.ts | 83.7% | 82.3% | 66 | 5 |
+| contracts/polarity.ts | 61.6% | 59.3% | 35 | 31 |
+| contracts/signature.ts | 76.3% | 76.3% | 32 | 8 |
+| contracts/variance.ts | 76.6% | 76.6% | 27 | 16 |
+| graph/buildGraph.ts | 70.6% | 70.6% | 32 | 25 |
+| graph/consumers.ts | 80.5% | 78.9% | 25 | 1 |
+| graph/paths.ts | 44.4% | 44.4% | 16 | 4 |
+| graph/resolve.ts | 80.0% | 80.0% | 1 | 1 |
+
+**The two weakest files, with tests added, not scores adjusted:**
+- **`paths.ts`** holds decision #20's path ranking, which makes reports deterministic. It had no unit test: the fixtures rarely have two competing paths. `test/paths.test.ts` now tests each rule. In each test, the alphabetical tie-break would pick the other path, so only the rule under test can decide. A first version of these tests did not do that, and the re-run showed it (two mutants still survived).
+- **`polarity.ts`** holds decision #30's in/out direction of each type. Its class, arrow-function, callback, `extends`, alias-import and test-file rules were reached only through variance tests, or not at all. `test/polarity.test.ts` now has one small in-memory project per rule. One test pins a known limitation: functions inside an exported object literal are not walked.
+
+**Re-run on just those two files, after the tests:**
+
+| File | Before | After | Strict after | Left |
+|---|---:|---:|---:|---|
+| paths.ts | 44.4% | **94.4%** | 94.4% | 2 equivalent mutants: `byDistance <= 0` under a `!== 0` guard behaves the same |
+| polarity.ts | 61.6% | **95.9%** | 80.8% | 5 survived, 2 no coverage. 26 timeouts, against 4 in an earlier re-run on the same code: partly load, so the strict score is the safer number |
+
+**What survives in the other files:** mostly `ConditionalExpression` mutants (a condition forced to true or false), plus wording in `detail` strings. They are listed per line in `bench/results/mutation/mutation.json`; open it in the Stryker report viewer, or read it with `jq`. Writing a test per survivor is open work. Some are equivalent: for example, a cache-key string, or a `?.` on a value that is never undefined.
+
+**Note:** the full run measured the code at `b527427`, before decisions #63 and #64 changed `consumers.ts` and `buildGraph.ts` slightly. The re-run measured the current code.
+
 ## Not measured
 
 - **`vitest related`:** not run, because it loads the target repo's config (methodology).
