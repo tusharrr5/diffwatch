@@ -13,3 +13,7 @@ scratch/
 tmp/
 bench/repos/
 *.clone/
+
+# Mutation testing scratch and HTML reports
+.stryker-tmp/
+reports/

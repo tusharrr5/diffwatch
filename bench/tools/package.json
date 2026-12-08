@@ -1,0 +1,13 @@
+{
+  "name": "diffwatch-bench-tools",
+  "private": true,
+  "description": "Benchmark-only tools (decision #62). Kept out of the root package so the GitHub Action, which installs the root package on every PR, never downloads them.",
+  "type": "module",
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "dependency-cruiser": "18.9.0",
+    "madge": "8.0.0",
+    "vitest": "5.1.2"
+  }
+}
