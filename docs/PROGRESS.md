@@ -28,9 +28,15 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 | A11 Actions pinned to SHAs | verified | `f9e4825` | CI run 48022156062 on `f000afb`: the log shows "Download action repository" for each pinned SHA (checkout v5.1.0, setup-node v5.0.0, action-setup v6.1.1). In `action.yml` they run only inside the Action, so that use waits for M2/M3 |
 | A12 Build in CI | verified | `f9e4825` | CI run 48022156062: `pnpm build` passed on Node 20 and 24, followed by 359 tests |
 | A14 Fork-PR test procedure | written | (this commit) | `docs/MANUAL_TESTS.md` M1–M4. **None run** |
-| A13 Resource limits / partial analysis | pending | | Not started: needs a design for what "partial" means in the report |
+| A13 Resource limits | verified locally | `5d3ae68` | `test/limits.test.ts` (12 tests): limits checked before parsing; real worker threads stopped by a 1 ms timeout and a 16 MB heap; CLI exit 3; Check Run never green. Effect measured at 23 s / 4.0 GB with defaults, 89 s with all files parsed (docs/benchmark.md). Decision #61. Not run on a GitHub runner yet |
 
-### Open questions for Tushar
+### Approved and done (2026-12-08)
+
+- `.diffwatch.yml` is global impact (config still read from base): fixture `config-change`, expected report written first. `e01154a`, decision #60.
+- `plugin-change.json`: the path is now in a code span. The diff is one line, formatting only. `e01154a`.
+- CLAUDE.md "Current phase" updated, with the study checkpoint gating releases. CLAUDE.md is excluded from git on this machine (`.git/info/exclude`), so it is updated on disk only.
+
+### Earlier open questions (resolved above)
 
 1. **`fixtures/expected/plugin-change.json`:** the untraced reason pins `may load changed file src/plugins/greeter.ts`, with the path as plain text. Every other path in a report is now in a code span (decision #57). Changing the expected file to `` `src/plugins/greeter.ts` `` is a format change, not a fix to make a test pass. Under the project's rules, it needs your OK.
 2. **`.diffwatch.yml` changes:** they show as "non-JS file changed, untraced". They change which exports count as public for every later PR, so `global impact` might fit better, like `tsconfig.json`. That adds a file to the list in CLAUDE.md, so it needs your OK.
@@ -44,6 +50,15 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 | Phase 4 risk score | blocked | CLAUDE.md scope change; Phase 3 data |
 | Phase 5 website and launch | blocked | approval to publish |
 | Phase 6 AI explanations | blocked | scope; provider; cost |
-| Manual tests M1–M4 | blocked | M1 needs a second GitHub account; M2–M4 need a push first |
+| Manual tests M1–M4 and sandbox runs at a pinned SHA | blocked | **The push of `main` was refused by the permission check on 2026-12-08** (the commits have to be on GitHub for the sandbox to use them); M1 also needs a second GitHub account |
 | Study exercises | Tushar's to do | |
-| Developer guide (`docs/DEVELOPER_GUIDE.md`) | pending | No gate; next task after this hardening |
+| Developer guide (`docs/DEVELOPER_GUIDE.md`) | done | `176e82f`. Its two example outputs come from real runs (fixture `interface-field`, ky #606). Exercises E1–E6 and X1–X4 are Tushar's |
+
+## Resume here
+
+- **Branch:** `main`. Local commits after `f000afb` are not pushed; run `git log origin/main..main` for the list.
+- **Last full run:** `pnpm typecheck`, `pnpm build` and `pnpm test` passed with 377 tests in 19 files (2026-12-08).
+- **Next tasks:**
+  1. Phase 3: dev dependencies for the benchmark, StrykerJS on `src/contracts` and `src/graph`, methodology doc, labeled dataset and scoring script.
+  2. When Tushar approves the push: push `main`, then run the sandbox tests (M2, M3 and the basic run) at that SHA.
+- **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.
