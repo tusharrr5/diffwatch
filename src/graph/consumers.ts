@@ -3,7 +3,7 @@
 // one per file, sorted by file. This is the symbol-level first hop (see docs/decisions.md #6).
 import type { PathStep } from '../types.js';
 import { compareText, type Edge, type ImportGraph } from './buildGraph.js';
-import { isBetterPath, pathKey } from './paths.js';
+import { distanceOf, isBetterPath, pathKey } from './paths.js';
 
 export type Reach = {
   file: string;
@@ -46,10 +46,7 @@ export function findDirectImporters(graph: ImportGraph, origin: string, name: st
       // An `export { x }` of an imported `x` isn't a second use: its import edge already is one.
       if (!isBarrel && edge.localReExport !== true) {
         const current = best.get(edge.importer);
-        // One file can reach the export twice with the same path: `import { x } from './a'` and a
-        // later `import('./a')`. Keep the by-name edge then, whichever came first (decision #63).
-        const sameButByName = current !== undefined && current.viaNamespace === true && !viaNamespace && pathKey(path) === pathKey(current.path);
-        if (isBetterPath(path, current?.path) || sameButByName) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
+        if (isBetterReach(path, viaNamespace, current)) best.set(edge.importer, { file: edge.importer, path, edge, localNames: [nextName], viaNamespace });
       }
       // Re-exports make the export visible under a (maybe new) name in another file: keep walking.
       // A state is revisited only when a better path to it is found, so cycles can't loop forever.
@@ -93,6 +90,18 @@ export function publicPathOf(graph: ImportGraph, origin: string, name: string, e
 }
 
 /** True if `edge` carries the export only as part of a whole-module namespace binding. */
+/**
+ * One file can reach the export by two equally short paths: `import ky from './index'` and a later
+ * `import('./index')`. Then the by-name reach wins, whatever the edge order or the alphabetical
+ * tie-break says, so a test that names the export is never ranked as namespace-only (decision #63).
+ */
+function isBetterReach(path: PathStep[], viaNamespace: boolean, current: Reach | undefined): boolean {
+  if (current === undefined) return true;
+  const equallyShort = distanceOf(path) === distanceOf(current.path) && path.length === current.path.length;
+  if (equallyShort && current.viaNamespace !== viaNamespace) return !viaNamespace;
+  return isBetterPath(path, current.path);
+}
+
 function takesNamespace(edge: Edge, name: string): boolean {
   if (edge.exportsAll || edge.bindings.some((binding) => binding.imported === name)) return false;
   return edge.bindings.some((binding) => binding.imported === '*');

@@ -89,6 +89,10 @@ describe('findDirectImporters', () => {
       'dynamic-first.ts': "async function f() { await import('./a'); }\nimport { x } from './a'; x;",
       'static-first.ts': "import { x } from './a'; x;\nasync function f() { await import('./a'); }",
       'only-dynamic.ts': "async function f() { const m = await import('./a'); m.x; }",
+      'b.ts': 'export default 1;',
+      // ky's shape: the default import is renamed (`ky`), so the two paths differ only in the
+      // last step's name, and the alphabetical tie-break alone would pick `default` (the import()).
+      'renamed-default.ts': "import ky from './b'; ky;\nasync function f() { await import('./b'); }",
     }));
     const reaches = findDirectImporters(g, 'a.ts', 'x');
     expect(reaches.map((r) => [r.file, r.viaNamespace])).toEqual([
@@ -96,6 +100,8 @@ describe('findDirectImporters', () => {
       ['only-dynamic.ts', true],
       ['static-first.ts', false],
     ]);
+    const defaults = findDirectImporters(g, 'b.ts', 'default');
+    expect(defaults.map((r) => [r.file, r.viaNamespace, r.path.at(-1)?.name])).toEqual([['renamed-default.ts', false, 'ky']]);
   });
 
   it('follows an `export { x }` of an imported x under its new name (decision #44)', () => {
