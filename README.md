@@ -118,12 +118,12 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 ### Affected files (1)
 
 - `src/services/checkout.ts` (needs review)
-  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` ('../lib/pricing')
+  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` (`../lib/pricing`)
 
 ### Tests to run (1)
 
 - `test/checkout.test.ts` (needs review, distance 2)
-  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` ('../lib/pricing') → `test/checkout.test.ts` ('../src/services/checkout')
+  - via: `src/lib/pricing.ts#DisplayOptions` → `src/services/checkout.ts` (`../lib/pricing`) → `test/checkout.test.ts` (`../src/services/checkout`)
 ```
 
 ## Benchmark

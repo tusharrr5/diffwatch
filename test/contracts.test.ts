@@ -133,3 +133,10 @@ describe('compareContracts rules', () => {
     ]);
   });
 });
+
+describe('details whose types hold backticks (audit finding A1)', () => {
+  it('a template literal type stays inside one code span', () => {
+    const details = contractsForCode('export type Id = `id-${string}`;', 'export type Id = `id-${number}`;');
+    expect(details.map((line) => line.replace(/ \([a-z-]+\)/, ''))).toEqual(['Id: type-changed: type changed from `` `id-${string}` `` to `` `id-${number}` ``']);
+  });
+});

@@ -34,7 +34,7 @@ describe('text report', () => {
     const text = formatText(analyze({ repo, base: 'base', head: 'return-type' }));
     expect(text).toContain('## BREAKING: `src/lib/math.ts#add` (function, modified)');
     expect(text).toContain('- breaking: return type changed from `number` to `string`');
-    expect(text).toContain("- `src/services/cart.ts` (needs review)\n  - via: `src/lib/math.ts#add` → `src/services/cart.ts` ('@lib/math')");
+    expect(text).toContain("- `src/services/cart.ts` (needs review)\n  - via: `src/lib/math.ts#add` → `src/services/cart.ts` (`@lib/math`)");
     expect(text).toContain('- `test/cart.test.ts` (needs review, distance 2)');
   });
 
@@ -75,7 +75,7 @@ describe('text report', () => {
   it('names the public export a type is reached through', () => {
     const text = formatText(analyze({ repo, base: 'public-type-chain-before', head: 'public-type-chain' }));
     expect(text).toContain(
-      "- API: public, through the types of `FetchOptions` → `HttpMethod`, exported via `src/lib/fetch-options.ts#FetchOptions` → [barrel] `src/lib/index.ts` ('./fetch-options')",
+      "- API: public, through the types of `FetchOptions` → `HttpMethod`, exported via `src/lib/fetch-options.ts#FetchOptions` → [barrel] `src/lib/index.ts` (`./fetch-options`)",
     );
   });
 

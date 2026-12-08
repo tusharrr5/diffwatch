@@ -2,8 +2,14 @@
 // Takes: a (sorted) Report. Returns: the text. No colours, so it reads the same in a terminal,
 // a file or a PR comment. Each finding answers: what changed, who is affected, which tests to run.
 import type { Consumer, Finding, PathStep, Report, TestHit } from '../types.js';
+import { code } from './markdown.js';
 
-export function formatText(report: Report): string {
+export type TextOptions = {
+  /** A line to put right under each finding's heading (the PR comment's "Not useful?" link). */
+  afterHeading?: (finding: Finding) => string;
+};
+
+export function formatText(report: Report, options: TextOptions = {}): string {
   const lines: string[] = [];
   const { summary } = report;
   lines.push(`# DiffWatch: ${report.base.ref} (${short(report.base.sha)}) → ${report.head.ref} (${short(report.head.sha)})`);
@@ -18,45 +24,46 @@ export function formatText(report: Report): string {
   if (report.findings.length === 0) {
     lines.push('', 'No exported contract changed.');
   }
-  for (const finding of report.findings) lines.push('', ...formatFinding(finding));
+  for (const finding of report.findings) lines.push('', ...formatFinding(finding, options));
 
   if (report.globalImpact.length > 0) {
     lines.push('', '## Global impact', '');
-    for (const entry of report.globalImpact) lines.push(`- \`${entry.file}\`: ${entry.reason}`);
+    for (const entry of report.globalImpact) lines.push(`- ${code(entry.file)}: ${entry.reason}`);
   }
   if (report.untraced.length > 0) {
     lines.push('', '## Untraced (blind spots)', '');
     for (const entry of report.untraced) {
       const where = entry.line === undefined ? entry.file : `${entry.file}:${entry.line}`;
-      lines.push(`- \`${where}\`: ${entry.reason}`);
+      lines.push(`- ${code(where)}: ${entry.reason}`);
     }
   }
   if (report.hiddenMentionOnly !== undefined) {
     lines.push('', `## Hidden (${report.hiddenMentionOnly.length}): only name a changed type, same signature`, '');
-    for (const id of report.hiddenMentionOnly) lines.push(`- \`${id}\``);
+    for (const id of report.hiddenMentionOnly) lines.push(`- ${code(id)}`);
     lines.push('', 'Their users are covered by the findings above. Run with --show-mentions to report them in full.');
   }
   if (report.addedExports !== undefined) {
     lines.push('', `## Added exports (${report.addedExports.length}): new, so nothing depends on them yet`, '');
-    for (const id of report.addedExports) lines.push(`- \`${id}\``);
+    for (const id of report.addedExports) lines.push(`- ${code(id)}`);
   }
   if (report.hiddenCovered !== undefined) {
     lines.push('', `## Hidden (${report.hiddenCovered.length}): same signature, add no affected file or test`, '');
-    for (const id of report.hiddenCovered) lines.push(`- \`${id}\``);
+    for (const id of report.hiddenCovered) lines.push(`- ${code(id)}`);
     lines.push('', 'Each one uses a changed export above that already lists every file and test it reaches. Run with --show-hidden to report them in full.');
   }
   return `${lines.join('\n')}\n`;
 }
 
-function formatFinding(finding: Finding): string[] {
+function formatFinding(finding: Finding, options: TextOptions): string[] {
   const { export: changed } = finding;
-  const indirect = changed.indirectVia === undefined ? '' : `, indirect via ${changed.indirectVia.map((n) => `\`${n}\``).join(', ')}`;
+  const indirect = changed.indirectVia === undefined ? '' : `, indirect via ${changed.indirectVia.map((n) => code(n)).join(', ')}`;
   const severity = finding.callersUpdated ? 'BREAKING (internal) · all callers updated in this PR' : finding.severity.toUpperCase();
-  const lines = [`## ${severity}: \`${finding.id}\` (${changed.kind}, ${changed.status}${indirect})`, ''];
-  if (changed.baseSignature !== undefined) lines.push(`- before: \`${changed.baseSignature}\``);
+  const heading = `## ${severity}: ${code(finding.id)} (${changed.kind}, ${changed.status}${indirect})`;
+  const lines = [heading, ...(options.afterHeading ? [options.afterHeading(finding)] : []), ''];
+  if (changed.baseSignature !== undefined) lines.push(`- before: ${code(changed.baseSignature)}`);
   if (changed.headSignature !== undefined) {
-    const label = changed.newName === undefined ? 'after' : `after (as \`${changed.newName}\`)`;
-    lines.push(`- ${label}: \`${changed.headSignature}\``);
+    const label = changed.newName === undefined ? 'after' : `after (as ${code(changed.newName)})`;
+    lines.push(`- ${label}: ${code(changed.headSignature)}`);
   }
   for (const change of finding.changes) lines.push(`- ${change.severity}: ${change.detail}`);
   lines.push(`- API: ${formatVisibility(finding)}`);
@@ -76,7 +83,7 @@ function formatFinding(finding: Finding): string[] {
 
 function formatVisibility(finding: Finding): string {
   if (finding.visibility === 'public' && finding.publicThrough !== undefined) {
-    const chain = finding.publicThrough.map((name) => `\`${name}\``).join(' → ');
+    const chain = finding.publicThrough.map((name) => code(name)).join(' → ');
     return `public, through the types of ${chain}, exported via ${formatPath(finding.publicVia ?? [])}`;
   }
   if (finding.visibility === 'public') return `public, exported via ${formatPath(finding.publicVia ?? [])}`;
@@ -92,7 +99,7 @@ function testReasons(test: TestHit): string {
   const reasons = [
     ...(test.importsChangedName ? ['imports it'] : []),
     ...(test.colocated === true ? ['next to it'] : []),
-    ...(test.nameMatch !== undefined ? [`name matches \`${test.nameMatch}\``] : []),
+    ...(test.nameMatch !== undefined ? [`name matches ${code(test.nameMatch)}`] : []),
   ];
   return reasons.map((reason) => `${reason}, `).join('');
 }
@@ -100,17 +107,17 @@ function testReasons(test: TestHit): string {
 function formatConsumer(consumer: Consumer | TestHit): string[] {
   const distance = 'distance' in consumer ? `, ${testReasons(consumer)}distance ${consumer.distance}` : '';
   const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
-  return [`- \`${consumer.file}\` (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
+  return [`- ${code(consumer.file)} (${status}${distance})`, `  - via: ${formatPath(consumer.path)}`];
 }
 
 /** e.g. src/lib/format.ts#formatPrice → [barrel] src/lib/index.ts → src/services/profile.ts ('../lib') */
 function formatPath(path: PathStep[]): string {
   return path
     .map((step) => {
-      if (step.role === 'origin') return `\`${step.file}#${step.name}\``;
+      if (step.role === 'origin') return code(`${step.file}#${step.name}`);
       const barrel = step.role === 'barrel' ? '[barrel] ' : '';
-      const how = step.specifier === undefined ? '' : ` ('${step.specifier}')`;
-      return `${barrel}\`${step.file}\`${how}`;
+      const how = step.specifier === undefined ? '' : ` (${code(step.specifier)})`;
+      return `${barrel}${code(step.file)}${how}`;
     })
     .join(' → ');
 }

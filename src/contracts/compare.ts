@@ -4,6 +4,7 @@
 // A second pass adds INDIRECT findings: same-file exports that use one that changed.
 // Given a VarianceContext, type changes are judged by which way data flows (decision #30).
 import type { ts } from 'ts-morph';
+import { code } from '../report/markdown.js';
 import type { Declaration } from '../symbols/declarations.js';
 import type { ChangedExport, ContractChange, ContractRule, Severity } from '../types.js';
 import type { TouchedExport } from '../symbols/changedExports.js';
@@ -70,14 +71,14 @@ export function compareContracts(touchedInFile: TouchedExport[], variance?: Vari
       const headText = printSignature(signatureOf(renamedTo.head!));
       results.push({
         export: changedExport(touched, 'renamed', baseSignature, headText, renamedTo.name),
-        changes: [change('export-renamed', `export \`${touched.name}\` was renamed to \`${renamedTo.name}\``)],
+        changes: [change('export-renamed', `export ${code(touched.name)} was renamed to ${code(renamedTo.name)}`)],
       });
       continue;
     }
     if (touched.head === undefined) {
       results.push({
         export: changedExport(touched, 'removed', baseSignature),
-        changes: [change('export-removed', `export \`${touched.name}\` was removed`)],
+        changes: [change('export-removed', `export ${code(touched.name)} was removed`)],
       });
       continue;
     }
@@ -135,7 +136,7 @@ function indirectResults(touchedInFile: TouchedExport[], direct: ContractResult[
     const changes = compareSignatures(baseSignature, headSignature, judgeFor(touched, variance));
     let mentionOnly = false;
     if (changes.length === 0) {
-      const list = via.map((name) => `\`${name}\``).join(', ');
+      const list = via.map((name) => code(name)).join(', ');
       changes.push(change('uses-changed-export', `uses ${list}, which changed in this PR; the signature is the same`));
       // Same signature, and nothing it runs touches the changed exports: only its types name them.
       mentionOnly = via.every((name) => !touched.valueUses.includes(name));
@@ -218,7 +219,7 @@ function compareSignatures(base: Signature, head: Signature, judge?: Judge): Con
   if (before === after) return [];
   const baseType = judge?.baseTypes?.kind === 'value' ? judge.baseTypes.typeRef : undefined;
   const headType = head.kind === 'value' ? head.typeRef : undefined;
-  return [judged('type-changed', `type changed from \`${before}\` to \`${after}\``, judge, judge?.position, baseType, headType)];
+  return [judged('type-changed', `type changed from ${code(before)} to ${code(after)}`, judge, judge?.position, baseType, headType)];
 }
 
 function compareFunctions(
@@ -233,24 +234,24 @@ function compareFunctions(
     const before = base.params[i];
     const after = head.params[i];
     if (before && !after) {
-      changes.push(change('param-removed', `parameter \`${before.name}\` was removed`));
+      changes.push(change('param-removed', `parameter ${code(before.name)} was removed`));
     } else if (!before && after) {
       const optional = after.optional || after.rest;
       changes.push(optional
-        ? change('param-added-optional', `optional parameter \`${after.name}: ${after.type}\` was added`)
-        : change('param-added-required', `required parameter \`${after.name}: ${after.type}\` was added`));
+        ? change('param-added-optional', `optional parameter ${code(`${after.name}: ${after.type}`)} was added`)
+        : change('param-added-required', `required parameter ${code(`${after.name}: ${after.type}`)} was added`));
     } else if (before && after) {
       if (before.type !== after.type) {
         // Callers SUPPLY arguments, so a parameter flows the opposite way to the function itself.
-        const detail = `parameter \`${after.name}\` type changed from \`${before.type}\` to \`${after.type}\``;
+        const detail = `parameter ${code(after.name)} type changed from ${code(before.type)} to ${code(after.type)}`;
         changes.push(judged('param-type-changed', detail, judge, flip(judge?.position ?? 'unknown'), baseTypes?.params[i]?.typeRef, after.typeRef));
       }
-      if (before.optional && !after.optional) changes.push(change('param-made-required', `parameter \`${after.name}\` is now required`));
-      if (!before.optional && after.optional) changes.push(change('param-made-optional', `parameter \`${after.name}\` is now optional`));
+      if (before.optional && !after.optional) changes.push(change('param-made-required', `parameter ${code(after.name)} is now required`));
+      if (!before.optional && after.optional) changes.push(change('param-made-optional', `parameter ${code(after.name)} is now optional`));
     }
   }
   if (base.returnType !== head.returnType) {
-    const detail = `return type changed from \`${base.returnType}\` to \`${head.returnType}\``;
+    const detail = `return type changed from ${code(base.returnType)} to ${code(head.returnType)}`;
     changes.push(judged('return-type-changed', detail, judge, judge?.position, baseTypes?.returnTypeRef, head.returnTypeRef));
   }
   return changes;
@@ -268,9 +269,9 @@ function compareObjects(
   for (const before of base.members) {
     const after = headByName.get(before.name);
     if (after === undefined) {
-      changes.push(change('member-removed', `member \`${before.name}\` was removed`));
+      changes.push(change('member-removed', `member ${code(before.name)} was removed`));
     } else if (printMember(before) !== printMember(after)) {
-      const detail = `member \`${before.name}\` changed from \`${printMember(before)}\` to \`${printMember(after)}\``;
+      const detail = `member ${code(before.name)} changed from ${code(printMember(before))} to ${code(printMember(after))}`;
       // typeRef leaves out the `undefined` of `x?:`, so if only `?` changed the types look equal:
       // then don't judge by variance and keep the default severity.
       const sameOptional = before.optional === after.optional;
@@ -281,8 +282,8 @@ function compareObjects(
   for (const after of head.members) {
     if (baseNames.has(after.name)) continue;
     changes.push(after.optional
-      ? change('member-added-optional', `optional member \`${after.name}: ${after.type}\` was added`)
-      : judged('member-added-required', `required member \`${after.name}: ${after.type}\` was added`, judge, judge?.position));
+      ? change('member-added-optional', `optional member ${code(`${after.name}: ${after.type}`)} was added`)
+      : judged('member-added-required', `required member ${code(`${after.name}: ${after.type}`)} was added`, judge, judge?.position));
   }
   return changes;
 }
@@ -299,7 +300,7 @@ function behaviourChanges(touched: TouchedExport): ContractChange[] {
     return !before || !after || codeDiffers(before.nodes, after.nodes);
   });
   if (helpers.length > 0) {
-    const list = helpers.map((name) => `\`${name}\``).join(', ');
+    const list = helpers.map((name) => code(name)).join(', ');
     const noun = helpers.length === 1 ? 'internal helper' : 'internal helpers';
     changes.push(change('internal-helper-changed', `${noun} ${list} changed; the signature is the same`));
   }

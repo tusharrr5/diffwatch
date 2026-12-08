@@ -4,6 +4,7 @@
 import { addedExports, compareContracts, type ContractResult, type VarianceContext } from './contracts/compare.js';
 import { computePolarity, polarityOf, type PolarityMap } from './contracts/polarity.js';
 import { globalImpactReason } from './git/categorize.js';
+import { code } from './report/markdown.js';
 import { diffCommits } from './git/diff.js';
 import { assertGitRepo, resolveCommit } from './git/readAtRef.js';
 import { buildGraph, type ImportGraph } from './graph/buildGraph.js';
@@ -164,7 +165,7 @@ function augmentationEntries(change: FileChange, base: Snapshot, head: Snapshot)
     .map((block) => ({
       file: change.path,
       line: block.lines.start,
-      reason: `changes \`${block.label}\`: it adds to types declared elsewhere, so code relying on it is not traced`,
+      reason: `changes ${code(block.label)}: it adds to types declared elsewhere, so code relying on it is not traced`,
     }));
 }
 
@@ -287,12 +288,12 @@ function untracedEntries(changes: FileChange[], graph: ImportGraph): Report['unt
   for (const dynamic of graph.dynamicImports) {
     const where = { file: dynamic.file, line: dynamic.line };
     if (dynamic.prefix === undefined) {
-      if (changedCode.length > 0) entries.push({ ...where, reason: `dynamic import \`${dynamic.expression}\` could load any file` });
+      if (changedCode.length > 0) entries.push({ ...where, reason: `dynamic import ${code(dynamic.expression)} could load any file` });
       continue;
     }
     for (const path of changedCode) {
       if (path.startsWith(dynamic.prefix)) {
-        entries.push({ ...where, reason: `dynamic import \`${dynamic.expression}\` may load changed file ${path}` });
+        entries.push({ ...where, reason: `dynamic import ${code(dynamic.expression)} may load changed file ${path}` });
       }
     }
   }
