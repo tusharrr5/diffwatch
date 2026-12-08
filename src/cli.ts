@@ -27,7 +27,7 @@ program
   .option('--show-mentions', 'also report exports that only name a changed type in their own types')
   .option('--show-hidden', 'report every hidden finding in full (mention-only and covered ones)')
   .option('--timeout <seconds>', 'stop the analysis after this long', String(DEFAULT_LIMITS.timeoutMs / 1000))
-  .option('--max-memory <mb>', 'stop the analysis if its heap grows past this', String(DEFAULT_LIMITS.maxMemoryMb))
+  .option('--max-memory <mb>', 'stop the analysis if its heap grows past this (the process as a whole uses about 300 MB more)', String(DEFAULT_LIMITS.maxMemoryMb))
   .option('--max-file-size <kb>', 'do not parse code files larger than this', String(DEFAULT_LIMITS.maxFileBytes / 1024))
   .action(async (options: AnalyzeFlags) => {
     try {

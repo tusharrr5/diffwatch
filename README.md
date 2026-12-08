@@ -100,7 +100,7 @@ Inputs (all optional):
 | `fail-on-breaking` | `'false'` | `'true'` makes the Check Run fail, not just go neutral, on a breaking change |
 | `github-token` | `${{ github.token }}` | Token used to post. It needs the `checks: write` and `pull-requests: write` permissions shown above |
 | `timeout-seconds` | `600` | Stop the analysis after this long |
-| `max-memory-mb` | `4096` | Stop the analysis if its heap grows past this |
+| `max-memory-mb` | `4096` | Stop the analysis if its heap grows past this. This limits the V8 heap, not the process: peak memory (RSS) runs about 300 MB higher. Size the runner for both |
 | `max-file-size-kb` | `1024` | Don't parse code files larger than this (usually generated code) |
 
 When a limit is hit, the report starts with **INCOMPLETE ANALYSIS**, names the limit and what may be missing, and the Check Run is never green. With `fail-on-breaking: 'true'` it fails.
