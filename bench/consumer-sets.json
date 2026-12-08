@@ -1,0 +1,20 @@
+{
+  "rule": {
+    "cutoff": "2026-12-01",
+    "perRepo": 10,
+    "maxScan": 400,
+    "note": "Fixed in docs/BENCHMARK_METHODOLOGY.md before the first scored run. maxScan only bounds the walk; a repo that yields fewer than perRepo commits is reported with what it yielded."
+  },
+  "sets": {
+    "dev": [
+      { "name": "sindresorhus/ky", "path": "repos/ky" },
+      { "name": "colinhacks/zod", "path": "repos/zod" },
+      { "name": "honojs/hono", "path": "repos/hono" }
+    ],
+    "heldout": [
+      { "name": "trpc/trpc", "path": "repos/corpus/trpc__trpc" },
+      { "name": "TanStack/query", "path": "repos/corpus/TanStack__query" },
+      { "name": "statelyai/xstate", "path": "repos/corpus/statelyai__xstate" }
+    ]
+  }
+}

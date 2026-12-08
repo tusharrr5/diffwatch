@@ -86,4 +86,9 @@ Tool versions: TypeScript 6.0.2 (the root devDependency), madge 8.0.0, dependenc
 
 ## Changes
 
-None yet.
+All of these were made while debugging the scripts on the **development** set, before the held-out set was run. None changes how TP, FP or FN are counted.
+
+1. **Added exports are not scored.** An export with status `added` doesn't exist at base, so a base-commit oracle has nothing to compare it with. Such findings are counted per commit (`skippedAdded`).
+2. **The walk starts at the remote default branch** (`origin/HEAD`), not the local checkout, which can lag behind it (Hono's did).
+3. **Cause labels:** every FP and FN gets a label (`whole-module`, `re-export-in-file-with-code`, `listed-as-whole-module-test`, `other`, `not-listed`). The labels are diagnostic only, so the numbers can be explained. See `causes()` in `bench/consumers.mjs`.
+4. **A DiffWatch bug was found and fixed** during this debugging: decision #63, where a test importing the export by name was ranked as namespace-only. This is a fix found on the development set, which is what that set is for. The dev numbers in the results are from after the fix; the held-out numbers are from the frozen code.
