@@ -443,3 +443,11 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   3. A `.ts` target may come from `.js` (JS with a hand-written `.d.ts`), and a target starting with `../` is guessed from the folder it points into, never above the repo root.
 - **Why:** Checking mappings by hand, not just counting them, found `@date-fns/tz` `./date` mapped to the package's root `src/index.ts`. Dropping a non-build folder from a target can move a subpath onto a different file. A missing mapping makes DiffWatch say "unknown"; a wrong one makes it confidently wrong, so the stricter rule is worth it. Measured on all 1,488 corpus mappings: the stricter rule lost none, and the three changes fixed 1 wrong mapping and 7 missing ones (docs/benchmark.md, third run).
 - **Revisit if:** a library publishes from an output folder whose name is not in `BUILD_FOLDERS`; add the name there, with a corpus run.
+
+### 59. Third-party actions are pinned to a commit SHA; CI also builds
+
+- **Decision:** `action.yml` and `ci.yml` name `actions/checkout`, `actions/setup-node` and `pnpm/action-setup` by full commit SHA, with the version in a comment (`@a0853c2… # v5.0.0`). CI runs `pnpm build` between typecheck and tests. The dogfood workflow keeps `tusharrr5/diffwatch@main` (decision #54).
+- **Why:**
+  - **Pinning:** a tag like `@v5` can be moved by whoever controls that repo. Every repo that uses DiffWatch runs the actions named in `action.yml` with its own token, so a compromised tag there would reach all of them. A SHA can't be moved.
+  - **Build step:** the Action builds DiffWatch with `pnpm build` (`tsconfig.build.json`), which CI didn't run before, so a broken build could only be found by users.
+- **Revisit if:** updates fall behind. Then let Dependabot propose SHA bumps (`package-ecosystem: github-actions`).

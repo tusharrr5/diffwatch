@@ -32,10 +32,11 @@ runs:
           exit 1
         fi
 
-    - uses: pnpm/action-setup@v6
+    # Third-party actions are pinned to a commit SHA (decision #59): a moved tag cannot change what runs here.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         version: 12
-    - uses: actions/setup-node@v5
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
       with:
         node-version: 24
 

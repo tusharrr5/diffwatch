@@ -73,19 +73,24 @@ permissions:
   contents: read
   checks: write
   pull-requests: write
+# Optional: a new push cancels the run for the old commit.
+concurrency:
+  group: diffwatch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   diffwatch:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: tusharrr5/diffwatch@v0
 ```
 
-`@v0` follows the latest `v0.x.y` release, so you get fixes without editing the workflow. Pin `@v0.1.0` (or a commit SHA) for a version that never changes. Don't use `@main`: it is where unreleased work lands, and only this repo's own dogfood workflow runs it.
+`@v0` follows the latest `v0.x.y` release, so you get fixes without editing the workflow. Pin `@v0.1.1` (or a commit SHA) for a version that never changes. Don't use `@main`: it is where unreleased work lands, and only this repo's own dogfood workflow runs it.
 
 Each PR gets:
 
 - a **DiffWatch** Check Run: success when nothing breaks, neutral when something does;
-- one comment with the report, edited in place on every push, with a "Not useful?" link under each finding that opens a prefilled issue here (for a private repo, the link doesn't include the repo name or the PR);
+- one comment with the report, edited in place on every push, with a "Not useful?" link under each finding that opens a prefilled issue here. For a private repo the link names no file, symbol, repo or PR, only a stable reference such as `function finding 3f9a…`;
 - the full report in the run's job summary.
 
 Inputs (all optional):
@@ -94,7 +99,9 @@ Inputs (all optional):
 |---|---|---|
 | `fail-on-breaking` | `'false'` | `'true'` makes the Check Run fail, not just go neutral, on a breaking change |
 | `github-token` | `${{ github.token }}` | Token used to post. It needs the `checks: write` and `pull-requests: write` permissions shown above |
- The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
+If the token can't post (no `checks: write`, or a Dependabot PR), the run warns and names the missing permission instead of failing; the report is still in the job summary. With `fail-on-breaking: 'true'`, a breaking change still fails the job when no Check Run could be posted. If a newer commit was pushed while a run worked, that run leaves the comment to the newer one. GitHub errors are retried up to 3 times.
+
+The Action never checks out, installs or runs the PR's code: it fetches the commits into an empty folder and reads files with `git show`. It runs on `pull_request` only, never `pull_request_target`.
 
 **Limitation: PRs from forks.** GitHub gives `pull_request` workflows from forks a read-only token, so no Check Run or comment can be posted. The report still appears in the run's job summary. Using `pull_request_target` to get around this would hand a write token to a run that handles untrusted code, so DiffWatch doesn't.
 
@@ -142,7 +149,7 @@ The contract engine held up. Test selection did not: zod's tests import zod by i
 
 **Held-out set 2, before fixes (frozen): 8 [Hono](https://github.com/honojs/hono) PRs**, pre-registered before running, at `68aec8a`. All 8 changed exports were found with the right rule, with no false "breaking". The PR's own test was listed in 7/7 PRs and in the top 5 in 6/7. The **public/internal label was right in only 3/8**, because Hono publishes `./utils/*` patterns and import-then-export barrels, which DiffWatch didn't follow then. Both are now supported, each with a fixture. Rerun on the same 8 PRs (now a dev-set result, since the fixes came from them), the label is right in **8/8**, and the PR's own test ranks 1st in 7/7.
 
-**Packaging corpus: 26 popular TypeScript libraries, no hand-checking.** `diffwatch surface` was run on each one to check that every subpath a package publishes maps to a source file. Before fixes: 9/26 libraries fully mapped. After fixes for the conventions it found (`.mjs`/`.cjs` output, bundler format names, Preconstruct, hand-written `.d.ts`, …): **21/26**. The other 5 publish files that no guess from package.json can trace (generated or renamed entries); `.diffwatch.yml` covers those. Tables and the remaining failures: [docs/benchmark.md](docs/benchmark.md#packaging-corpus-public-surface-resolution-on-26-libraries-decision-48).
+**Packaging corpus: 26 popular TypeScript libraries, no hand-checking.** `diffwatch surface` was run on each one to check that every subpath a package publishes maps to a source file. Before fixes: 9/26 libraries fully mapped. After fixes for the conventions it found (`.mjs`/`.cjs` output, bundler format names, Preconstruct, hand-written `.d.ts`, shim package.json files, …): **23/26**, with every changed mapping checked by hand. The other 3 publish files that no guess from package.json can trace (generated or renamed entries); `.diffwatch.yml` covers those. Tables and the remaining failures: [docs/benchmark.md](docs/benchmark.md#packaging-corpus-public-surface-resolution-on-26-libraries-decision-48).
 
 **Development set.** 8 other merged ky PRs, also checked by hand. This is a **development set** (the problems it exposed were fixed against it), so treat it as a progress report, not an accuracy claim. Full write-up: [docs/benchmark.md](docs/benchmark.md).
 
@@ -165,7 +172,7 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: complete.** 331 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 21/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck and tests run in CI on Node 20 and 24. Not yet published to npm.
+**Phase 1 — CLI contract-change engine: complete.** 359 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 23/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck, build and tests run in CI on Node 20 and 24. Not yet published to npm.
 
 **Phase 2a — GitHub Action: released as `v0.1.0`.** One Check Run and one comment per PR, read-only on the PR's code, used on this repo's own PRs and tested from a separate private repo through `@v0`.
 
