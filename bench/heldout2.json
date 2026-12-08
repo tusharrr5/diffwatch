@@ -1,0 +1,25 @@
+{
+  "registered": "2026-12-09",
+  "note": "Fixed before any DiffWatch run on these repos. None of them is in bench/corpus.json, the dev set or the first held-out set. Order is alphabetical (case-insensitive); the first `repos` eligible candidates are used.",
+  "repos": 6,
+  "candidates": [
+    "ajv-validator/ajv",
+    "apollographql/apollo-client",
+    "arktypeio/arktype",
+    "gcanti/fp-ts",
+    "mobxjs/mobx",
+    "pmndrs/valtio",
+    "react-hook-form/react-hook-form",
+    "sinclairzx81/typebox",
+    "TanStack/router",
+    "TanStack/table",
+    "vuejs/pinia",
+    "vueuse/vueuse"
+  ],
+  "eligibility": {
+    "rootTsconfig": true,
+    "minTsShare": 0.6,
+    "minTestFiles": 5,
+    "how": "At the remote default branch tip: a root tsconfig.json; at least 60% of code files (DiffWatch's isCodeFile, outside node_modules) are .ts/.tsx/.mts/.cts and not .d.ts; at least 5 test files (isTestFile)."
+  }
+}

@@ -66,6 +66,24 @@ The file-level answer is scored against the same oracle set. This is the compari
   Condition (b) is selection on DiffWatch's output. It is valid for Q1, which measures consumers *given* a finding, and it is the reason Q1 says nothing about missed contract changes (Q3).
 - **No exclusion after scoring.** Every commit selected this way is scored, including ones where DiffWatch does badly. A commit is dropped only if the oracle crashes or a git object is missing. Each drop is listed with its error.
 
+## Fresh held-out set (`heldout2`, registered 2026-12-09)
+
+The first held-out set (trpc, TanStack Query, xstate) has since informed development: decision #64 came from an xstate miss, and the oracle fixes in change 8 were found on it. It can no longer show how DiffWatch does on code it hasn't seen. This section was committed **before** any DiffWatch run on the new repos, in the same commit as the scripts that score them.
+
+- **Repos:** the first 6 eligible repos, in the order of `bench/heldout2.json` (12 candidates, alphabetical). None of the candidates is in `bench/corpus.json`, the dev set or the first held-out set. **Eligible** (`bench/eligible.mjs`, git metadata and file names only): a root `tsconfig.json`; at least 60% of code files are TypeScript (not `.d.ts`); at least 5 test files. The eligibility output is saved in `bench/results/heldout2-eligibility.json`.
+- **Commits:** the same rule as before (`consumer-sets.json` `rule`: before the cutoff, 10 per repo, at most 400 scanned). A repo that yields fewer is reported with what it yielded.
+- **Build:** the DiffWatch commit that contains this section. It is recorded in the results (`cli`) and stays fixed for this set. Nothing in DiffWatch is changed because of a `heldout2` result before that result is published. A fix found afterwards is measured on the dev set and listed in "Changes".
+- **Oracle:** the strict tier (change 8) is the headline. The `preconstruct-dev` tier is run too and reported next to it.
+- **Reported, all of it:**
+  - per repo: TP, FP, FN, unjudged, precision, recall, coverage;
+  - **micro** (pooled counts) and **macro** (mean of the per-repo values) precision and recall;
+  - **95% bootstrap intervals** (`bench/summarize.mjs`: commits resampled within each repo, 2,000 resamples, fixed seed);
+  - the bounds if every unjudged claim were wrong, or right;
+  - the confirmed-only variant (change 7);
+  - the confirmed-tests variant (change 9);
+  - madge and dependency-cruiser on the same findings (Q2).
+- **Read as holding up** if strict micro precision and recall are both at least 0.90 and both lower interval bounds are at least 0.85. Otherwise the result is reported as **not holding up**, with the causes. Any repo with coverage below 0.70 is flagged: its precision covers less than 70% of what DiffWatch claims there.
+
 ## BugsJS
 
 BugsJS (Gyimesi et al., ICST 2019) is a set of bugs from 10 JavaScript server-side projects, each with a buggy and a fixed version and the tests that expose the bug.
