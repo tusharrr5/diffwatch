@@ -56,38 +56,60 @@ A new session should read this file first, then the plan. See "Resume here" for 
 | Sandbox runs at a pinned SHA | verified (2026-12-08) | basic run, M2 and M3 pass; M4 private partly verified. See docs/MANUAL_TESTS.md |
 | Study exercises (release checkpoint) | **Tushar's to do** | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4. Gates any release |
 
+## Final closure and release verification (2026-12-09)
+
+All verified on this machine (macOS, Node 24.11.1) unless marked otherwise.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Security review: H1–H3, M1–M4 | verified | each with a test written first; `docs/SECURITY_REVIEW_FINAL.md` |
+| M2 remainder: snapshot in a child process | verified | `8553f2a`, decision #79, `test/snapshotChild.test.ts` |
+| Low, informational and suspected findings | verified or accepted | `d6725dc`, `640a8cc`, `6db92f6`; table in the review with beta and public blockers |
+| Mutation testing, final run | verified | `23d07e4`: 1,796 mutants, strict 77.9%, Stryker 80.1% (39 timeouts); Q4 |
+| Full suite on an idle machine | verified | 615 of 615, three runs in a row, about 49 s each |
+| Container (Colima profile `diffwatch`, 2 CPU, 8 GB) | verified | `deploy/verify-container.sh`: 31 of 31 checks; CPU throttling measured (99% at `--cpus 1`, 200% without); base image pinned by digest (`8f085c5`) |
+| Fresh clone of `8f085c5` | verified | frozen install; one vitest (5.1.2); typecheck; build; 615 of 615; site build identical; `pnpm pack`; install from the tarball reproduces 5 expected reports; `pnpm audit` (all and prod): none; production-only install runs the CLI and the App |
+| Website | verified locally | reproducible build; 69 internal links resolve; CSP on all 6 pages, no scripts; phone dark and desktop light; keyboard focus |
+| Launch materials | written | `docs/launch/`, `docs/INSTALL.md`; not published |
+| Node 20 | verified remotely only | CI matrix; Node 20 is not installed on this machine |
+| Action changes of L8 on GitHub | not verified | they run only in a workflow on a PR (the dogfood workflow) |
+| Compose file | not verified | the Compose plugin is not installed; the script uses `docker run` with the same limits |
+
+**Observations, not blockers:**
+- One timing-sensitive App test run failed once in 26 runs while Stryker loaded the machine; its output wasn't captured. Not seen in any of the later runs.
+- `pnpm audit` in `bench/tools` (Stryker, dev only, never shipped) reports 6 moderate issues in `qs` and `minimatch`.
+- The npm tarball has no `files` list: 1.3 MB, including fixtures and benchmark results, and no secrets. Relevant only when publishing to npm.
+
 ## Needs Tushar (one list)
 
 Nothing here can be done for you. Each line says why. The exact steps, URLs, commands and expected results are in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-1. **Study checkpoint** (CLAUDE.md): the core exercises, explained back and rewritten by you, then marked in this file by you. It gates every release, listing and go-live.
-2. **Approve or decline `@anthropic-ai/sdk`** as a production dependency, for the Phase 6 provider (decision #78). If you approve, say whether it may also run in the Action and App for public repositories, and who pays for the API key (each user supplies their own is the default).
-3. **Register the GitHub App** (docs/APP.md, "Register the App"): it creates an account resource and a private key. Then install it on the sandbox only.
-4. **Run Docker** (start Colima or Docker Desktop) so the image can be built and the container limits tested. Then pin the base image by digest.
-5. **Choose hosting** for the App, if you want it running: a paid service, your decision.
-6. **Enable private vulnerability reporting** on the repository (Settings → Security). SECURITY.md points to it; it is off now.
-7. **Manual tests M1 and M4** (docs/MANUAL_TESTS.md): a second GitHub account, and a browser click.
-8. **A second labeler for Q3** contract labels (agreement on a sample).
-9. **Publishing anything:** the site, a release (`v0.2.0` or a release candidate tag), an announcement. Each needs your explicit go-ahead after item 1.
+**Blocking a release:**
+1. **The study checkpoint** (CLAUDE.md): the core exercises, explained back and rewritten by you, then marked in this file by you.
+2. **Manual tests:**
+   - M1 fork PR (needs a second GitHub account);
+   - the M2 job summary (one look);
+   - M4 feedback links (a browser click).
+3. **Enable private vulnerability reporting** (a repository setting).
+4. **Approve the release:** `v0.2.0-rc.1`, then `v0.2.0` and moving `v0`.
+
+**Blocking the App going live:**
+5. Register the App, create its key and secret, and install it on the sandbox.
+6. A genuine App analysis.
+7. Hosting: paid, your decision.
+
+**Optional:**
+8. Publish the website.
+9. A live AI check: costs API credits.
+10. A second labeler for Q3.
 
 ## Resume here
 
-- **Branch:** `main`. Pushed up to `f3d271d` (CI green on Node 20 and 24, run 48237689648). Later commits: `git log origin/main..main`.
-- **Done on 2026-12-09, after the push:**
-  - risk (#76) and Q6;
-  - heldout3 results and hand checks;
-  - the site (#77), community files, CHANGELOG;
-  - AI core (#78);
-  - security fixes and the audit;
-  - the App's Check Run ordering fix;
-  - architecture docs.
-- **Release candidate state:** a clean clone of `main` installs with `--frozen-lockfile --ignore-scripts`, typechecks, builds and passes the full suite. That check found the flaky ordering bug fixed in `b32a530`. No tag and no release were made: both wait for items 1 and 9 above.
+- **Branch:** `main`, pushed and in sync with `origin/main` after this session (see `git log -1`).
+- **State:** every phase of the authorized roadmap is built. What remains needs Tushar (list above). The next stage is deployment and real user testing, not new features.
+- **Commands to resume:** `pnpm install --frozen-lockfile && pnpm typecheck && pnpm build && pnpm test`; container: `colima start --profile diffwatch --cpu 2 --memory 8 --disk 20`, then `DOCKER_CONTEXT=colima-diffwatch deploy/verify-container.sh`.
 - **Benchmark commands:**
-  - setup: `pnpm build && pnpm --dir bench/tools install --ignore-scripts`;
-  - `node bench/consumers.mjs dev|heldout|heldout2|heldout3` (env vars `ORACLE_TIER`, `DIFFWATCH_CLI`, `RESULT_SUFFIX`);
-  - `node bench/filelevel.mjs <set>`;
-  - `node bench/contracts.mjs heldout3` (Q3b);
-  - `node bench/risk.mjs zod hono` (Q6);
-  - site: `node site/record.mjs`, then `node site/build.mjs`;
-  - mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
-- **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.
+  - `node bench/consumers.mjs heldout3`;
+  - `node bench/contracts.mjs heldout3`;
+  - `node bench/risk.mjs zod hono`;
+  - mutation: `bench/tools/node_modules/.bin/stryker run bench/stryker.final.config.json` (about 2 hours on an M2; run it alone).

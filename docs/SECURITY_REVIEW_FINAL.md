@@ -1,6 +1,6 @@
 # Final security review (2026-12-09): independent review
 
-An independent reviewer read the code (read-only) and reproduced the findings below. **H1–H3, M1–M4 are fixed**, each with a test that failed before the fix. Of the rest, L1, L2, L4, L5, L7–L10, S1 (re-runs), S2 and two informational findings are fixed; L3, L6, S1's out-of-order remainder and the shared uid are accepted with reasons; the base-image digest is open. The release rules allow no release with an open critical or high finding; none is open now.
+An independent reviewer read the code (read-only) and reproduced the findings below. **H1–H3, M1–M4 are fixed**, each with a test that failed before the fix. Of the rest, L1, L2, L4, L5, L7–L10, S1 (re-runs), S2 and two informational findings are fixed; L3, L6, S1's out-of-order remainder and the shared uid are accepted with reasons; the base-image digest is now pinned. The release rules allow no release with an open critical or high finding; none is open now.
 
 ## High (all fixed)
 - **H1:** a NUL byte in a .ts file makes `git diff -U0` treat it as binary, so every contract change in it is hidden (`src/git/diff.ts`). **Fixed:** `git diff --text` in `diff.ts` and in the risk `--numstat`. Tested with a NUL byte and with `*.ts -diff binary`. The reviewer's repro now reports BREAKING `a.ts#f`.
@@ -51,7 +51,7 @@ Each was re-checked against the code. "Beta" means a self-hosted App on a few ch
 
 | Finding | Status | Blocks beta | Blocks public |
 |---|---|---|---|
-| Base image not pinned by digest | **Open:** needs Docker (release checklist item 5) | no | **yes** |
+| Base image not pinned by digest | **Fixed:** both `FROM` lines use the multi-architecture index digest of `node:22-bookworm-slim` (Node 22.23.5); `deploy/verify-container.sh` passed 31 of 31 with it | – | – |
 | A negative pax size could loop the tar parser forever | **Fixed:** a negative or non-numeric size is refused (`test/hardening.test.ts`). The snapshot child's deadline would have stopped it anyway since decision #79 | – | – |
 | The analysis child shares a uid with every tenant's stores | **Accepted for beta.** The analysis reads files with git and never runs them, and its only input is the store it was given. A parser bug that led to arbitrary file reads could reach other tenants' stores. A per-job uid or sandbox needs a privileged container | no | yes, unless tenants trust each other |
 | The logger's secrets set was never pruned | **Fixed:** issued tokens are remembered for the last 1,000 only; the webhook secret and private key stay. Token-shaped text is redacted by pattern anyway | – | – |
@@ -78,3 +78,11 @@ Each was re-checked against the code. "Beta" means a self-hosted App on a few ch
 ## Test-run note
 
 One full-suite run on 2026-12-09 timed out in `test/fixture.test.ts` ("produces identical commit SHAs on every build": 45 s, limit 20 s). The machine was under heavy load then: that run took 202 s, against 49 s for a normal one. Run alone, the test took 3.8 s, and the next full run passed 595 of 595. No limit was raised and nothing was retried; if it recurs, it needs a look.
+
+Later on 2026-12-09:
+- **An App test failed once** in 26 runs of the timing-sensitive tests (L4, L5, S2, L7), while Stryker loaded the machine. Only the summary line was kept, so the test and the cause are unknown.
+- **Since then, on an idle machine:**
+  - three full-suite runs: 615 of 615 each;
+  - a fresh-clone run: 615 of 615.
+- No timeout was raised and no retry was added.
+

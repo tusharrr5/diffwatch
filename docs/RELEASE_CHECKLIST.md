@@ -14,7 +14,7 @@ Every step that needs your account, your browser, your money or your decision. E
 | 2 | M2 job summary | **v0.2.0** (one look; 1 minute) |
 | 3 | Feedback links (M4) | **v0.2.0** (they appear in every PR comment) |
 | 4 | Private vulnerability reporting | **v0.2.0** (SECURITY.md points to it; it is off) |
-| 5 | Start Colima, verify the image | **App go-live** |
+| 5 | Start Colima, verify the image | **done locally** 2026-12-09 (31 of 31 checks); repeat on the host |
 | 6 | Register the GitHub App | **App go-live** |
 | 7 | App private key and webhook secret | **App go-live** |
 | 8 | Install the App on the sandbox | **App go-live** |
@@ -82,32 +82,32 @@ Needs a second GitHub account (B). Full procedure: `docs/MANUAL_TESTS.md`, "M1" 
 
 ## 5. Start Colima and verify the Docker image
 
-Your existing Colima profiles (`meshery-9392`, `rb-audit`, `relaybox-phase1`) belong to other projects. A separate profile leaves them alone:
+**Done on 2026-12-09:** all 31 checks passed in the `diffwatch` profile, and the base image is pinned by digest. Repeat it on the production host before go-live (step 11), and here after changing the Dockerfile.
+
+Your existing Colima profiles (`meshery-9392`, `rb-audit`, `relaybox-phase1`) belong to other projects. A separate profile leaves them alone. Note that `colima start` makes its profile the default Docker context. Afterwards, `docker context use colima-meshery-9392` puts back the one you had:
 
 ```bash
 colima start --profile diffwatch --cpu 2 --memory 8 --disk 20
 ```
 
 ```bash
-docker context use colima-diffwatch
+cd ~/Desktop/diff && DOCKER_CONTEXT=colima-diffwatch deploy/verify-container.sh
 ```
 
-```bash
-cd ~/Desktop/diff && deploy/verify-container.sh
-```
+`DOCKER_CONTEXT` applies to this one command only; `docker context use` would change the default for your other projects too. The script needs plain `docker build` and `docker run`: no Compose plugin, no buildx.
 
 **Expect:** every line `PASS`, ending with "All container checks passed."
 - The checks cover: image build, start, `/healthz` and `/readyz`, non-root user, read-only root, writable `/data`, 6 GiB memory with no swap, 256 pids, 2 CPUs, dropped capabilities, webhook signatures, duplicate deliveries, SQLite on the volume, graceful stop, restart recovery, an empty `/tmp`, and no secret in the logs.
 - It uses a throwaway key and secret, and sends nothing to GitHub.
 - A `FAIL` prints the container log: keep the output, it is what the fix starts from.
 
-Then pin the base image by digest:
+The base image is already pinned (`deploy/Dockerfile`). To update it later, pull the tag, read the new digest, put it in both `FROM` lines, and run the script again:
 
 ```bash
-docker buildx imagetools inspect node:22-bookworm-slim --format '{{json .Manifest.Digest}}'
+DOCKER_CONTEXT=colima-diffwatch docker pull node:22-bookworm-slim && DOCKER_CONTEXT=colima-diffwatch docker inspect --format '{{index .RepoDigests 0}}' node:22-bookworm-slim
 ```
 
-Put the digest in both `FROM` lines of `deploy/Dockerfile` (`node:22-bookworm-slim@sha256:…`). Afterwards, `colima stop --profile diffwatch` frees the memory.
+Afterwards, `colima stop --profile diffwatch` frees the memory.
 
 ## 6. Register the GitHub App
 
