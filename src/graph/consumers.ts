@@ -5,6 +5,7 @@ import type { PathStep } from '../types.js';
 import { compareText, type Edge, type ImportGraph } from './buildGraph.js';
 import type { Usage, UsageResult } from './namespaceUsage.js';
 import { distanceOf, isBetterPath, pathKey } from './paths.js';
+import { code } from '../report/markdown.js';
 
 export type Reach = {
   file: string;
@@ -120,7 +121,7 @@ function usageThrough(graph: ImportGraph, edge: Edge, local: string, members: st
   // A re-export passes the name on; it doesn't use it here (decision #72). If the file also imports
   // and uses it, that import edge gives a better reach and wins.
   if (edge.kind === 're-export') {
-    const what = members.length === 0 ? `\`${local}\`` : `\`${local}\`, which contains it,`;
+    const what = members.length === 0 ? code(local) : `${code(local)}, which contains it,`;
     return { usage: 're-exports', detail: `re-exports ${what} without using it here; files that import it from here are listed in their own right` };
   }
   if (members.length === 0) return { usage: 'confirmed' };

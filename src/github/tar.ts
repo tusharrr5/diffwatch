@@ -28,6 +28,8 @@ export function readTar(tar: Buffer, wanted: (path: string) => boolean): Map<str
     if (header.every((byte) => byte === 0)) break; // end of archive
     const type = String.fromCharCode(header[156]!);
     const size = pax.size !== undefined ? Number(pax.size) : sizeOf(header.subarray(124, 136));
+    // A negative or non-numeric size would move `offset` backwards or nowhere: an endless loop.
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error(`invalid tar entry size: ${String(pax.size ?? size)}`);
     const dataStart = offset + BLOCK;
     const data = tar.subarray(dataStart, dataStart + size);
     offset = dataStart + Math.ceil(size / BLOCK) * BLOCK;

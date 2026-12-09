@@ -3,6 +3,7 @@
 // Returns: its access chains (`A.core.memoizer` -> ['core', 'memoizer']) and, for a member path,
 // one of confirmed / potential / whole-module / unresolved, or undefined when no access reaches it.
 import { Node, SyntaxKind, type ObjectBindingPattern, type SourceFile } from 'ts-morph';
+import { code } from '../report/markdown.js';
 
 /**
  * How a file that reaches an export relates to it (decisions #65, #72): `confirmed` uses it;
@@ -65,13 +66,13 @@ export function classifyUsage(chains: AccessChain[], members: string[], label: s
     if (chain.path.length >= members.length) return { usage: 'confirmed' };
     const at = `${[label, ...chain.path].join('.')}`;
     if (chain.end === 'use' && chain.path.length === 0) {
-      offer(1, { usage: 'whole-module', detail: `the namespace \`${label}\` is used as a whole at line ${chain.line}, so any of its exports may be used` });
+      offer(1, { usage: 'whole-module', detail: `the namespace ${code(label)} is used as a whole at line ${chain.line}, so any of its exports may be used` });
     } else if (chain.end === 'use') {
-      offer(0, { usage: 'potential', detail: `\`${at}\`, which contains it, is used as a whole at line ${chain.line}` });
+      offer(0, { usage: 'potential', detail: `${code(at)}, which contains it, is used as a whole at line ${chain.line}` });
     } else if (chain.end === 'dynamic') {
-      offer(2, { usage: 'unresolved', detail: `\`${at}[…]\` at line ${chain.line} reads a member chosen at run time` });
+      offer(2, { usage: 'unresolved', detail: `${code(`${at}[…]`)} at line ${chain.line} reads a member chosen at run time` });
     } else if (chain.end === 'too-deep') {
-      offer(2, { usage: 'unresolved', detail: `\`${at}\` is passed through more aliases than DiffWatch follows (line ${chain.line})` });
+      offer(2, { usage: 'unresolved', detail: `${code(at)} is passed through more aliases than DiffWatch follows (line ${chain.line})` });
     }
     // 'reached' short of the export (`const { ns } = I;` or `I.ns;`): only the later uses decide.
   }

@@ -44,7 +44,7 @@ export function installationTokens(
         repository_ids: [repositoryId],
         permissions: TOKEN_PERMISSIONS,
       })) as { token: string; expires_at: string };
-      log.secret(created.token);
+      log.secret(created.token, { temporary: true });
       cache.set(key, { token: created.token, expiresAt: Date.parse(created.expires_at) });
       return created.token;
     },

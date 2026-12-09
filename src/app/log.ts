@@ -7,8 +7,12 @@ export type Logger = {
   info(event: string, fields?: LogFields): void;
   warn(event: string, fields?: LogFields): void;
   error(event: string, fields?: LogFields): void;
-  /** Registers a value that must never appear in a log line (an installation token, say). */
-  secret(value: string): void;
+  /**
+   * Registers a value that must never appear in a log line. `temporary` values (installation tokens,
+   * valid for an hour) are kept for the last MAX_TEMPORARY_SECRETS only, so a long-running App doesn't
+   * grow without bound; token-shaped text is redacted by pattern anyway.
+   */
+  secret(value: string, options?: { temporary?: boolean }): void;
 };
 
 /** GitHub token prefixes (ghs_ installation, ghp_ personal, gho_ OAuth, ghu_/ghr_ user), PEM keys, JWTs. */
@@ -27,8 +31,12 @@ export function redact(text: string, secrets: Iterable<string>): string {
   return out;
 }
 
+/** How many temporary secrets are remembered (a few per installation per day is typical). */
+export const MAX_TEMPORARY_SECRETS = 1000;
+
 export function createLogger(sink: (line: string) => void = (line) => process.stdout.write(`${line}\n`), now: () => Date = () => new Date()): Logger {
   const secrets = new Set<string>();
+  const temporary: string[] = [];
   const write = (level: string, event: string, fields: LogFields = {}) => {
     const safe = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value instanceof Error ? value.message : value]));
     sink(redact(JSON.stringify({ time: now().toISOString(), level, event, ...safe }), secrets));
@@ -37,8 +45,12 @@ export function createLogger(sink: (line: string) => void = (line) => process.st
     info: (event, fields) => write('info', event, fields),
     warn: (event, fields) => write('warn', event, fields),
     error: (event, fields) => write('error', event, fields),
-    secret: (value) => {
-      if (value.length >= 8) secrets.add(value);
+    secret: (value, options) => {
+      if (value.length < 8 || secrets.has(value)) return;
+      secrets.add(value);
+      if (options?.temporary !== true) return;
+      temporary.push(value);
+      if (temporary.length > MAX_TEMPORARY_SECRETS) secrets.delete(temporary.shift()!);
     },
   };
 }
