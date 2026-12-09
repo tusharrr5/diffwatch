@@ -75,7 +75,7 @@ Size the container's memory for `CONCURRENCY × MAX_RSS_MB` plus about 300 MB fo
 - **Logs:** one JSON line per event on stdout. Known secrets and token-shaped strings (`ghs_…`, PEM keys, JWTs, `Authorization` values) are replaced with `[redacted]` before writing.
 - **State:** `/data/diffwatch.sqlite` (jobs, deliveries, installations) and `/data/stores/<installation>/<repo>.git` (snapshots; caches, safe to delete, pruned after 14 days unused).
 - **Backups:**
-  - The database holds only job state and delivery ids. Losing it means unfinished jobs are lost; the next push re-queues them. A nightly copy is enough: stop the App, copy `/data/diffwatch.sqlite*`. Or, with the App running, run `sqlite3 /data/diffwatch.sqlite ".backup /backup/diffwatch.sqlite"`.
+  - The database holds only job state and delivery ids. Losing it means unfinished jobs are lost; the next push re-queues them. A nightly copy is enough: stop the App, copy `/data/diffwatch.sqlite*`. Or, with the App running, write a consistent copy with Node's SQLite (the image has no `sqlite3` binary): see "Backup and recovery" in `docs/DEPLOYMENT.md`.
   - The stores need no backup.
   - The private key and webhook secret belong in your secret manager, not in backups of `/data`.
 - **Restore:** put the database file back and start the App. Leases that expired while it was down go back to the queue (`worker.recovered` in the log).

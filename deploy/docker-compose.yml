@@ -12,6 +12,7 @@ services:
     # cgroup limits: the whole container, server and analysis children together.
     # Sized for DIFFWATCH_CONCURRENCY=2 with DIFFWATCH_MAX_RSS_MB=2448 each, plus the server.
     mem_limit: 6g
+    memswap_limit: 6g   # equal to mem_limit: no swap, so the limit is a hard ceiling
     pids_limit: 256
     cpus: 2
     read_only: true

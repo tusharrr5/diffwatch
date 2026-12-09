@@ -4,7 +4,8 @@
 # (docs/APP.md, "Before going live").
 FROM node:22-bookworm-slim AS build
 WORKDIR /src
-RUN corepack enable
+# The same pnpm as the lockfile and CI, pinned: corepack's default would depend on the Node patch release.
+RUN npm install -g pnpm@12.14.0 --ignore-scripts
 COPY package.json pnpm-lock.yaml ./
 # --ignore-scripts: no dependency runs install scripts in the build.
 RUN pnpm install --frozen-lockfile --ignore-scripts
