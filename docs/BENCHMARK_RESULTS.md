@@ -237,6 +237,38 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 **Note:** the full run measured the code at `b527427`, before decisions #63 and #64 changed `consumers.ts` and `buildGraph.ts` slightly. The re-run measured the current code.
 
+## Q6. Review-risk heuristic on repository history
+
+- **Registration:** registered before any run (`4d8cbb1`), with the heuristic frozen at that commit (decision #76).
+- **Data:** zod and hono, the last 200 first-parent commits before 2026-06-01 each. 277 changed source files and were scored. No errors.
+- **Label:** a fix-like commit touched the same files within 60 days. Base rate 42.2%.
+
+| Score | AUC against the label | 95% interval |
+|---|---:|---|
+| **Risk points** | **0.783** | [0.730, 0.832] |
+| Points without the history signals (fix-history, churn) | 0.711 | [0.650, 0.766] |
+| Source lines changed alone (size-only baseline) | 0.614 | [0.548, 0.680] |
+| **Points AUC − lines AUC** | **+0.169** | [0.092, 0.249] |
+
+**Verdict, by the registered rules:**
+- **ranks better than chance:** yes, the lower bound is 0.730 > 0.5;
+- **adds something over size alone:** yes, the lower bound of the difference is 0.092 > 0.
+
+| Level | Changes | Fixed later | Rate |
+|---|---:|---:|---:|
+| low | 33 | 3 | 9.1% |
+| medium | 229 | 101 | 44.1% |
+| high | 11 | 9 | 81.8% |
+| unknown (analysis incomplete) | 4 | 4 | 100% |
+
+**How to read this, and what it does not show:**
+- **The label is a proxy.** "A file was fixed later" is not "this change caused a bug". Files that are fixed often score high on fix-history and are fixed again; that is the leak stated at registration. Without the history signals the AUC drops to 0.711, which is still above chance.
+- **The levels are coarse.** 83% of changes are `medium`, and in hono every change is `medium` or `high` (no `low`). The points rank changes much better than the three bands separate them.
+- **The repositories differ** (exploratory, not registered): AUC 0.867 in zod and 0.686 in hono. Two repositories are not enough to say how it generalizes.
+- **The points were set by hand,** and nothing was changed after this result. By the registration, a changed heuristic is a new version, to be measured on other repositories.
+
+Raw output: `bench/results/risk-q6.json` (every change, its level, points and label).
+
 ## Resource use: heap limit against process memory (A13 review, 2026-12-09)
 
 `--max-memory` sets the analysis worker's V8 heap limit (`maxOldGenerationSizeMb`, decision #61). Peak process memory (RSS) was measured with `/usr/bin/time -l` on benchmark commits (macOS, Node 24.11.1, built CLI). Times were taken while a benchmark ran in the background, so they are upper bounds.

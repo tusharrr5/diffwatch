@@ -1,0 +1,2677 @@
+{
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/q6-dw/dist/cli.js",
+  "repos": [
+    "zod",
+    "hono"
+  ],
+  "before": "2026-06-01",
+  "perRepo": 200,
+  "futureDays": 60,
+  "scored": 277,
+  "errors": 0,
+  "baseRate": 0.4223826714801444,
+  "byLevel": {
+    "low": {
+      "n": 33,
+      "fixedLater": 3,
+      "rate": 0.09090909090909091
+    },
+    "medium": {
+      "n": 229,
+      "fixedLater": 101,
+      "rate": 0.4410480349344978
+    },
+    "high": {
+      "n": 11,
+      "fixedLater": 9,
+      "rate": 0.8181818181818182
+    },
+    "unknown": {
+      "n": 4,
+      "fixedLater": 4,
+      "rate": 1
+    }
+  },
+  "auc": {
+    "points": {
+      "value": 0.7827991452991453,
+      "ci": [
+        0.7300286880723822,
+        0.8322173864524048
+      ]
+    },
+    "withoutHistory": {
+      "value": 0.7111378205128205,
+      "ci": [
+        0.6501907183725365,
+        0.7659455128205128
+      ]
+    },
+    "linesOnly": {
+      "value": 0.6141025641025641,
+      "ci": [
+        0.547676282051282,
+        0.6797637795275591
+      ]
+    },
+    "pointsMinusLines": {
+      "value": 0.16869658119658115,
+      "ci": [
+        0.09213157894736845,
+        0.24916125541125544
+      ]
+    }
+  },
+  "rows": [
+    {
+      "repo": "zod",
+      "sha": "f29f2a6db443284eff44db181dbe146df98f92c2",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "e75ca0fc693f6b48386ccfa355aca91e3c1142fc",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 11,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "dfd8766bf44943eb0dc136bb87b53f6bde008995",
+      "level": "high",
+      "points": 7,
+      "withoutFixHistory": 5,
+      "lines": 160,
+      "fixedLater": true,
+      "fixer": "e75ca0fc693f6b48386ccfa355aca91e3c1142fc"
+    },
+    {
+      "repo": "zod",
+      "sha": "fbe8ad1b709460fc45d88fdcb5eca591198de60d",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 5,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f3c9ec03ba7a28ae72d25cc295f38674bee0f559",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "c2be4f819064eed62c7c350a2d399b5faecd15f8",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 22,
+      "fixedLater": true,
+      "fixer": "dfd8766bf44943eb0dc136bb87b53f6bde008995"
+    },
+    {
+      "repo": "zod",
+      "sha": "1cab69383fcdeae2a366d5e2a2fc4d8fc765d168",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 13,
+      "fixedLater": true,
+      "fixer": "c2be4f819064eed62c7c350a2d399b5faecd15f8"
+    },
+    {
+      "repo": "zod",
+      "sha": "b8dffe9e62f17e6571e6249d05cc5102b54d94e4",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 14,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "9195250cab0e7950efe39c3926d6c203b4b0a170",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "2c703322a21b4e2b12f33f49ea8430c451a68b4f",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "7391be88ac1ee5cd02057f5ccc012a1f5df4efd0",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 95,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "2aeec83eb135e3a83756e973ef44845fc5a455d2",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 50,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "4c2fa95ce3f3390fbc522324e406b4e9e89b88f9",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "c59d4474e3b4cad1b323462186cf607178ce8267",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "02c2baf7d0d615872fa4528a8020603b71211702",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 59,
+      "fixedLater": true,
+      "fixer": "1cab69383fcdeae2a366d5e2a2fc4d8fc765d168"
+    },
+    {
+      "repo": "zod",
+      "sha": "8ec4e73f4c4693b6361ad591be40fb41eb8a9f95",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 12,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "e58ea4d91b1dfe8194b73508203213cbc7e9c936",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 14,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "292c894a5fd2aa42e527900b83d8d7a3009a709c",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "4bbed1b1c73eca4ce9e59b1189ed236aa6c8b5bd",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 14,
+      "fixedLater": true,
+      "fixer": "c2be4f819064eed62c7c350a2d399b5faecd15f8"
+    },
+    {
+      "repo": "zod",
+      "sha": "0c62df0ea19fd05abdf90473e9eef7eea530fab2",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 5,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "edd0bf0f5ada4a8dc581c259407d7bbad0a71ea7",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "cede2c63739a5823d6aa5093d291e9a111da943d",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 45,
+      "fixedLater": true,
+      "fixer": "1cab69383fcdeae2a366d5e2a2fc4d8fc765d168"
+    },
+    {
+      "repo": "zod",
+      "sha": "d05f026e9e6eae0e1e6c2efbf11c89007ca40494",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 4,
+      "lines": 16,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f778e02a81842cbc40b1a448a85b29747227c49d",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "6db607be3c218ad9f23fef8975de1f37469680e7",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": true,
+      "fixer": "cede2c63739a5823d6aa5093d291e9a111da943d"
+    },
+    {
+      "repo": "zod",
+      "sha": "b6066b3e4730fc8b966d13974b4abae8dce25df4",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 158,
+      "fixedLater": true,
+      "fixer": "6db607be3c218ad9f23fef8975de1f37469680e7"
+    },
+    {
+      "repo": "zod",
+      "sha": "ec979ad783a9e9c992d3c9bd4e5f3b56110b1ef8",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 130,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f19860f1f17e3bdc3e696ee5290441bba093d7a4",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 14,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f0b0608ee300e609772405501ab4b219f0e19680",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "76e8f706bb554de82234106de8299d0139cb3b8e",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "b6066b3e4730fc8b966d13974b4abae8dce25df4"
+    },
+    {
+      "repo": "zod",
+      "sha": "8fcb71a5ffa5b32a508ac8bb38b7e1e13c387bf5",
+      "level": "high",
+      "points": 7,
+      "withoutFixHistory": 5,
+      "lines": 453,
+      "fixedLater": true,
+      "fixer": "c2be4f819064eed62c7c350a2d399b5faecd15f8"
+    },
+    {
+      "repo": "zod",
+      "sha": "ebc8287ca206402cf3a9aceb745b204493cbadfb",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "fa4a37404966d7ada0f5bb02ceeb592f1d4d9c52",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 28,
+      "fixedLater": true,
+      "fixer": "c2be4f819064eed62c7c350a2d399b5faecd15f8"
+    },
+    {
+      "repo": "zod",
+      "sha": "757f0b0f5217e0e7125478cd91af1e2c0cd21aa9",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "fa4a37404966d7ada0f5bb02ceeb592f1d4d9c52"
+    },
+    {
+      "repo": "zod",
+      "sha": "476ae243e86344af08d6c396deed082e83d7d7e1",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 82,
+      "fixedLater": true,
+      "fixer": "757f0b0f5217e0e7125478cd91af1e2c0cd21aa9"
+    },
+    {
+      "repo": "zod",
+      "sha": "61d7bedb873bf8185162bb51d027fd8acf2710ee",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 20,
+      "fixedLater": true,
+      "fixer": "76e8f706bb554de82234106de8299d0139cb3b8e"
+    },
+    {
+      "repo": "zod",
+      "sha": "195e86962b5156012a4cdcfbff87dffddce87b78",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 23,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "285bde7f43ca66938eeac38dea852256d4757336",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 17,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "fffe99bdd7445cc072b5ed2d74b2a6204bdbc86c",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 10,
+      "fixedLater": true,
+      "fixer": "61d7bedb873bf8185162bb51d027fd8acf2710ee"
+    },
+    {
+      "repo": "zod",
+      "sha": "b9b62c65357c2b0fed4ae046a30c8e84e4094202",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 7,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "584b1089e1fc7bfcc97797576eff8da85bcdf031",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "fffe99bdd7445cc072b5ed2d74b2a6204bdbc86c"
+    },
+    {
+      "repo": "zod",
+      "sha": "15cafa13940b7055cc21e4ef440a6a0c6b7af72b",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 5,
+      "fixedLater": true,
+      "fixer": "b9b62c65357c2b0fed4ae046a30c8e84e4094202"
+    },
+    {
+      "repo": "zod",
+      "sha": "23edf4844bcd89fa37c549dab187ce7f86728540",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "584b1089e1fc7bfcc97797576eff8da85bcdf031"
+    },
+    {
+      "repo": "zod",
+      "sha": "91a7d0d1e0d3c8338e9fd92cf819cded87e8973f",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "23edf4844bcd89fa37c549dab187ce7f86728540"
+    },
+    {
+      "repo": "zod",
+      "sha": "34f601590351e5d3a57fe20c001155940ba65324",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "15cafa13940b7055cc21e4ef440a6a0c6b7af72b"
+    },
+    {
+      "repo": "zod",
+      "sha": "b6b1288277e6ca87dab0ad1c7251b92612b7445c",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 21,
+      "fixedLater": true,
+      "fixer": "91a7d0d1e0d3c8338e9fd92cf819cded87e8973f"
+    },
+    {
+      "repo": "zod",
+      "sha": "e8196a8d98e3bc3cc6714ef5ff34b5abf33eff4a",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "bf6d99ed76be86e4871d2381ecd9832293c13406",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "888e52bb1762f8a8b881af48d9f1bdc353372af8",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 122,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "3c1f32bd280c01b836d4790981fd769cf9041d29",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": true,
+      "fixer": "bf6d99ed76be86e4871d2381ecd9832293c13406"
+    },
+    {
+      "repo": "zod",
+      "sha": "345be2039463516aaac90640c14de1b697e775b6",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "37ac1ba0d694b3b80e22c006dc6e2b78b0c956dc",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 32,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "4c03c20d2bc7e013e8b80ce55380cd4b82bfe352",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "0e960108f0d98dbea7844a8ff914f0980352f636",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 3,
+      "lines": 18,
+      "fixedLater": true,
+      "fixer": "757f0b0f5217e0e7125478cd91af1e2c0cd21aa9"
+    },
+    {
+      "repo": "zod",
+      "sha": "5b7ed214526cb5a7cc508aec236603ff79ae9579",
+      "level": "high",
+      "points": 6,
+      "withoutFixHistory": 4,
+      "lines": 32,
+      "fixedLater": true,
+      "fixer": "34f601590351e5d3a57fe20c001155940ba65324"
+    },
+    {
+      "repo": "zod",
+      "sha": "2564caa440e690fd3ad58ce55fdff0fe073d6cc0",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 20,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "93bba686325e09dced20da8d7bc18c7e61b71562",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "7163e6f25ae8c90be79bd588417440c047ee30b0",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 23,
+      "fixedLater": true,
+      "fixer": "0e960108f0d98dbea7844a8ff914f0980352f636"
+    },
+    {
+      "repo": "zod",
+      "sha": "87cf0f93cd0f34bdc69f11c9377568e6812841c4",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 19,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "c7a8ccc0d0fb4f2bd1c938b8d79873a8ebd6573e",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": true,
+      "fixer": "91a7d0d1e0d3c8338e9fd92cf819cded87e8973f"
+    },
+    {
+      "repo": "zod",
+      "sha": "b6a3b3369a5b9fdde9adde8203b96b71c0634ad5",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 8,
+      "fixedLater": true,
+      "fixer": "ebc8287ca206402cf3a9aceb745b204493cbadfb"
+    },
+    {
+      "repo": "zod",
+      "sha": "411f6c64e910c5e18799d0a7a09bcd7a4e40f23e",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": true,
+      "fixer": "c7a8ccc0d0fb4f2bd1c938b8d79873a8ebd6573e"
+    },
+    {
+      "repo": "zod",
+      "sha": "28c156e254ebdf65d9ed3de4caf1d4293f7e7a84",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 29,
+      "fixedLater": true,
+      "fixer": "87cf0f93cd0f34bdc69f11c9377568e6812841c4"
+    },
+    {
+      "repo": "zod",
+      "sha": "e06af5de314f1cad8dfaa0a5f1909e21ffff9e49",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "7f789defd73ee35f3099ab5c2091cb19bd2b3578",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "411f6c64e910c5e18799d0a7a09bcd7a4e40f23e"
+    },
+    {
+      "repo": "zod",
+      "sha": "2e5b23dcd41eb257bda434b9997fd60a19cdf38f",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 7,
+      "fixedLater": true,
+      "fixer": "7f789defd73ee35f3099ab5c2091cb19bd2b3578"
+    },
+    {
+      "repo": "zod",
+      "sha": "518f15ddada3b5d959f4ff32b094789e2d85349a",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 21,
+      "fixedLater": true,
+      "fixer": "0e960108f0d98dbea7844a8ff914f0980352f636"
+    },
+    {
+      "repo": "zod",
+      "sha": "7f87df1e8ae61679ed9dc3ba223572ce3d7bc716",
+      "level": "high",
+      "points": 6,
+      "withoutFixHistory": 4,
+      "lines": 38,
+      "fixedLater": true,
+      "fixer": "28c156e254ebdf65d9ed3de4caf1d4293f7e7a84"
+    },
+    {
+      "repo": "zod",
+      "sha": "65fab33e287bba2db5942c7f9ad905ac98f62fce",
+      "level": "unknown",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 29,
+      "fixedLater": true,
+      "fixer": "0e960108f0d98dbea7844a8ff914f0980352f636"
+    },
+    {
+      "repo": "zod",
+      "sha": "28f39a6d97ce903ed0d2f6cd99a60d390faa7adf",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "9cf868d20cdaf4cf80f6d33a6eaf31582f1cdeba",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 43,
+      "fixedLater": true,
+      "fixer": "2e5b23dcd41eb257bda434b9997fd60a19cdf38f"
+    },
+    {
+      "repo": "zod",
+      "sha": "08b14b51501335a3e0de3cb92c3b2fdeae00a0d6",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 26,
+      "fixedLater": true,
+      "fixer": "5b7ed214526cb5a7cc508aec236603ff79ae9579"
+    },
+    {
+      "repo": "zod",
+      "sha": "60ff398771bb4b6df04d96f00b9a10ee561ee7af",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 11,
+      "fixedLater": true,
+      "fixer": "9cf868d20cdaf4cf80f6d33a6eaf31582f1cdeba"
+    },
+    {
+      "repo": "zod",
+      "sha": "f533671752ae7247bc25dca8f2dbfda80fa2fccc",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "fa338a3b885e6f8aeefc439b50982132ec0af1b5",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 32,
+      "fixedLater": true,
+      "fixer": "fbe8ad1b709460fc45d88fdcb5eca591198de60d"
+    },
+    {
+      "repo": "zod",
+      "sha": "2f8414bc90cebc76be87c3640617e300a5d9b060",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "0e960108f0d98dbea7844a8ff914f0980352f636"
+    },
+    {
+      "repo": "zod",
+      "sha": "c7805073fef5b6b8857307c3d4b3597a70613bc2",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 24,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "7d98c909329713cb2f478620f8a67aaf3ef40ce2",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 12,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 23,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "3a818de145dc2fa9b5753bc8bf97b0b8484cfbaf",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "5b5745014af2a3b0ea6339ccd7bbcbdf845f7181",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 13,
+      "fixedLater": true,
+      "fixer": "3a818de145dc2fa9b5753bc8bf97b0b8484cfbaf"
+    },
+    {
+      "repo": "zod",
+      "sha": "65f1f404f644cfc9b7f790d310500a05b9d30ca4",
+      "level": "low",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "5b5745014af2a3b0ea6339ccd7bbcbdf845f7181"
+    },
+    {
+      "repo": "zod",
+      "sha": "89ba70f2d50d33a70549bedbd5c79785810ee21b",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "2d3671390f6cae4254642cf9ac7f16783eb6ff20",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 132,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "119376b9dc2e80f44bedd282702b46e18e2ee72c",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 1,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "7b43bc64e7a2720fe66d6e99239c2a00c782e06b",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "44f6a03e1d7cd918bfb9d9962d967deb6718335b",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 16,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "ca3c8629c0c2715571f70b44c2433cad3db7fe4e",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "762e911e5773f949452fd6dd4e360f2362110e8e",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 23,
+      "fixedLater": true,
+      "fixer": "65f1f404f644cfc9b7f790d310500a05b9d30ca4"
+    },
+    {
+      "repo": "zod",
+      "sha": "dfbbf1c1ae0c224b8131d80ddf0a264262144086",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "cbf77bb12bdfda2e054818e79001f5cb3798ce76",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "9977fb0868432461de265a773319e80a90ba3e37",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "0cdc0b8597999fd9ca99767b912c1e82c1ff2d6c",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "e36743e513aadb307b29949a80d6eb0dcc8fc278",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "b4ab94ca608cd5b581bfc12b20dd8d95b35b3009",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "66bda7491a1b9eab83bdeec0c12f4efc7290bd48",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 5,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "9443aab00d44d5d5f4a7eada65fc0fc851781042",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "decef9c418d9a598c3f1bada06891ba5d922c5cd",
+      "level": "low",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 48,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "089e5fbb0f58ce96d2c4fb34cd91724c78df4af5",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 35,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "e01cd02b2f23d7e9078d3813830b146f8a2258b4",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 47,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "1a8bea3b474eada6f219c163d0d3ad09fadabe72",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 160,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "f3b2151959d215d405f54dff3c7ab3bf1fd887ca",
+      "level": "unknown",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "0f41e5a12a43e6913c9dcb501b2b5136ea86500d",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f71dc0182ab0f0f9a6be6295b07faca269e10179",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "bf96635d243118de6e4f260077aa137453790bf6",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 35,
+      "fixedLater": true,
+      "fixer": "65f1f404f644cfc9b7f790d310500a05b9d30ca4"
+    },
+    {
+      "repo": "zod",
+      "sha": "0fe88407a4149c907929b757dc6618d8afe998fc",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 18,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "1899684fc34d149ebb5d6f9fd95a588e94f27053",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "f4fe8bf6879c22330fe23f24a07e79d23ba90413",
+      "level": "low",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "a7b1d18d4d02b4de997194da80d935b662104e76",
+      "level": "high",
+      "points": 9,
+      "withoutFixHistory": 7,
+      "lines": 260,
+      "fixedLater": true,
+      "fixer": "f4fe8bf6879c22330fe23f24a07e79d23ba90413"
+    },
+    {
+      "repo": "zod",
+      "sha": "363c966b4a3001489b8f444e43ff30f6780b3b1f",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "8506c352e8f69c54b475687dc8b687b707233886",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "b84367ac6c166f6cdea24f946f12d6df2eab3bfc",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "456af1ea1324c6278a463d15bc24934d79776b40",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 109,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "bc17ac9b330eef18d5ffa14652f40cc803f7a60f",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 31,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "e5d24c38af59ab24afb7b000f97c93b9d8a38b23",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 3,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "359c0db68f9180b44c098a8760e41acef0ffc946",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 4,
+      "lines": 7,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "15cc73fb76d63cff73504a67c0f2eec5aa49e284",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "d3355f76e8c93690ef463859b86e69f4b2c927f9",
+      "level": "high",
+      "points": 10,
+      "withoutFixHistory": 9,
+      "lines": 2387,
+      "fixedLater": true,
+      "fixer": "44f6a03e1d7cd918bfb9d9962d967deb6718335b"
+    },
+    {
+      "repo": "zod",
+      "sha": "aedcc06eb953c47efb1e7e089cafffd756eb9ba4",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 38,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "f35f0603732318b90e7de29aa95142122f3825ee",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 13,
+      "fixedLater": true,
+      "fixer": "363c966b4a3001489b8f444e43ff30f6780b3b1f"
+    },
+    {
+      "repo": "zod",
+      "sha": "b3b4bdde1172a8762c39d7e83469eb2c422b94a6",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 3,
+      "lines": 225,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "9a5d3c65dac56e310db159b033451d8c96d2a70e",
+      "level": "high",
+      "points": 9,
+      "withoutFixHistory": 7,
+      "lines": 145,
+      "fixedLater": true,
+      "fixer": "363c966b4a3001489b8f444e43ff30f6780b3b1f"
+    },
+    {
+      "repo": "zod",
+      "sha": "92b2c98becb1d3b58607bc8f445232097ef7d3a2",
+      "level": "unknown",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 17,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "adf65cdef4d8de10b788293808e8d52807adb7c0",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 18,
+      "fixedLater": true,
+      "fixer": "363c966b4a3001489b8f444e43ff30f6780b3b1f"
+    },
+    {
+      "repo": "zod",
+      "sha": "7e9ad3f0333d3284f51db089af0eaccc5a333591",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "0b3093dead737f808483e17ed000efd196754f45",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 10,
+      "fixedLater": true,
+      "fixer": "decef9c418d9a598c3f1bada06891ba5d922c5cd"
+    },
+    {
+      "repo": "zod",
+      "sha": "ffa58fa859a8badbb1f8dcac25e675ebcd95af75",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 12,
+      "fixedLater": true,
+      "fixer": "7e9ad3f0333d3284f51db089af0eaccc5a333591"
+    },
+    {
+      "repo": "zod",
+      "sha": "3dc310b60c12cd45003d4379a4c6807ddb55f57f",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 173,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "68e89b493ac310d880f02b32ec3a862d88b87dd4",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 24,
+      "fixedLater": true,
+      "fixer": "0b3093dead737f808483e17ed000efd196754f45"
+    },
+    {
+      "repo": "zod",
+      "sha": "5eb047222173069001bfae54c1c7f3dfe4b862f4",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 7,
+      "fixedLater": true,
+      "fixer": "65f1f404f644cfc9b7f790d310500a05b9d30ca4"
+    },
+    {
+      "repo": "zod",
+      "sha": "3456dcd09edda0adee479ac9d16b25acd6a17bba",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 125,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "ae68f62fddc4f7b2bbc5df5a9ca49a83c697eef2",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "65f1f404f644cfc9b7f790d310500a05b9d30ca4"
+    },
+    {
+      "repo": "zod",
+      "sha": "7abe4e510042cc05aafdcf4c1a80ba9c91d998f5",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "db9653efdfcbb54ef76a3f785ca9287c30422dea",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 53,
+      "fixedLater": true,
+      "fixer": "0b3093dead737f808483e17ed000efd196754f45"
+    },
+    {
+      "repo": "zod",
+      "sha": "947b4eb281cd4d860feddd6618934faceb38c2d6",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 21,
+      "fixedLater": true,
+      "fixer": "0b3093dead737f808483e17ed000efd196754f45"
+    },
+    {
+      "repo": "zod",
+      "sha": "a526e78a761de4a88740cd15dfda9910757fcd30",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 9,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "3da0d63f1208fd58efb69c9c057f957d9eaa285e",
+      "level": "unknown",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 164,
+      "fixedLater": true,
+      "fixer": "0b3093dead737f808483e17ed000efd196754f45"
+    },
+    {
+      "repo": "zod",
+      "sha": "de7818bc87f81141d0c681ec8fe545c15adcfc91",
+      "level": "low",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "ae3b39c09fa38c4b9ad23ee5a51ebbbad06d7c92",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "9712a6707f3d4584f222729965f3b78f076f0435",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 5,
+      "fixedLater": true,
+      "fixer": "ae68f62fddc4f7b2bbc5df5a9ca49a83c697eef2"
+    },
+    {
+      "repo": "zod",
+      "sha": "73b071d7d08825dedb6b48b78718739118ee1308",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "zod",
+      "sha": "9d6e7d0094691f7b2900d3da47480e41b2c0be64",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "ae68f62fddc4f7b2bbc5df5a9ca49a83c697eef2"
+    },
+    {
+      "repo": "zod",
+      "sha": "2b564dc90853eecb6a21957740a1dd03b33ba35a",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": true,
+      "fixer": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50"
+    },
+    {
+      "repo": "zod",
+      "sha": "5b5b129315fbc94a3b0d6244185eaeefcbe438d1",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 15,
+      "fixedLater": true,
+      "fixer": "0b3093dead737f808483e17ed000efd196754f45"
+    },
+    {
+      "repo": "hono",
+      "sha": "8e2cccc2fb3899519e43c774d0626cebaf79fe5a",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 43,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "413d3cbd0e364608e122f5501d0c60ed3d2c2963",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "bcd290a64c0b392fd06d2bd1f256c5dc9835e4a4",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": true,
+      "fixer": "d22ff9c6fec1b256bd72a3bcf95d73f2fd798f18"
+    },
+    {
+      "repo": "hono",
+      "sha": "c968177d9c11ddc7c7cca57c384497f11a6d60ae",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 29,
+      "fixedLater": true,
+      "fixer": "67efb27f7bcba7a99cae7779b7eb71c3fcada8d8"
+    },
+    {
+      "repo": "hono",
+      "sha": "c84c5d2d46ca6a78c316529491d42ab7bb956368",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "82dad6297c90c33c41bf48b4530509a21588ad06",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "6bc0dff277684ee50ace6dc87a7ad73a9c131c99",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "7e0555d14c72d4204347ac9afaae32ba5c013ab9",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "f0ed2465913f2a89ebdf65cc54d6254915fc3ff6",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 30,
+      "fixedLater": true,
+      "fixer": "67efb27f7bcba7a99cae7779b7eb71c3fcada8d8"
+    },
+    {
+      "repo": "hono",
+      "sha": "a192df0844724aeaf5cbc6f1ea2f8425d3f8a86a",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 32,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "cf6ef7056a59acdc5cd2eacdca201147885d3e54",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 72,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "6cbb025ff87fca1a3d00d0ccca0eaf3a6385c3f1",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "c831020fb1fa2e929d222f6c84e1abfe013e512b",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 3,
+      "lines": 313,
+      "fixedLater": true,
+      "fixer": "bcd290a64c0b392fd06d2bd1f256c5dc9835e4a4"
+    },
+    {
+      "repo": "hono",
+      "sha": "905aedbc20661e0e2fa378783a7ec44a5c3df43d",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "5463db2735476959b8af67756f4e513f4fe19115",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "eb2d0c238adbcee5933d0f8c15f1a65a88f50565",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 12,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "dcabbece347817ef7193439c39d28546b8ac3a85",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 12,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "e2f252a8745eb25f06485b8d43e8410bf027c8ef",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "54f2f0cfdae64055ea58ab0372f854c35a780290",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "e59db594fbd22dd29e398846f9fb1e0447efefda",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 82,
+      "fixedLater": true,
+      "fixer": "a48c8bf248eec5c2ecd468be5054c0d260a0dbfe"
+    },
+    {
+      "repo": "hono",
+      "sha": "48a7ccbc0eca7df63e4f4aca6d94d9fbe68fa0d8",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 13,
+      "fixedLater": true,
+      "fixer": "413d3cbd0e364608e122f5501d0c60ed3d2c2963"
+    },
+    {
+      "repo": "hono",
+      "sha": "ff7522fdccef4a55f6aa326ece705c0cd7cd8031",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "26f8c33f23e6151873d165107f2dbcadf1204d15",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "a5bd9ebead279ed9d0239ecbd854f629edfc0e57",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 18,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "58d3d3ad5656e007ed99da1b73865975952de5e9",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 123,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "568c2ecc1dd556894fad4dfa4a7ba499db6dba9c",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "52aaaf9714b06303ce5caa655b1d80675be687e9",
+      "level": "high",
+      "points": 7,
+      "withoutFixHistory": 4,
+      "lines": 502,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "76d5589e9b0569f4e74ec37e8dd6979455f70dfa",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 9,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "8f027e5574e91e3c7f263a728656e3888559e51a",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "bfba97ca7ea3d4541a3419f1749e5a1a3e8f1727",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 2,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "eb2d0c238adbcee5933d0f8c15f1a65a88f50565"
+    },
+    {
+      "repo": "hono",
+      "sha": "db05b96d7a4de569ba9e965052b0593663b164fc",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 68,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "614b834551378bffff70c810b2295495bc6e4d55",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 54,
+      "fixedLater": true,
+      "fixer": "bfba97ca7ea3d4541a3419f1749e5a1a3e8f1727"
+    },
+    {
+      "repo": "hono",
+      "sha": "027e3dfca9d58bbd6b2e11adef724d26bb4f4123",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "18fe604c8cefc2628240651b1af219692e1918c1",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "66daa2edef8965544c04fcad82c596ab2acdb5ee",
+      "level": "high",
+      "points": 6,
+      "withoutFixHistory": 4,
+      "lines": 73,
+      "fixedLater": true,
+      "fixer": "bfba97ca7ea3d4541a3419f1749e5a1a3e8f1727"
+    },
+    {
+      "repo": "hono",
+      "sha": "fa2c74fe5c3ce996d025d9d97bf5670c207bb82e",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 14,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "faa6c46a1aa3a8b792b29e20fc93bcd6d2a4d720",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "f23e97b7f300bcb8571ae864010b8f7cdb5d0d5d",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 25,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "1aa32fb91e7bc1366811d80ebcce61ec0d0c68cb",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": true,
+      "fixer": "52aaaf9714b06303ce5caa655b1d80675be687e9"
+    },
+    {
+      "repo": "hono",
+      "sha": "cc067c85592415cb1880ad3c61ed923472452ec0",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 32,
+      "fixedLater": true,
+      "fixer": "ff7522fdccef4a55f6aa326ece705c0cd7cd8031"
+    },
+    {
+      "repo": "hono",
+      "sha": "a586cd72e3f6122792e631ecf1817e5cabb803ec",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "ff7522fdccef4a55f6aa326ece705c0cd7cd8031"
+    },
+    {
+      "repo": "hono",
+      "sha": "48fa2233bc092f650119f42df043050737cabf39",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 72,
+      "fixedLater": true,
+      "fixer": "bcd290a64c0b392fd06d2bd1f256c5dc9835e4a4"
+    },
+    {
+      "repo": "hono",
+      "sha": "b470278920fffcfd6d76002755d6db53db827679",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 39,
+      "fixedLater": true,
+      "fixer": "8f027e5574e91e3c7f263a728656e3888559e51a"
+    },
+    {
+      "repo": "hono",
+      "sha": "9aff14bd727f8b0435c963363fd803260e7b8e3c",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "f82aba8e8ea45d56199e751cee6ea7c067bcd176",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 3,
+      "lines": 166,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "a8c56a6620597084e97792f7de3ffbd257c004cc",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 40,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "0bce36bf368ca4c1749285aeed537cba36b551bf",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": true,
+      "fixer": "f0ed2465913f2a89ebdf65cc54d6254915fc3ff6"
+    },
+    {
+      "repo": "hono",
+      "sha": "75b4308496d64aed39e96fc105db233bde3d29b3",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 31,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "66fe9feec2bf0dc7bb2b8bcdcb5a380d527e8ae2",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 9,
+      "fixedLater": true,
+      "fixer": "76d5589e9b0569f4e74ec37e8dd6979455f70dfa"
+    },
+    {
+      "repo": "hono",
+      "sha": "50e26118cb7a802469f566e4e5a6b8a18cb95e07",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "be85106d45e74ec5720fd5fc848970daaf1978c8",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "8f027e5574e91e3c7f263a728656e3888559e51a"
+    },
+    {
+      "repo": "hono",
+      "sha": "d1722e3e56a9cf0fdac24982c9a55195e093a3f7",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 31,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "8bd9dddce20eefe94da7ef9602afc603a8df0f91",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "0c0bf8d789949d69d4e5bea244c468d2c7d9986b",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 27,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "488ea6ab3e601d89fc57438db7275734af14a3b3",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "ef902257e0beacbb83d2a9549b3b83e03514a6fe",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "53b66aeac5a503860af902013a1f89ba49ec9641",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "58825a72f7cc0a36d08535fc11dc90934ba77aeb",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 12,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "d69deb8886cde681172d8c1280273e032a50d015",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 27,
+      "fixedLater": true,
+      "fixer": "fa2c74fe5c3ce996d025d9d97bf5670c207bb82e"
+    },
+    {
+      "repo": "hono",
+      "sha": "8217d9ece6f4d302e446b8dc353d1b3cbf51d92e",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 113,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "50869562980628b2984f73e064bb80691e5286bc",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 3,
+      "lines": 262,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "5d59ac770b8adb10dc7b1b45be748dc4931fb3ca",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 42,
+      "fixedLater": true,
+      "fixer": "8217d9ece6f4d302e446b8dc353d1b3cbf51d92e"
+    },
+    {
+      "repo": "hono",
+      "sha": "b8cff189051d408c8c4cf57d24ca82ec8712e73d",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "8c4d7f3d2feea19c726bcaf3b7d01b62215eae8b",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "0f499152ee20daf4f394d1f0ef5cc700ce7e2735",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "8bd9dddce20eefe94da7ef9602afc603a8df0f91"
+    },
+    {
+      "repo": "hono",
+      "sha": "44ae0c8cc4d5ab2bed529127a4ac72e1483ad073",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "f4123ed9ea3c7c52380cc99a079a4d773838846e",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "80a9837904c346f264b57dbfd22822a46cc24b08",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "6a0607a929d888893f0c91d92dce2fcfdb3662a3",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 5,
+      "fixedLater": true,
+      "fixer": "80a9837904c346f264b57dbfd22822a46cc24b08"
+    },
+    {
+      "repo": "hono",
+      "sha": "076823220335b2ef88360a5619c9e7fee3f568d2",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "bda46ac1147eb16d3c4c6f7e9f89b9b22a953298",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 13,
+      "fixedLater": true,
+      "fixer": "8c4d7f3d2feea19c726bcaf3b7d01b62215eae8b"
+    },
+    {
+      "repo": "hono",
+      "sha": "0f505f4d0f732659b35396710445cabfc2315cb3",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 180,
+      "fixedLater": true,
+      "fixer": "1aa32fb91e7bc1366811d80ebcce61ec0d0c68cb"
+    },
+    {
+      "repo": "hono",
+      "sha": "eb9c112614230d6e29e06e444eb26fcc7592eb7d",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 8,
+      "fixedLater": true,
+      "fixer": "076823220335b2ef88360a5619c9e7fee3f568d2"
+    },
+    {
+      "repo": "hono",
+      "sha": "b1df30439afcaac8205790ecad272f49caf0fa7e",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "e4602ad11a2879eeb4f06d5114d21e0565c114a9",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "bda46ac1147eb16d3c4c6f7e9f89b9b22a953298"
+    },
+    {
+      "repo": "hono",
+      "sha": "4bb70fafbc4819b2e3ef64a0c5fb4ba55e315bba",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "212c64f2c262c60585e4d80d547fb154fd8b9a16",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 3,
+      "lines": 22,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "41adbf56e252c04611f8972364ac0887ae07a4c7",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 5,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "91ef235f9fd34266dbb473a4c43d999465be3c87",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 1,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "67ac19a99ff2d3a70f9c4df03b1e41bdbe090298",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "11a19424497a0e4610757c4e6900731a073dd938",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "75b4308496d64aed39e96fc105db233bde3d29b3"
+    },
+    {
+      "repo": "hono",
+      "sha": "11c7828fa7c44b871d8c77dfe87edbb4d46ffe44",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "75b4308496d64aed39e96fc105db233bde3d29b3"
+    },
+    {
+      "repo": "hono",
+      "sha": "91def7cab654bad5eecc9270e6620d577971ff5e",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 61,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "4a03f4f9cded9f0ed95aeefe7ed95e8a5170260b",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "3d536ff38d5c24ca584866a7f01cf5691b96e983",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 16,
+      "fixedLater": true,
+      "fixer": "11c7828fa7c44b871d8c77dfe87edbb4d46ffe44"
+    },
+    {
+      "repo": "hono",
+      "sha": "0c1d4c76cf6b2aace8bbef745d375c2cc176d99f",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 17,
+      "fixedLater": true,
+      "fixer": "80a9837904c346f264b57dbfd22822a46cc24b08"
+    },
+    {
+      "repo": "hono",
+      "sha": "3aa2f9ae0957b4466a6d84978aba36f1e5677f25",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": true,
+      "fixer": "0c0bf8d789949d69d4e5bea244c468d2c7d9986b"
+    },
+    {
+      "repo": "hono",
+      "sha": "cea7b7b993af682fbf10bb29937d028a55b8ab7e",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "2cf60046d730df9fd0aba85178f3ecfe8212d990",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 52,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "cf9a78db4d0a19b117aee399cbe9d3a6d9bfd817",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "edbf6eea8e6c26a3937518d4ed91d8666edeec37",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "12c511745b3f1e7a3f863a23ce5f921c7fa805d1",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 21,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "b6e5a97cd44b3572320b2f14763ff83ff826aeb8",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 2,
+      "lines": 41,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "2a9cd953b6e94ecef45894654ec5e765e1e9e411",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "a5be555b3163236909f5699f783bbd03e28ea226",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "61498bb163b73c5cc3a624e84f6fae3c9d8aacd7",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 1,
+      "fixedLater": true,
+      "fixer": "b1df30439afcaac8205790ecad272f49caf0fa7e"
+    },
+    {
+      "repo": "hono",
+      "sha": "d130f76cb105bb57c48ac487943116ae7a32c74e",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": true,
+      "fixer": "e4602ad11a2879eeb4f06d5114d21e0565c114a9"
+    },
+    {
+      "repo": "hono",
+      "sha": "5d4e6aa897f0d41f4ccc21519d4461bbd26b8a24",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 33,
+      "fixedLater": true,
+      "fixer": "eb9c112614230d6e29e06e444eb26fcc7592eb7d"
+    },
+    {
+      "repo": "hono",
+      "sha": "190f6e28e2ca85ce3d1f2f54db1310f5f3eab134",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 3,
+      "lines": 67,
+      "fixedLater": true,
+      "fixer": "e4602ad11a2879eeb4f06d5114d21e0565c114a9"
+    },
+    {
+      "repo": "hono",
+      "sha": "cc0aa7ae327ed84cc391d29086dec2a3e44e7a1f",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 44,
+      "fixedLater": true,
+      "fixer": "e4602ad11a2879eeb4f06d5114d21e0565c114a9"
+    },
+    {
+      "repo": "hono",
+      "sha": "ef2a4b8d77711c9308a6ddca9e35d4ff321f97fe",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "489af0b0825fa85e8b15f4659204bf622e0573b9",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "27daf5006d34133be226aea7521b6382e312f8bc",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 17,
+      "fixedLater": true,
+      "fixer": "489af0b0825fa85e8b15f4659204bf622e0573b9"
+    },
+    {
+      "repo": "hono",
+      "sha": "b96b99fcd966e9f4379cee45492d23f0c19e1bc0",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 56,
+      "fixedLater": true,
+      "fixer": "489af0b0825fa85e8b15f4659204bf622e0573b9"
+    },
+    {
+      "repo": "hono",
+      "sha": "41ee1bba727fff0d8e096e8c5f602b13e64af1c0",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 72,
+      "fixedLater": true,
+      "fixer": "5d4e6aa897f0d41f4ccc21519d4461bbd26b8a24"
+    },
+    {
+      "repo": "hono",
+      "sha": "d8ea652ab9fbe42e482bbcfb3764b378116b74b2",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "bde9a03d538a96e7438a7f679fa3c85c24433c34",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 75,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "37c3809c6cd40eb8df1675b827cc8818f52814ea",
+      "level": "medium",
+      "points": 5,
+      "withoutFixHistory": 2,
+      "lines": 78,
+      "fixedLater": true,
+      "fixer": "489af0b0825fa85e8b15f4659204bf622e0573b9"
+    },
+    {
+      "repo": "hono",
+      "sha": "6efc564af9bb65bf2003c07707663555157600bc",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 3,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "ee52b250fcdc6822b8235ae1224e97b7282a534d",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 58,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "d2e7440d85dec3385c32e10402e9d73b6a0bbc7e",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 11,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "489afe6b792e4ab052b503aaa1faae46e2c53112",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 8,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "f8c5a794b03fcb576c22c6710f2bfc02d8496c2f",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 15,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "c059695c10e89cf5891d093f407ee9fc5ed123fd",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 4,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "b6f4bcdc2e991652cda78cb52626cb5c39406a82",
+      "level": "high",
+      "points": 11,
+      "withoutFixHistory": 9,
+      "lines": 726,
+      "fixedLater": true,
+      "fixer": "37c3809c6cd40eb8df1675b827cc8818f52814ea"
+    },
+    {
+      "repo": "hono",
+      "sha": "7d6d04ea4b0d0ecbe4240fad5ad5878925c5814a",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 11,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "342ff3b52dda2d655aa5c5b649557e9d6f247909",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "8fe7fee51631491a6d3985eb073e1b20e8a77164",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 11,
+      "fixedLater": true,
+      "fixer": "37c3809c6cd40eb8df1675b827cc8818f52814ea"
+    },
+    {
+      "repo": "hono",
+      "sha": "a5f395812e7b5a355e42489cd7e8869ed7f3bb77",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 6,
+      "fixedLater": true,
+      "fixer": "bde9a03d538a96e7438a7f679fa3c85c24433c34"
+    },
+    {
+      "repo": "hono",
+      "sha": "96d2a89c57a20b4c3ef5acbe16c880c71c0df60a",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 1,
+      "lines": 70,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "279184b185eedc6cc8fa7bc95335a4dae61df8e7",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "cea3fb09a1d6a6659142555b123cdf80c340f39d",
+      "level": "medium",
+      "points": 4,
+      "withoutFixHistory": 1,
+      "lines": 147,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "df851842a446549a6beb7f35db95cfac9a730cf6",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 13,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "46ec3001265400fe196fe52867994bb5d253b3ca",
+      "level": "high",
+      "points": 7,
+      "withoutFixHistory": 5,
+      "lines": 189,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "c44c5c22e542ab832ce382b6af22579a12fa2000",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 10,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "fa8eef707990e80a593fa32c2f67713a2ecd2e9b",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 7,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "b7117c46835d51be1d4a64272441a5b0128e20c5",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 1,
+      "lines": 197,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "16b21fb07df049418676304ecc9b5f09ded4a7b9",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 1,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "95ae4d372119cddba32e4935d2bbc6f4e2768dab",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 70,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "d9b8b4b73b4f997994f2764013207365fe711282",
+      "level": "medium",
+      "points": 1,
+      "withoutFixHistory": 0,
+      "lines": 22,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "52161170e83298fc3d13312bfceba3992916bfa2",
+      "level": "medium",
+      "points": 0,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "253ec2857a083595e52a446694923645084e9ecd",
+      "level": "medium",
+      "points": 3,
+      "withoutFixHistory": 0,
+      "lines": 2,
+      "fixedLater": false
+    },
+    {
+      "repo": "hono",
+      "sha": "45ba3bf9e3dff8e4bd85d6b47d4b71c8d6c66bef",
+      "level": "medium",
+      "points": 2,
+      "withoutFixHistory": 2,
+      "lines": 56,
+      "fixedLater": false
+    }
+  ]
+}
