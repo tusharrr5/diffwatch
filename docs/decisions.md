@@ -700,3 +700,19 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Not deployed:** publishing the site is a public step that needs Tushar's go-ahead. `site/dist/` is git-ignored.
 - **No testimonials, logos or claims** beyond the linked results. The page shows the held-out set that did not hold up next to the one that did.
 - **Revisit if:** the gallery should show newer builds. Then re-record with `node site/record.mjs`, which rewrites `build`, and keep the rule.
+
+### 78. AI explanations: opt-in, facts only, public repositories only, every sentence checked
+
+- **Decision:** `src/explain/grounded.ts` lets a language model reword findings, and nothing else.
+  - **What it sends:** facts the deterministic engine already produced, for at most 20 breaking or possibly-breaking findings: id, kind, change details, before and after signature, counts of affected files, confirmed files and tests, and up to 3 example file names each. It never sends file contents.
+  - **Privacy guard:** nothing is sent unless the caller states the repository is public. `private` and `unknown` throw `NotSent` before the provider is called, so a wiring mistake in a caller can't leak a private repository. The CLI can't know visibility; the Action and App read it from GitHub.
+  - **What the model must answer:** JSON `{explanations: [{findingId, text}]}`.
+  - **The grounding check drops** any item that names an unknown finding, repeats a finding, or is over 600 characters. It also drops any item with a code span, path or number not in that finding's facts, or one that calls a change safe, risk-free or guaranteed. Dropped items are counted in the output, never shown.
+  - **The section is labelled** "AI-written, opt-in" and says the findings are the source of truth. The findings themselves are never changed.
+- **Why:** CLAUDE.md allows an LLM only to reword deterministic findings, and the project rules forbid sending private repository data to an AI provider. A prompt alone can't guarantee either; the guard and the check do.
+- **Not done yet: the real provider.** Calling the Anthropic API needs the official SDK (`@anthropic-ai/sdk`), a new production dependency, which needs Tushar's approval. Once approved:
+  - add `src/explain/anthropic.ts` implementing `Provider` with `claude-opus-5-5` and structured outputs (`output_config.format` with `OUTPUT_SCHEMA`);
+  - wire it in the CLI as `--explain`, off by default and refused without `--repo-public`, and in the Action and App, only for public repositories and only with an input or setting that turns it on, plus a key the user supplies.
+
+  Running it costs money per call. Until then, `Provider` is tested with fakes only; no model was called.
+- **Revisit if:** the check drops most answers in practice (then loosen the number rule to allow small counts), or users of private repositories ask for it. In that case, offer only a self-hosted model and keep the default off.
