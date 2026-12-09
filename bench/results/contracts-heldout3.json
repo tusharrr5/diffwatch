@@ -1,0 +1,3986 @@
+{
+  "set": "heldout3",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/q3b-dw/dist/cli.js",
+  "perRepo": 10,
+  "repos": [
+    {
+      "name": "gcanti/io-ts",
+      "tip": "864a3a2f03c5d7b974afeb1da0faf46c21758779",
+      "candidates": 60,
+      "cases": [
+        {
+          "file": "scripts/run.ts",
+          "name": "run",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "scripts/run.ts",
+          "name": "run",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "scripts/run.ts",
+          "name": "run",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "scripts/run.ts",
+          "name": "run",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "scripts/run.ts",
+          "name": "run",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "fromPartial",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "fromPartial",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "fromPartial",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "fromPartial",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "fromPartial",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "sum",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "sum",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "sum",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "sum",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Codec.ts",
+          "name": "sum",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Encoder.ts",
+          "name": "record",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Encoder.ts",
+          "name": "record",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Encoder.ts",
+          "name": "record",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Encoder.ts",
+          "name": "record",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Encoder.ts",
+          "name": "record",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Eq.ts",
+          "name": "partial",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Eq.ts",
+          "name": "partial",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Eq.ts",
+          "name": "partial",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Eq.ts",
+          "name": "partial",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Eq.ts",
+          "name": "partial",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "mapLeftWithInput",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "mapLeftWithInput",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "mapLeftWithInput",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "mapLeftWithInput",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "mapLeftWithInput",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "fromArray",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "fromArray",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "fromArray",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "fromArray",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "fromArray",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "lazy",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "lazy",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "lazy",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "lazy",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/Kleisli.ts",
+          "name": "lazy",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/PathReporter.ts",
+          "name": "success",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/PathReporter.ts",
+          "name": "success",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/PathReporter.ts",
+          "name": "success",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/PathReporter.ts",
+          "name": "success",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/PathReporter.ts",
+          "name": "success",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/index.ts",
+          "name": "mergeAll",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/index.ts",
+          "name": "mergeAll",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/index.ts",
+          "name": "mergeAll",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/index.ts",
+          "name": "mergeAll",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/index.ts",
+          "name": "mergeAll",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "name": "ianstormtaylor/slate",
+      "tip": "583dac0a8a61f45a54aa705ca89524bcb3858644",
+      "candidates": 36,
+      "cases": [
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "verifyDiffState",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "verifyDiffState",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "verifyDiffState",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "verifyDiffState",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "verifyDiffState",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "targetRange",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "targetRange",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "targetRange",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "targetRange",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "targetRange",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "transformPendingPoint",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "transformPendingPoint",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "transformPendingPoint",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "transformPendingPoint",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-dom/src/utils/diff-text.ts",
+          "name": "transformPendingPoint",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createAnchor",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createAnchor",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createAnchor",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createAnchor",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createAnchor",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createFocus",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createFocus",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createFocus",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createFocus",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createFocus",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createSelection",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createSelection",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createSelection",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createSelection",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/creators.ts",
+          "name": "createSelection",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "getAnchors",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "getAnchors",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "getAnchors",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "getAnchors",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "getAnchors",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "addPointToken",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "addPointToken",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "addPointToken",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "addPointToken",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-hyperscript/src/tokens.ts",
+          "name": "addPointToken",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-generic-selector.tsx",
+          "name": "useGenericSelector",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-generic-selector.tsx",
+          "name": "useGenericSelector",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-generic-selector.tsx",
+          "name": "useGenericSelector",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-generic-selector.tsx",
+          "name": "useGenericSelector",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-generic-selector.tsx",
+          "name": "useGenericSelector",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-slate-selector.tsx",
+          "name": "useSelectorContext",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-slate-selector.tsx",
+          "name": "useSelectorContext",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-slate-selector.tsx",
+          "name": "useSelectorContext",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-slate-selector.tsx",
+          "name": "useSelectorContext",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": true,
+          "correct": true
+        },
+        {
+          "file": "packages/slate-react/src/hooks/use-slate-selector.tsx",
+          "name": "useSelectorContext",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": true,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "name": "TanStack/router",
+      "tip": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
+      "candidates": 1793,
+      "cases": [
+        {
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/src/router.tsx",
+          "name": "getRouter",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/src/router.tsx",
+          "name": "getRouter",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/src/router.tsx",
+          "name": "getRouter",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/src/router.tsx",
+          "name": "getRouter",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/src/router.tsx",
+          "name": "getRouter",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/client-nav/scenarios/nested-params/solid/src/main.tsx",
+          "name": "createTestRouter",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/client-nav/scenarios/nested-params/solid/src/main.tsx",
+          "name": "createTestRouter",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/client-nav/scenarios/nested-params/solid/src/main.tsx",
+          "name": "createTestRouter",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/client-nav/scenarios/nested-params/solid/src/main.tsx",
+          "name": "createTestRouter",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/client-nav/scenarios/nested-params/solid/src/main.tsx",
+          "name": "createTestRouter",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/ssr/scenarios/before-load/react/src/router.tsx",
+          "name": "getRouter",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/ssr/scenarios/before-load/react/src/router.tsx",
+          "name": "getRouter",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/ssr/scenarios/before-load/react/src/router.tsx",
+          "name": "getRouter",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/ssr/scenarios/before-load/react/src/router.tsx",
+          "name": "getRouter",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "benchmarks/ssr/scenarios/before-load/react/src/router.tsx",
+          "name": "getRouter",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/react-start/hmr/src/components/AliasedRouteImportChildPanel.tsx",
+          "name": "AliasedRouteImportChildPanel",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/react-start/hmr/src/components/AliasedRouteImportChildPanel.tsx",
+          "name": "AliasedRouteImportChildPanel",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/react-start/hmr/src/components/AliasedRouteImportChildPanel.tsx",
+          "name": "AliasedRouteImportChildPanel",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/react-start/hmr/src/components/AliasedRouteImportChildPanel.tsx",
+          "name": "AliasedRouteImportChildPanel",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/react-start/hmr/src/components/AliasedRouteImportChildPanel.tsx",
+          "name": "AliasedRouteImportChildPanel",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/solid-start/scroll-restoration/src/routes/-components/scroll-block.tsx",
+          "name": "ScrollBlock",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/solid-start/scroll-restoration/src/routes/-components/scroll-block.tsx",
+          "name": "ScrollBlock",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/solid-start/scroll-restoration/src/routes/-components/scroll-block.tsx",
+          "name": "ScrollBlock",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/solid-start/scroll-restoration/src/routes/-components/scroll-block.tsx",
+          "name": "ScrollBlock",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "e2e/solid-start/scroll-restoration/src/routes/-components/scroll-block.tsx",
+          "name": "ScrollBlock",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/router-monorepo-simple/packages/post-feature/src/PostError.tsx",
+          "name": "PostErrorComponent",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/router-monorepo-simple/packages/post-feature/src/PostError.tsx",
+          "name": "PostErrorComponent",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/router-monorepo-simple/packages/post-feature/src/PostError.tsx",
+          "name": "PostErrorComponent",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/router-monorepo-simple/packages/post-feature/src/PostError.tsx",
+          "name": "PostErrorComponent",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/router-monorepo-simple/packages/post-feature/src/PostError.tsx",
+          "name": "PostErrorComponent",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/kitchen-sink-solid-query/src/utils.tsx",
+          "name": "actionDelayFn",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/kitchen-sink-solid-query/src/utils.tsx",
+          "name": "actionDelayFn",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/kitchen-sink-solid-query/src/utils.tsx",
+          "name": "actionDelayFn",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/kitchen-sink-solid-query/src/utils.tsx",
+          "name": "actionDelayFn",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/kitchen-sink-solid-query/src/utils.tsx",
+          "name": "actionDelayFn",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-core/benchmarks/ssr-streaming/worker.ts",
+          "name": "runProbe",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-core/benchmarks/ssr-streaming/worker.ts",
+          "name": "runProbe",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-core/benchmarks/ssr-streaming/worker.ts",
+          "name": "runProbe",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-core/benchmarks/ssr-streaming/worker.ts",
+          "name": "runProbe",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-core/benchmarks/ssr-streaming/worker.ts",
+          "name": "runProbe",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-utils/src/compiler-helpers.ts",
+          "name": "collectModuleLevelRefsFromNode",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-utils/src/compiler-helpers.ts",
+          "name": "collectModuleLevelRefsFromNode",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-utils/src/compiler-helpers.ts",
+          "name": "collectModuleLevelRefsFromNode",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-utils/src/compiler-helpers.ts",
+          "name": "collectModuleLevelRefsFromNode",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/router-utils/src/compiler-helpers.ts",
+          "name": "collectModuleLevelRefsFromNode",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/start-plugin-core/src/rsbuild/planning.ts",
+          "name": "createRsbuildResolvedEntryAliases",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/start-plugin-core/src/rsbuild/planning.ts",
+          "name": "createRsbuildResolvedEntryAliases",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/start-plugin-core/src/rsbuild/planning.ts",
+          "name": "createRsbuildResolvedEntryAliases",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/start-plugin-core/src/rsbuild/planning.ts",
+          "name": "createRsbuildResolvedEntryAliases",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/start-plugin-core/src/rsbuild/planning.ts",
+          "name": "createRsbuildResolvedEntryAliases",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "name": "TanStack/table",
+      "tip": "6d48b56fa6391526b9e38214e13b46e90d5e9501",
+      "candidates": 1049,
+      "cases": [
+        {
+          "file": "examples/alpine/aggregation/src/makeData.ts",
+          "name": "makeData",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/alpine/aggregation/src/makeData.ts",
+          "name": "makeData",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/alpine/aggregation/src/makeData.ts",
+          "name": "makeData",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/alpine/aggregation/src/makeData.ts",
+          "name": "makeData",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/alpine/aggregation/src/makeData.ts",
+          "name": "makeData",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/lit/realtime-trading/src/table/table-config/trading-columns.ts",
+          "name": "createTradingColumns",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/lit/realtime-trading/src/table/table-config/trading-columns.ts",
+          "name": "createTradingColumns",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/lit/realtime-trading/src/table/table-config/trading-columns.ts",
+          "name": "createTradingColumns",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/lit/realtime-trading/src/table/table-config/trading-columns.ts",
+          "name": "createTradingColumns",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/lit/realtime-trading/src/table/table-config/trading-columns.ts",
+          "name": "createTradingColumns",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/composable-tables/src/makeData.ts",
+          "name": "makeProductData",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/composable-tables/src/makeData.ts",
+          "name": "makeProductData",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/composable-tables/src/makeData.ts",
+          "name": "makeProductData",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/composable-tables/src/makeData.ts",
+          "name": "makeProductData",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/composable-tables/src/makeData.ts",
+          "name": "makeProductData",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/kitchen-sink-material-ui/src/lib/data-table.ts",
+          "name": "getFilterOperators",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/kitchen-sink-material-ui/src/lib/data-table.ts",
+          "name": "getFilterOperators",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/kitchen-sink-material-ui/src/lib/data-table.ts",
+          "name": "getFilterOperators",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/kitchen-sink-material-ui/src/lib/data-table.ts",
+          "name": "getFilterOperators",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/kitchen-sink-material-ui/src/lib/data-table.ts",
+          "name": "getFilterOperators",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/realtime-trading/src/table/table-interactions.ts",
+          "name": "sortIndicator",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/realtime-trading/src/table/table-interactions.ts",
+          "name": "sortIndicator",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/realtime-trading/src/table/table-interactions.ts",
+          "name": "sortIndicator",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/realtime-trading/src/table/table-interactions.ts",
+          "name": "sortIndicator",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/react/realtime-trading/src/table/table-interactions.ts",
+          "name": "sortIndicator",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/realtime-trading/src/table/trading-grid-props.ts",
+          "name": "createTradingTableElementProps",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/realtime-trading/src/table/trading-grid-props.ts",
+          "name": "createTradingTableElementProps",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/realtime-trading/src/table/trading-grid-props.ts",
+          "name": "createTradingTableElementProps",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/realtime-trading/src/table/trading-grid-props.ts",
+          "name": "createTradingTableElementProps",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/solid/realtime-trading/src/table/trading-grid-props.ts",
+          "name": "createTradingTableElementProps",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/vue/cell-spanning/src/makeData.ts",
+          "name": "makeSummaryData",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/vue/cell-spanning/src/makeData.ts",
+          "name": "makeSummaryData",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/vue/cell-spanning/src/makeData.ts",
+          "name": "makeSummaryData",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/vue/cell-spanning/src/makeData.ts",
+          "name": "makeSummaryData",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "examples/vue/cell-spanning/src/makeData.ts",
+          "name": "makeSummaryData",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/core/columns/coreColumnsFeature.utils.ts",
+          "name": "table_getDefaultColumnDef",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/core/columns/coreColumnsFeature.utils.ts",
+          "name": "table_getDefaultColumnDef",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/core/columns/coreColumnsFeature.utils.ts",
+          "name": "table_getDefaultColumnDef",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/core/columns/coreColumnsFeature.utils.ts",
+          "name": "table_getDefaultColumnDef",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/core/columns/coreColumnsFeature.utils.ts",
+          "name": "table_getDefaultColumnDef",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts",
+          "name": "column_getFilterIndex",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts",
+          "name": "column_getFilterIndex",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts",
+          "name": "column_getFilterIndex",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts",
+          "name": "column_getFilterIndex",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts",
+          "name": "column_getFilterIndex",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts",
+          "name": "row_getToggleExpandedHandler",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts",
+          "name": "row_getToggleExpandedHandler",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts",
+          "name": "row_getToggleExpandedHandler",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts",
+          "name": "row_getToggleExpandedHandler",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts",
+          "name": "row_getToggleExpandedHandler",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "name": "graphql/graphql-js",
+      "tip": "0631765ab6467d94c268fec269f5d304a6696dd6",
+      "candidates": 268,
+      "cases": [
+        {
+          "file": "resources/benchmark/args.ts",
+          "name": "getArguments",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/benchmark/args.ts",
+          "name": "getArguments",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/benchmark/args.ts",
+          "name": "getArguments",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/benchmark/args.ts",
+          "name": "getArguments",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/benchmark/args.ts",
+          "name": "getArguments",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/utils.ts",
+          "name": "buildESMDevModeStub",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/utils.ts",
+          "name": "buildESMDevModeStub",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/utils.ts",
+          "name": "buildESMDevModeStub",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/utils.ts",
+          "name": "buildESMDevModeStub",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "resources/utils.ts",
+          "name": "buildESMDevModeStub",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/execution/collectFields.ts",
+          "name": "collectSubfields",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/execution/collectFields.ts",
+          "name": "collectSubfields",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/execution/collectFields.ts",
+          "name": "collectSubfields",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/execution/collectFields.ts",
+          "name": "collectSubfields",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/execution/collectFields.ts",
+          "name": "collectSubfields",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/capitalize.ts",
+          "name": "capitalize",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/capitalize.ts",
+          "name": "capitalize",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/capitalize.ts",
+          "name": "capitalize",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/capitalize.ts",
+          "name": "capitalize",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/capitalize.ts",
+          "name": "capitalize",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/toError.ts",
+          "name": "toError",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/toError.ts",
+          "name": "toError",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/toError.ts",
+          "name": "toError",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/toError.ts",
+          "name": "toError",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/jsutils/toError.ts",
+          "name": "toError",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/language/predicates.ts",
+          "name": "isTypeSystemExtensionNode",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/language/predicates.ts",
+          "name": "isTypeSystemExtensionNode",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/language/predicates.ts",
+          "name": "isTypeSystemExtensionNode",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/language/predicates.ts",
+          "name": "isTypeSystemExtensionNode",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/language/predicates.ts",
+          "name": "isTypeSystemExtensionNode",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "isEnumType",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "isEnumType",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "isEnumType",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "isEnumType",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "isEnumType",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "resolveReadonlyArrayThunk",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "resolveReadonlyArrayThunk",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "resolveReadonlyArrayThunk",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "resolveReadonlyArrayThunk",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/type/definition.ts",
+          "name": "resolveReadonlyArrayThunk",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/utilities/printSchema.ts",
+          "name": "printType",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/utilities/printSchema.ts",
+          "name": "printType",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/utilities/printSchema.ts",
+          "name": "printType",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/utilities/printSchema.ts",
+          "name": "printType",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/utilities/printSchema.ts",
+          "name": "printType",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/validation/rules/MaxIntrospectionDepthRule.ts",
+          "name": "MaxIntrospectionDepthRule",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/validation/rules/MaxIntrospectionDepthRule.ts",
+          "name": "MaxIntrospectionDepthRule",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/validation/rules/MaxIntrospectionDepthRule.ts",
+          "name": "MaxIntrospectionDepthRule",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/validation/rules/MaxIntrospectionDepthRule.ts",
+          "name": "MaxIntrospectionDepthRule",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "src/validation/rules/MaxIntrospectionDepthRule.ts",
+          "name": "MaxIntrospectionDepthRule",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "name": "vuejs/pinia",
+      "tip": "990d5a173887c8c4da8317142a47dcda1e502038",
+      "candidates": 27,
+      "cases": [
+        {
+          "file": "packages/nuxt/src/auto-hmr-plugin.ts",
+          "name": "autoRegisterHMRPlugin",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/nuxt/src/auto-hmr-plugin.ts",
+          "name": "autoRegisterHMRPlugin",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/nuxt/src/auto-hmr-plugin.ts",
+          "name": "autoRegisterHMRPlugin",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/nuxt/src/auto-hmr-plugin.ts",
+          "name": "autoRegisterHMRPlugin",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/nuxt/src/auto-hmr-plugin.ts",
+          "name": "autoRegisterHMRPlugin",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/createPinia.ts",
+          "name": "createPinia",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/createPinia.ts",
+          "name": "createPinia",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/createPinia.ts",
+          "name": "createPinia",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/createPinia.ts",
+          "name": "createPinia",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/createPinia.ts",
+          "name": "createPinia",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "checkClipboardAccess",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "checkClipboardAccess",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "checkClipboardAccess",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "checkClipboardAccess",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "checkClipboardAccess",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalPasteState",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalPasteState",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalPasteState",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalPasteState",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalPasteState",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalOpenStateFile",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalOpenStateFile",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalOpenStateFile",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalOpenStateFile",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/actions.ts",
+          "name": "actionGlobalOpenStateFile",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatStoreForInspectorTree",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatStoreForInspectorTree",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatStoreForInspectorTree",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatStoreForInspectorTree",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatStoreForInspectorTree",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatEventData",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatEventData",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatEventData",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatEventData",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/formatting.ts",
+          "name": "formatEventData",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/plugin.ts",
+          "name": "registerPiniaDevtools",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/plugin.ts",
+          "name": "registerPiniaDevtools",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/plugin.ts",
+          "name": "registerPiniaDevtools",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/plugin.ts",
+          "name": "registerPiniaDevtools",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/plugin.ts",
+          "name": "registerPiniaDevtools",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/utils.ts",
+          "name": "isPinia",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/utils.ts",
+          "name": "isPinia",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/utils.ts",
+          "name": "isPinia",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/utils.ts",
+          "name": "isPinia",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/devtools/utils.ts",
+          "name": "isPinia",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/hmr.ts",
+          "name": "patchObject",
+          "edit": "add-required-param",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "param-added-required"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/hmr.ts",
+          "name": "patchObject",
+          "edit": "add-optional-param",
+          "expect": "non-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "param-added-optional"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/hmr.ts",
+          "name": "patchObject",
+          "edit": "remove-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-removed"
+          ],
+          "status": "removed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/hmr.ts",
+          "name": "patchObject",
+          "edit": "rename-export",
+          "expect": "breaking",
+          "severity": "breaking",
+          "rules": [
+            "export-renamed"
+          ],
+          "status": "renamed",
+          "incomplete": false,
+          "correct": true
+        },
+        {
+          "file": "packages/pinia/src/hmr.ts",
+          "name": "patchObject",
+          "edit": "body-only",
+          "expect": "not-breaking",
+          "severity": "non-breaking",
+          "rules": [
+            "body-only"
+          ],
+          "status": "modified",
+          "incomplete": false,
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "byEdit": {
+    "add-required-param": {
+      "cases": 60,
+      "correct": 60,
+      "got": {
+        "breaking": 60
+      }
+    },
+    "add-optional-param": {
+      "cases": 60,
+      "correct": 60,
+      "got": {
+        "non-breaking": 60
+      }
+    },
+    "remove-export": {
+      "cases": 60,
+      "correct": 60,
+      "got": {
+        "breaking": 60
+      }
+    },
+    "rename-export": {
+      "cases": 60,
+      "correct": 60,
+      "got": {
+        "breaking": 60
+      }
+    },
+    "body-only": {
+      "cases": 60,
+      "correct": 60,
+      "got": {
+        "non-breaking": 60
+      }
+    }
+  }
+}

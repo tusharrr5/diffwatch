@@ -237,6 +237,28 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 **Note:** the full run measured the code at `b527427`, before decisions #63 and #64 changed `consumers.ts` and `buildGraph.ts` slightly. The re-run measured the current code.
 
+## Q3b. Contract severity on injected edits (`heldout3` repos)
+
+- **Registration:** registered before any run (`fbb4a29`) and run with the build of `cf917ef`.
+- **Sample:** 6 repos × 10 real exported functions × 5 edits = **300 cases**. Each edit defines its own right answer.
+
+| Edit | Right answer | Correct | DiffWatch's rule |
+|---|---|---:|---|
+| append a required parameter | breaking | **60 / 60** | `param-added-required` |
+| append an optional parameter | non-breaking | **60 / 60** | `param-added-optional` |
+| remove the `export` keyword | breaking | **60 / 60** | `export-removed` |
+| rename the function | breaking | **60 / 60** | `export-renamed` |
+| add a statement to the body | not breaking | **60 / 60** | `body-only` |
+
+**300 of 300 correct, in every repo.**
+
+**What this does and does not show:**
+- **Simple edits only.** These are the simplest contract edits, on plain exported functions. A perfect score shows that the severity rules and the export bookkeeping (removed, renamed) work on real code in six unseen repos. It says nothing about changes to types, interfaces, classes, overloads or generics, which are harder. Those are covered only by Q3's 32 labeled PRs (one labeler; a second is on the human checklist).
+- **Sample makeup:** the registered sample takes any non-test file, so most of the router and table functions are in `benchmarks/`, `examples/` and `e2e/` folders, not the libraries' public code.
+- **Incomplete reports:** all 50 slate cases ran with an incomplete report, because of slate's vendored yarn file (see `heldout3`). The changed function was analysed in every case.
+
+Raw output: `bench/results/contracts-heldout3.json` (every case, with the severity and rules DiffWatch gave).
+
 ## Q6. Review-risk heuristic on repository history
 
 - **Registration:** registered before any run (`4d8cbb1`), with the heuristic frozen at that commit (decision #76).

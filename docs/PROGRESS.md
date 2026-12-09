@@ -2,7 +2,7 @@
 
 Status of each task in [COMPLETION_PLAN.md](COMPLETION_PLAN.md). Statuses: `pending`, `in progress`, `verified` (checked by tests or by hand, with the evidence below), `blocked` (needs Tushar; the reason is given).
 
-A new session should read this file first, then the plan. Commits up to `f000afb` are pushed (2026-12-08); later commits are local until pushed.
+A new session should read this file first, then the plan. See "Resume here" for what is pushed.
 
 ## Baseline
 
@@ -45,27 +45,49 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 
 | Task | Status | Evidence |
 |---|---|---|
-| Phase 3 benchmark | in progress | Methodology fixed before results (`b527427`); scripts frozen before the held-out run (`a1da832`). Held-out consumer tracing: precision 0.994, recall 0.986, on 30 commits and 232 findings, with 33% of claims not judgeable. madge and dependency-cruiser: about 0.08 / 0.39. Mutation score 75.6% overall; `paths.ts` raised from 44% to 94% and `polarity.ts` from 62% to 96% (strict 81%) by new tests. See docs/BENCHMARK_RESULTS.md. Bench tools isolated in `bench/tools` (decision #62) |
-| Fixes found by the benchmark | done | decision #63 (by-name reach beats a whole-module one; ky), decision #64 (`import()` types; xstate) |
-| Fresh held-out set (`heldout2`) | **done: does not hold up** | Registered `04cdb03`, eligibility `28e2668`. Micro P 0.675 [0.611, 0.770], R 0.952 [0.845, 0.986], coverage 96.8%; confirmed-only P 0.826. arktype is 94% of FPs (whole-module, re-exports in files with code). 7 real misses (fp-ts namespace initializers, cause unknown; mobx `import = require`). See docs/BENCHMARK_RESULTS.md |
-| Phase 3 open items | to do | namespace precision (zod: 469 FPs), a larger labeled contract set (Q3), surviving mutants in compare/signature/variance/buildGraph |
-| Phase 2b GitHub App (local, simulated) | to do | |
-| Phase 4 risk score | to do | |
-| Phase 5 website and gallery (not deployed) | to do | |
-| Phase 6 opt-in AI explanations | to do | |
-| Sandbox runs at a pinned SHA | verified (2026-12-08) | `main` pushed with Tushar's OK (`f000afb..2fa4936`); CI run 48105293126 green, with 398 tests on Node 20 and 24. Sandbox pinned to `2fa4936…`: the basic run, M2 and M3 pass; M4 private is partly verified. See docs/MANUAL_TESTS.md, "Results" |
-| Manual tests still open | blocked | M1 (needs a second GitHub account; a private-repo route is in docs/MANUAL_TESTS.md); M4 (a browser click). M3 with the stale run finishing last: **pass** on 2026-12-09 at `04cdb03` (runs 48177635766, 48177575666) |
-| Study exercises (release checkpoint) | Tushar's to do | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4 |
+| Phase 3 benchmark | **done (bounded)** | Methodology before results; three held-out rounds, all published. `heldout2`: **does not hold up** (P 0.675). Final `heldout3` (frozen `9040902`): **holds up** on P 0.978 [0.958, 0.989] and R 0.982 [0.964, 0.997], but only 37.6% of claims could be judged, and 3 of 6 repos are flagged. Hand checks: 26 real misses (alias exports, workspace subpaths), 0 wrong confirmed claims, 6 oracle errors. Q3b injected contract edits: 300 / 300 correct (simple function edits only). No further held-out round (registration) |
+| Fixes after `heldout2` | done | decisions #70–#73; re-scored as development data (`b9f1fb0`). All 7 named misses fixed |
+| Phase 3 audit items | done | vitest related and BugsJS are excluded with reasons (methodology); runtime and memory in A13 and Q5; test impact via the confirmed-tests variant. The final mutation run is under "Resume here" |
+| Phase 2b GitHub App (local) | **verified locally** | `a8f4535`, `d229d50`, `b32a530`, decision #75. 25 end-to-end and unit tests against a fake GitHub on Node 22.13+ (skipped on Node 20). Entry point smoke-tested as a process. Deployment files in `deploy/`, guide in `docs/APP.md`. **Not run against real GitHub; Docker image not built** |
+| Phase 4 risk | **done** | `4d8cbb1`, decision #76. Q6 registered first: AUC 0.783 [0.730, 0.832], +0.169 over size alone; bands coarse (83% medium) |
+| Phase 5 site and gallery | **built, not deployed** | `afb4fac`, decision #77. 5 gallery PRs picked by a rule fixed beforehand; every number links to its raw result (test). Community files and CHANGELOG |
+| Phase 6 AI explanations | **core done; provider blocked** | `6547fc6`, decision #78. Grounding check and privacy guard, tested with fakes. The Anthropic provider needs `@anthropic-ai/sdk`, a new production dependency, which needs Tushar's OK |
+| Security | **audited** | `docs/THREAT_MODEL.md`, `docs/SECURITY_AUDIT.md`: no open critical or high finding; 4 fixed, 2 accepted, 2 low open |
+| Sandbox runs at a pinned SHA | verified (2026-12-08) | basic run, M2 and M3 pass; M4 private partly verified. See docs/MANUAL_TESTS.md |
+| Study exercises (release checkpoint) | **Tushar's to do** | `docs/DEVELOPER_GUIDE.md` E1–E6, X1–X4. Gates any release |
+
+## Needs Tushar (one list)
+
+Nothing here can be done for you. Each line says why.
+
+1. **Study checkpoint** (CLAUDE.md): the core exercises, explained back and rewritten by you, then marked in this file by you. It gates every release, listing and go-live.
+2. **Approve or decline `@anthropic-ai/sdk`** as a production dependency, for the Phase 6 provider (decision #78). If you approve, say whether it may also run in the Action and App for public repositories, and who pays for the API key (each user supplies their own is the default).
+3. **Register the GitHub App** (docs/APP.md, "Register the App"): it creates an account resource and a private key. Then install it on the sandbox only.
+4. **Run Docker** (start Colima or Docker Desktop) so the image can be built and the container limits tested. Then pin the base image by digest.
+5. **Choose hosting** for the App, if you want it running: a paid service, your decision.
+6. **Enable private vulnerability reporting** on the repository (Settings → Security). SECURITY.md points to it; it is off now.
+7. **Manual tests M1 and M4** (docs/MANUAL_TESTS.md): a second GitHub account, and a browser click.
+8. **A second labeler for Q3** contract labels (agreement on a sample).
+9. **Publishing anything:** the site, a release (`v0.2.0` or a release candidate tag), an announcement. Each needs your explicit go-ahead after item 1.
 
 ## Resume here
 
-- **Branch:** `main`. `origin/main` is at `2fa4936`; local commits after it: `git log origin/main..main` (`3a26602`, `c7c0ac0`, and the 2026-12-09 commits).
-- **2026-12-09 work, in order:**
-  1. Namespace usage analysis (decision #65) and barrel detection (#66), committed in `c7c0ac0`. Dev set, same oracle, frozen-vs-new build: precision 0.352 -> 0.946, recall 0.974 unchanged.
-  2. Oracle fixes (methodology change 8): directory imports, workspace packages through TypeScript's own resolver, shadowing ambient declarations; an opt-in `preconstruct-dev` tier; coverage and bounds in every result. `bench/unjudged.mjs` uses the oracle's resolver.
-  3. Flaky tests: `retry: 0`, a JSON record per run (`test-results/`), CI artifact on failure, `scripts/repeat-tests.mjs` (decision #67). **10 repeated full runs on 2026-12-09, under load (a benchmark ran alongside): 0 failures, 28-30 s each.** Slowest test: the fixture-SHA build, 6.6-7.5 s against a 20 s timeout. The 2026-12-08 failure did not reproduce; a recurrence will now leave its names and messages.
-  4. M3 race review: the head is read right before the comment write; duplicate comments resolve to the oldest (decision #68).
-- **Next:** results doc update and commit; 10 repeated test runs; push and CI; M3 "older run finishes last" trial on sandbox PR #3 (a `[slow]` commit sleeps before DiffWatch); fresh held-out evaluation (criteria and freeze committed first); then Phases 2b, 4, 5, 6.
-- **Decided 2026-12-09:** Tushar approved decision #69 (confirmed namespace tests name the export), `e96ab9f`. Dev recall 0.790 -> 0.995. Next fixes to look at, measured on dev: the fp-ts `RM.elem` miss, `import x = require()` namespaces, re-exports in files with code.
-- **Benchmark commands:** `pnpm build && pnpm --dir bench/tools install --ignore-scripts`, then `node bench/consumers.mjs dev|heldout` (`ORACLE_TIER`, `DIFFWATCH_CLI`, `RESULT_SUFFIX` env vars) and `node bench/filelevel.mjs dev|heldout`. Mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
+- **Branch:** `main`. Pushed up to `f3d271d` (CI green on Node 20 and 24, run 48237689648). Later commits: `git log origin/main..main`.
+- **Done on 2026-12-09, after the push:**
+  - risk (#76) and Q6;
+  - heldout3 results and hand checks;
+  - the site (#77), community files, CHANGELOG;
+  - AI core (#78);
+  - security fixes and the audit;
+  - the App's Check Run ordering fix;
+  - architecture docs.
+- **Release candidate state:** a clean clone of `main` installs with `--frozen-lockfile --ignore-scripts`, typechecks, builds and passes the full suite. That check found the flaky ordering bug fixed in `b32a530`. No tag and no release were made: both wait for items 1 and 9 above.
+- **Benchmark commands:**
+  - setup: `pnpm build && pnpm --dir bench/tools install --ignore-scripts`;
+  - `node bench/consumers.mjs dev|heldout|heldout2|heldout3` (env vars `ORACLE_TIER`, `DIFFWATCH_CLI`, `RESULT_SUFFIX`);
+  - `node bench/filelevel.mjs <set>`;
+  - `node bench/contracts.mjs heldout3` (Q3b);
+  - `node bench/risk.mjs zod hono` (Q6);
+  - site: `node site/record.mjs`, then `node site/build.mjs`;
+  - mutation testing: `bench/tools/node_modules/.bin/stryker run bench/stryker.config.json` (about 35 min).
 - **Commands to resume:** `pnpm install && pnpm typecheck && pnpm build && pnpm test`, then read `docs/COMPLETION_PLAN.md` and this file.
