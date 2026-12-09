@@ -6,7 +6,9 @@ import { categorize, isTestFile } from './categorize.js';
 import { runGit } from './git.js';
 
 // --no-ext-diff and --no-textconv: never run a diff program named in git config, whatever .gitattributes says.
-const DIFF_FLAGS = ['--no-color', '--no-ext-diff', '--no-textconv', '-M'];
+// --text: a PR controls file bytes and .gitattributes. Without it, one NUL byte (or `*.ts -diff`) makes git
+// print "Binary files differ" with no hunks, and every change in the file would vanish from the report.
+const DIFF_FLAGS = ['--no-color', '--no-ext-diff', '--no-textconv', '--text', '-M'];
 
 export function diffCommits(
   repo: string,

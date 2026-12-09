@@ -87,3 +87,60 @@ describe('readAtRef', () => {
     expect(() => resolveCommit(repo, 'no-such-tag')).toThrow();
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Hostile repository content (final security review, H1, H3 and L2): a PR author controls file
+// bytes, file names and .gitattributes, and must not be able to hide a change or swap file contents.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync as writeFile } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
+
+function tempRepo(): { dir: string; commit: (files: Record<string, string>, message: string) => string } {
+  const dir = mkdtempSync(joinPath(tmpdir(), 'dw-hostile-'));
+  const git = (...args: string[]) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+  git('init', '-q');
+  return {
+    dir,
+    commit(files, message) {
+      for (const [path, text] of Object.entries(files)) writeFile(joinPath(dir, path), text);
+      git('add', '-A');
+      git('commit', '-q', '-m', message);
+      return git('rev-parse', 'HEAD').trim();
+    },
+  };
+}
+
+describe('hostile repository content', () => {
+  it('a NUL byte in a code file does not hide its changed lines (H1)', () => {
+    const repo = tempRepo();
+    const base = repo.commit({ 'a.ts': 'export function f(a: string) {}\n' }, 'base');
+    const head = repo.commit({ 'a.ts': '// \0\nexport function f(a: number) {}\n' }, 'head');
+    const [change] = diffCommits(repo.dir, base, head);
+    expect(change!.headRanges).toEqual([{ start: 1, end: 2 }]);
+    expect(change!.baseRanges).toEqual([{ start: 1, end: 1 }]);
+  });
+
+  it('a .gitattributes marking code as binary does not hide its changed lines (H1)', () => {
+    const repo = tempRepo();
+    const base = repo.commit({ 'a.ts': 'export function f(a: string) {}\n' }, 'base');
+    const head = repo.commit({ '.gitattributes': '*.ts -diff binary\n', 'a.ts': 'export function f(a: number) {}\n' }, 'head');
+    const change = diffCommits(repo.dir, base, head).find((c) => c.path === 'a.ts');
+    expect(change!.headRanges).toEqual([{ start: 1, end: 1 }]);
+  });
+
+  it('a file name with a newline does not shift other files\' contents (H3)', () => {
+    const repo = tempRepo();
+    const sha = repo.commit({ 'a\nb.ts': 'export const ab = 1;\n', 'y.ts': 'export const y = 2;\n', 'z.ts': 'export const z = 3;\n' }, 'one');
+    const files = readFiles(repo.dir, sha, ['a\nb.ts', 'y.ts', 'z.ts', 'missing.ts']);
+    expect(Object.fromEntries(files)).toEqual({ 'a\nb.ts': 'export const ab = 1;\n', 'y.ts': 'export const y = 2;\n', 'z.ts': 'export const z = 3;\n' });
+  });
+
+  it('a file named like a pathspec pattern matches only itself (L2)', () => {
+    const repo = tempRepo();
+    const base = repo.commit({ '[ab].ts': 'export const x = 1;\n', 'a.ts': 'export const a = 1;\n' }, 'base');
+    const head = repo.commit({ '[ab].ts': 'export const x = 2;\n', 'a.ts': '// a\n\n\nexport const a = 1;\n' }, 'head');
+    const change = diffCommits(repo.dir, base, head).find((c) => c.path === '[ab].ts');
+    expect(change!.headRanges).toEqual([{ start: 1, end: 1 }]);
+  });
+});

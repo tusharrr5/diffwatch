@@ -35,9 +35,9 @@ const step = (value: number, thresholds: number[]) => thresholds.filter((t) => v
 export type ChangeStats = { linesChanged: number; sourceFiles: string[] };
 export type FileHistory = { commits: number; fixCommits: number };
 
-/** Lines added plus deleted in changed source files, from `git diff --numstat` (binary files count 0). */
+/** Lines added plus deleted in changed source files, from `git diff --numstat --text` (a NUL byte can't zero a file's size). */
 export function changeStats(repo: string, report: Report): ChangeStats {
-  const out = runGit(repo, ['diff', '--numstat', '--no-renames', '-z', report.base.sha, report.head.sha]);
+  const out = runGit(repo, ['diff', '--numstat', '--text', '--no-ext-diff', '--no-textconv', '--no-renames', '-z', report.base.sha, report.head.sha]);
   let lines = 0;
   const sourceFiles: string[] = [];
   for (const record of out.split('\0').filter(Boolean)) {

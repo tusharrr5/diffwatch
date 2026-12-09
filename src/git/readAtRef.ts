@@ -45,28 +45,57 @@ export function listFilesWithSizes(repo: string, sha: string): { path: string; b
 }
 
 /**
+ * Blob id of every file at `sha`, from one `ls-tree -z` (paths may contain any byte but NUL).
+ * Cached for the last few commits: a commit's tree never changes, and one analysis reads it many times.
+ */
+const blobCache = new Map<string, Map<string, string>>();
+function blobIds(repo: string, sha: string): Map<string, string> {
+  const key = `${repo}\0${sha}`;
+  const cached = blobCache.get(key);
+  if (cached !== undefined) return cached;
+  const ids = new Map<string, string>();
+  for (const entry of runGit(repo, ['ls-tree', '-r', '-z', '--full-tree', sha]).split('\0')) {
+    if (entry === '') continue;
+    // "<mode> <type> <oid>\t<path>"; submodules ("commit") have no content here.
+    const tab = entry.indexOf('\t');
+    const [, type, oid] = entry.slice(0, tab).split(' ');
+    if (type === 'blob') ids.set(entry.slice(tab + 1), oid!);
+  }
+  if (blobCache.size >= 4) blobCache.delete(blobCache.keys().next().value!);
+  blobCache.set(key, ids);
+  return ids;
+}
+
+/**
  * Reads many files at `sha` with ONE git process (`cat-file --batch`) instead of one
  * `git show` per file, which would be far too slow for a repo with thousands of files.
  * Files that don't exist at `sha` are simply absent from the result.
+ *
+ * Files are requested by blob id, not as `sha:path`: the batch input is one request per line, and a
+ * PR can name a file with a newline in it, which would split one request in two and shift every later
+ * file's contents onto the wrong path. Each answer is checked against the id that was asked for.
  */
 export function readFiles(repo: string, sha: string, paths: string[]): Map<string, string> {
   const result = new Map<string, string>();
   if (paths.length === 0) return result;
+  const ids = blobIds(repo, sha);
+  const wanted = paths.flatMap((path) => {
+    const oid = ids.get(path);
+    return oid === undefined ? [] : [{ path, oid }];
+  });
+  if (wanted.length === 0) return result;
 
-  const input = paths.map((path) => `${sha}:${path}\n`).join('');
-  const output = runGitWithInput(repo, ['cat-file', '--batch'], input);
+  const output = runGitWithInput(repo, ['cat-file', '--batch'], wanted.map((w) => `${w.oid}\n`).join(''));
 
-  // Output, per request: "<oid> <type> <size>\n<content>\n"  or  "<name> missing\n".
+  // Output, per request: "<oid> <type> <size>\n<content>\n".
   let offset = 0;
-  for (const path of paths) {
+  for (const { path, oid } of wanted) {
     const headerEnd = output.indexOf(0x0a, offset);
-    const header = output.subarray(offset, headerEnd).toString('utf8');
+    const [gotOid, type, size] = output.subarray(offset, headerEnd).toString('utf8').split(' ');
+    if (gotOid !== oid || type !== 'blob') throw new Error(`git cat-file answered ${gotOid ?? '(nothing)'} ${type ?? ''} for ${oid}`);
     offset = headerEnd + 1;
-    if (header.endsWith(' missing')) continue;
-
-    const size = Number(header.split(' ')[2]);
-    result.set(path, output.subarray(offset, offset + size).toString('utf8'));
-    offset += size + 1; // skip the content and its trailing newline
+    result.set(path, output.subarray(offset, offset + Number(size)).toString('utf8'));
+    offset += Number(size) + 1; // skip the content and its trailing newline
   }
   return result;
 }

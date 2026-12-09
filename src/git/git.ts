@@ -7,7 +7,9 @@ import { execFileSync } from 'node:child_process';
 const MAX_OUTPUT_BYTES = 1024 * 1024 * 1024;
 
 // quotepath=off: print non-ASCII file names as-is instead of octal escapes.
-const BASE_ARGS = ['-c', 'core.quotepath=off'];
+// --literal-pathspecs: a file name after `--` means that file only, so a file named `[ab].ts` or `*`
+// (a PR chooses its file names) can't match other files.
+const BASE_ARGS = ['--literal-pathspecs', '-c', 'core.quotepath=off'];
 
 /** Runs `git -C <repo> ...args` and returns stdout as text. Throws (with git's message) on failure. */
 export function runGit(repo: string, args: string[]): string {
