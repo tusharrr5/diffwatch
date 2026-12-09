@@ -107,6 +107,8 @@ export function createWorker(deps: WorkerDeps) {
     }
   }
 
+  // Each path completes the Check Run before the job's final state is stored: if the process dies in
+  // between, the lease expires and the job is retried, instead of leaving a Check Run in progress forever.
   async function handleFailure(client: RestClient, job: Job, checkRunId: number | undefined, error: unknown): Promise<void> {
     const close = async (conclusion: string, title: string, summary: string) => {
       if (checkRunId === undefined) return;
@@ -118,15 +120,15 @@ export function createWorker(deps: WorkerDeps) {
     };
     if (error instanceof Cancelled) {
       const current = store.get(job.id)?.state;
-      store.finish(job.id, current === 'cancelled' ? 'cancelled' : 'superseded');
       if (store.isInstallationActive(job.installationId)) await close('cancelled', 'Not analyzed: superseded', 'A newer commit was pushed, or the pull request was closed, so this commit was not analyzed to the end.');
+      store.finish(job.id, current === 'cancelled' ? 'cancelled' : 'superseded');
       log.info('job.cancelled', { job: job.id });
       return;
     }
     if (error instanceof SnapshotError) {
       // Not retried: the same PR would fail the same way. Neutral, with the reason.
-      store.finish(job.id, 'failed', `${error.reason}: ${error.message}`);
       await close('neutral', 'Not analyzed', `DiffWatch could not read this pull request through the GitHub API: ${error.message}. Nothing was concluded about what it breaks.`);
+      store.finish(job.id, 'failed', `${error.reason}: ${error.message}`);
       log.warn('job.snapshot-refused', { job: job.id, reason: error.reason, error });
       return;
     }
@@ -137,8 +139,8 @@ export function createWorker(deps: WorkerDeps) {
       log.warn('job.retry', { job: job.id, attempt: job.attempts, retryAt: new Date(at).toISOString(), error });
       return;
     }
-    store.finish(job.id, 'failed', describe(error));
     await close('neutral', 'Not analyzed', `DiffWatch failed on this pull request (${describe(error)}). Nothing was concluded about what it breaks. Re-run the check to try again.`);
+    store.finish(job.id, 'failed', describe(error));
     log.error('job.failed', { job: job.id, attempts: job.attempts, error });
   }
 
