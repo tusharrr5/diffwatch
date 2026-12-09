@@ -7,7 +7,7 @@ Four ways to use it. All of them read files from git and never run the analyzed 
 | CLI | Node 20+, pnpm, git | released (`v0.1.1`); not on npm |
 | GitHub Action | a workflow file | released (`v0.1.1`, `@v0`) |
 | GitHub App | Node 22.13+ or Docker, a registered App, a public HTTPS host | self-hosted; tested locally against a simulated GitHub only |
-| Website | Node 20+, Python 3 for the preview server | published at https://diffwatch.tusharbhojwani.tech |
+| Website | Node 20+, Python 3 for the preview server | published at https://tusharrr5.github.io/diffwatch/ |
 
 ## CLI
 

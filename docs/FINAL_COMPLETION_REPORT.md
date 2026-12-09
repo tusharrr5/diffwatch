@@ -33,7 +33,7 @@ There are no readiness percentages: a state plus its evidence says more than a n
 | Benchmark (Phase 3) | **verified**, with stated limits | [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md) |
 | Mutation testing | **verified**: strict 77.9% | Q4, `bench/results/mutation/mutation-final.json` |
 | Risk heuristic (Phase 4) | **verified**, as a ranking | Q6 (decision #76) |
-| Website (Phase 5) | **published** with GitHub Pages at https://diffwatch.tusharbhojwani.tech; the domain answers once its DNS record exists (checklist step 10) | reproducible; 69 internal links; CSP on 6 pages, no scripts; phone and desktop, dark and light, keyboard |
+| Website (Phase 5) | **published** with GitHub Pages at https://tusharrr5.github.io/diffwatch/; the custom domain `diffwatch.tusharbhojwani.tech` waits for its DNS record (checklist step 10) | reproducible; 69 internal links; CSP on 6 pages, no scripts; phone and desktop, dark and light, keyboard |
 | AI explanations (Phase 6) | **verified locally** with a mocked API; live use **optional** (costs credits) | decision #78 |
 | Security review | **verified**: H1–H3 and M1–M4 fixed, each with a test written first; the rest fixed or accepted with reasons | [SECURITY_REVIEW_FINAL.md](SECURITY_REVIEW_FINAL.md) |
 | Release checklist | **done** | 14 steps; step 5 done locally |
