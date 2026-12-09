@@ -233,6 +233,24 @@ export function openStore(file: string, now: () => number = Date.now) {
       });
     },
 
+    /**
+     * At startup. One App process owns the database (docs/DEPLOYMENT.md, "Scaling limits"), so a job
+     * still marked running was left by a process that died: no live worker holds it, whatever its
+     * lease says. Waiting for the lease would block its installation (claim allows `perInstallation`
+     * running jobs), and nothing would recover it later. Orphans go back to the queue, or fail once
+     * out of attempts; failed ones are returned so their Check Runs can be closed.
+     */
+    recoverOrphans(maxAttempts: number): { requeued: number; failed: Job[] } {
+      return transaction(() => {
+        const at = now();
+        const out = db.prepare(`SELECT id FROM jobs WHERE state = 'running' AND attempts >= ?`).all(maxAttempts) as { id: number }[];
+        db.prepare(`UPDATE jobs SET state = 'failed', error = 'stopped repeatedly (crash, timeout or restart)', lease_until = NULL, updated_at = ? WHERE state = 'running' AND attempts >= ?`).run(at, maxAttempts);
+        const requeued = db.prepare(`UPDATE jobs SET state = 'queued', lease_until = NULL, updated_at = ? WHERE state = 'running'`).run(at);
+        const failed = out.map((row) => toJob(db.prepare('SELECT * FROM jobs WHERE id = ?').get(row.id) as Record<string, unknown>)!);
+        return { requeued: Number(requeued.changes), failed };
+      });
+    },
+
     /** Delivery ids are only needed for as long as GitHub might redeliver. */
     pruneDeliveries(olderThanMs: number): number {
       return Number(db.prepare('DELETE FROM deliveries WHERE received_at < ?').run(now() - olderThanMs).changes);

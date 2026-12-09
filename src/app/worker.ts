@@ -163,8 +163,14 @@ export function createWorker(deps: WorkerDeps) {
 
   return {
     start(): void {
-      const recovered = store.recoverExpired(config.maxAttempts);
-      if (recovered.requeued + recovered.failed > 0) log.warn('worker.recovered', recovered);
+      const recovered = store.recoverOrphans(config.maxAttempts);
+      if (recovered.requeued + recovered.failed.length > 0) log.warn('worker.recovered', { requeued: recovered.requeued, failed: recovered.failed.length });
+      // A job that died on its last attempt would leave its Check Run "in progress" forever: close it.
+      for (const job of recovered.failed) {
+        if (job.checkRunId === null) continue;
+        completeCheckRun(clientFor(job), job, job.checkRunId, 'neutral', 'Not analyzed', 'DiffWatch stopped repeatedly on this pull request (crash, timeout or restart). Nothing was concluded about what it breaks. Re-run the check to try again.')
+          .catch((error: unknown) => log.warn('job.checkrun-close-failed', { job: job.id, error }));
+      }
       mkdirSync(join(config.dataDir, 'stores'), { recursive: true });
       accepting = true;
       timer = setInterval(tick, deps.pollMs ?? 1000);

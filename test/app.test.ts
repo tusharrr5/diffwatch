@@ -203,6 +203,32 @@ describe.skipIf(!sqliteAvailable())('job store', () => {
     expect(store.get(id)!.state).toBe('failed');
   });
 
+  it('at startup every running job is an orphan, even with a lease left, so a crash never blocks an installation (H2)', () => {
+    let clock = 1_000;
+    const store = openStore(':memory:', () => clock);
+    const first = store.enqueue(job('a', 1)).id!;
+    store.claim(15 * 60_000, 1);
+    store.setCheckRun(first, 99);
+    clock += 60_000; // restarted a minute later: the lease has 14 minutes left
+    const second = store.enqueue(job('b', 2)).id!;
+    const recovered = store.recoverOrphans(3);
+    expect(recovered).toMatchObject({ requeued: 1 });
+    expect(recovered.failed).toEqual([]);
+    expect(store.claim(15 * 60_000, 1)?.id).toBe(first);
+    store.finish(first, 'done');
+    expect(store.claim(15 * 60_000, 1)?.id).toBe(second);
+  });
+
+  it('an orphan out of attempts fails, and is returned with its Check Run so it can be closed (H2)', () => {
+    const store = openStore(':memory:');
+    const id = store.enqueue(job('a', 1)).id!;
+    store.claim(60_000, 1);
+    store.setCheckRun(id, 42);
+    const recovered = store.recoverOrphans(1);
+    expect(recovered.requeued).toBe(0);
+    expect(recovered.failed.map((j) => [j.id, j.checkRunId, j.state])).toEqual([[id, 42, 'failed']]);
+  });
+
   it('uninstall cancels everything of that installation only; migrations are idempotent', () => {
     const dir = mkdtempSync(join(tmpdir(), 'dw-db-'));
     try {
@@ -349,6 +375,20 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     await settled();
     expect(store.list()[1]!.state).toBe('failed');
     expect([...fake.checkRuns.values()].at(-1)).toMatchObject({ status: 'completed', conclusion: 'neutral', output: { title: 'Not analyzed' } });
+  });
+
+  it('after a crash on the last attempt, a restart closes the orphan\'s Check Run instead of leaving it in progress (H2)', async () => {
+    await startApp({ start: false, maxAttempts: 1 });
+    fake.pullHeads.set(1, sha('return-type'));
+    await deliver('pull_request', prEvent('return-type'), 'orphan');
+    const job = store.claim(15 * 60_000, 1)!; // the "crashed" run: still running, lease not expired
+    fake.checkRuns.set(77, { head_sha: sha('return-type'), status: 'in_progress' });
+    store.setCheckRun(job.id, 77);
+    worker.start();
+    const deadline = Date.now() + 10_000;
+    while (fake.checkRuns.get(77)?.status !== 'completed' && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
+    expect(fake.checkRuns.get(77)).toMatchObject({ status: 'completed', conclusion: 'neutral', output: { title: 'Not analyzed' } });
+    expect(store.get(job.id)!.state).toBe('failed');
   });
 
   it('a snapshot that fails verification is not analyzed, and says why', async () => {
