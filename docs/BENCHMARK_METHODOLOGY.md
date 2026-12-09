@@ -8,7 +8,7 @@ This document fixes **how** DiffWatch is measured. Each part was written before 
 |---|---|---|---|
 | Q1 | **Consumer tracing:** for a changed export, does DiffWatch list exactly the files that use it? | An oracle: the TypeScript language service's `findReferences`, run on the base commit | automated, this file |
 | Q2 | **File-level tools on the same task:** how do madge and dependency-cruiser do at Q1? | the same oracle | automated, this file |
-| Q3 | **Contract changes:** is each changed export's severity right, and are changed contracts missed? | human labels, written before running DiffWatch | partly done (32 PRs in docs/benchmark.md); a larger labeled set is open |
+| Q3 | **Contract changes:** is each changed export's severity right, and are changed contracts missed? | human labels, written before running DiffWatch | partly done (32 PRs in docs/benchmark.md); a larger labeled set is open. Q3b below measures severity on injected edits, without a labeler |
 | Q4 | **Test quality:** do the tests catch wrong behaviour in the core modules? | mutation testing (StrykerJS) on `src/contracts` and `src/graph` | automated |
 | Q5 | **Resource use:** time and peak memory | `/usr/bin/time -l` | measured (docs/benchmark.md) |
 
@@ -83,6 +83,30 @@ The first held-out set (trpc, TanStack Query, xstate) has since informed develop
   - the confirmed-tests variant (change 9);
   - madge and dependency-cruiser on the same findings (Q2).
 - **Read as holding up** if strict micro precision and recall are both at least 0.90 and both lower interval bounds are at least 0.85. Otherwise the result is reported as **not holding up**, with the causes. Any repo with coverage below 0.70 is flagged: its precision covers less than 70% of what DiffWatch claims there.
+
+## Q3b: contract classification on injected changes (registered 2026-12-09, before any run)
+
+Q3's labeled PRs need a human labeler, and a second one for agreement; that remains open (see the human checklist). Q3b measures the same stage without a labeler. It makes known edits to real exported functions, and the edit itself defines the right answer.
+
+- **Code:** the `heldout3` repos at the Q1 tip (last first-parent commit before 2026-12-01).
+- **Functions:**
+  - **eligible:** every top-level `export function name(…) { … }` in a non-test, non-`.d.ts` TypeScript file, with one declaration (no overloads), not a default export, and only plain required parameters;
+  - **sampled:** sorted by (path, name), every k-th, k = ⌊n / 10⌋, up to 10 per repo.
+- **Edits, one synthetic commit each,** made with git plumbing (`hash-object`, a temporary index, `commit-tree`); nothing is checked out or run:
+
+  | Edit | Right answer |
+  |---|---|
+  | append a required parameter `__dwInjected: string` | `breaking` |
+  | append an optional parameter `__dwInjected?: string` | `non-breaking` |
+  | remove the `export` keyword | `breaking` |
+  | rename the function (declaration only) | `breaking` |
+  | insert `void 0;` as the body's first statement | not `breaking` or `possibly-breaking` (`non-breaking` or no finding) |
+
+- **Scored:** the severity of the finding with id `<file>#<name>`, against the right answer. Reported:
+  - per edit and per repo: correct / total, with every wrong answer listed;
+  - which severity DiffWatch gave instead.
+- **What it does not measure:** changes to types, interfaces, classes or return types; real PRs' mix of edits; missed findings in other files. Q3's labeled PRs cover those (32 PRs so far, in docs/benchmark.md).
+- **Script:** `node bench/contracts.mjs heldout3`, current build. Output: `bench/results/contracts-heldout3.json`.
 
 ## Final fresh held-out set (`heldout3`, registered 2026-12-09)
 
