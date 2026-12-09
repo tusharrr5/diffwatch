@@ -1,0 +1,112 @@
+{
+  "reproduce": "diffwatch analyze --repo <clone> --base <parent> --head <commit> --json; sha256 of stdout = fullSha256",
+  "rule": "For each heldout3 repo, the first commit of its frozen Q1 set whose report has a breaking finding with at least one affected file.",
+  "build": "4af5e79",
+  "entries": [
+    {
+      "id": "gcanti__io-ts-4edbeb3",
+      "repo": "gcanti/io-ts",
+      "commit": "4edbeb35f2c808156b31bb11aaf6a0cb783e8963",
+      "parent": "7069ed04e04ca046d699ba4cf01b75c1515c6635",
+      "subject": "Object.prototype.toString removed from UnknownRecord.is",
+      "url": "https://github.com/gcanti/io-ts/commit/4edbeb35f2c808156b31bb11aaf6a0cb783e8963",
+      "license": {
+        "spdx": "MIT",
+        "file": "LICENSE"
+      },
+      "summary": {
+        "breaking": 2,
+        "possiblyBreaking": 0,
+        "nonBreaking": 121,
+        "filesChanged": 3
+      },
+      "incomplete": false,
+      "omittedNonBreaking": 121,
+      "fullSha256": "3c2fbf8d1640ae9dba61d4ff9b721727c9a931a9b9dd8a23d1909697ee2f2f02"
+    },
+    {
+      "id": "ianstormtaylor__slate-9f6ec16",
+      "repo": "ianstormtaylor/slate",
+      "commit": "9f6ec16f258086e9c657520adda128521e387df2",
+      "parent": "322ae7356b94e3ee9385bc13795505376a8312bc",
+      "subject": "Add a hidden Input Events example that logs keyboard events on the page (#6357)",
+      "url": "https://github.com/ianstormtaylor/slate/pull/6357",
+      "license": {
+        "spdx": "MIT",
+        "file": "License.md"
+      },
+      "summary": {
+        "breaking": 3,
+        "possiblyBreaking": 0,
+        "nonBreaking": 0,
+        "filesChanged": 4
+      },
+      "incomplete": true,
+      "omittedNonBreaking": 0,
+      "fullSha256": "ccb64e79926cba38e1e86f4386224e152cd6b854baf024d2c557a48264dbb2b1"
+    },
+    {
+      "id": "TanStack__router-7d3d3ca",
+      "repo": "TanStack/router",
+      "commit": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
+      "parent": "a47dc36d03103e3868b97005bab0905c993875ab",
+      "subject": "refactor(router): remove the unimplemented preloadIntentProximity options (#9031)",
+      "url": "https://github.com/TanStack/router/pull/9031",
+      "license": {
+        "spdx": "MIT",
+        "file": "LICENSE"
+      },
+      "summary": {
+        "breaking": 2,
+        "possiblyBreaking": 0,
+        "nonBreaking": 20,
+        "filesChanged": 9
+      },
+      "incomplete": false,
+      "omittedNonBreaking": 20,
+      "fullSha256": "09dd2559816c0fcbd3b1707c489e7e30cc69a3e029f626e20cc624cf8bff000b"
+    },
+    {
+      "id": "TanStack__table-f1c3409",
+      "repo": "TanStack/table",
+      "commit": "f1c3409bb4aae6c07ebb1cb0a0723372ed64223e",
+      "parent": "6aa0d74946b393f4f316085998bb6ec31c2ef593",
+      "subject": "feat(table-core): Improve tree-shaking and show measured bundle sizes in devtools (#6623)",
+      "url": "https://github.com/TanStack/table/pull/6623",
+      "license": {
+        "spdx": "MIT",
+        "file": "LICENSE"
+      },
+      "summary": {
+        "breaking": 2,
+        "possiblyBreaking": 1,
+        "nonBreaking": 17,
+        "filesChanged": 28
+      },
+      "incomplete": false,
+      "omittedNonBreaking": 17,
+      "fullSha256": "c1ae3040e065b58dbc0105d10856f0060730d76efd21a0d85ec019c03e3065f9"
+    },
+    {
+      "id": "graphql__graphql-js-ce254bf",
+      "repo": "graphql/graphql-js",
+      "commit": "ce254bf51c5bc1ad5dbdcd41a2e266128c32d186",
+      "parent": "d54f4442848fb5e257b71e16e8b2e7d4695ae07e",
+      "subject": "fix(execution): close lists beneath a nulled position (#5143)",
+      "url": "https://github.com/graphql/graphql-js/pull/5143",
+      "license": {
+        "spdx": "MIT",
+        "file": "LICENSE"
+      },
+      "summary": {
+        "breaking": 1,
+        "possiblyBreaking": 0,
+        "nonBreaking": 0,
+        "filesChanged": 3
+      },
+      "incomplete": false,
+      "omittedNonBreaking": 0,
+      "fullSha256": "6594d4dbb1cdd1ab9f9b899ac2fb1a4b4890554715e5617319dc6f6f4ac880c1"
+    }
+  ]
+}

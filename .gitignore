@@ -16,7 +16,7 @@ bench/repos/
 
 # Mutation testing scratch and HTML reports
 .stryker-tmp/
-reports/
+/reports/
 
 # Test run records (vitest.json, repeated-run summaries)
 test-results/
@@ -24,3 +24,6 @@ test-results/
 # GitHub App secrets for deploy/docker-compose.yml
 deploy/app.env
 deploy/*.pem
+
+# Built static site (site/build.mjs); not deployed
+site/dist/

@@ -686,3 +686,17 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **History only up to base:** `git log` starts at the base commit, so no later information leaks into the score. Same input, same output. It runs in the CLI process after the isolated analysis, reading git only.
 - **Not in the App comment yet:** the risk level is CLI- and JSON-only, until Q6 shows whether it ranks anything.
 - **Revisit if:** Q6 shows no ranking above chance. Then say so, and keep the level out of any default output. Or if labeled data appears (Q3's labels, reviewer feedback): then points could be fitted, with a held-out check.
+
+### 77. The website is static, built only from recorded results, and not deployed
+
+- **Decision:** `site/build.mjs` writes plain HTML from files in the repository: `site/gallery.json`, `site/reports/*.json`, and the benchmark summaries in `bench/results/`.
+  - **No server, no JavaScript, no tracking.** A Content-Security-Policy allows only the site's own stylesheet.
+  - **Every number on the page is a link** to the raw result file it was read from. A test checks that each linked file exists.
+  - **Every value from a report is HTML-escaped,** because reports quote other people's code. A test feeds script and markup through it.
+- **Gallery rule, fixed before any output was seen:** for each `heldout3` repo, the first commit of its frozen Q1 set whose report has a breaking finding with at least one affected file. That gives 5 entries; pinia had none.
+  - **Stored per entry:** the link to the PR or commit, and the repository's license as read from its `LICENSE` file at that commit.
+  - **What is kept:** breaking and possibly-breaking findings are kept in full. Non-breaking ones are counted but not stored (13 MB otherwise). The full report's SHA-256 is kept, so anyone can rerun and compare.
+- **Why recorded, not live:** the site must not run analysis or call GitHub, and a reader should be able to check every page against a file in the repository.
+- **Not deployed:** publishing the site is a public step that needs Tushar's go-ahead. `site/dist/` is git-ignored.
+- **No testimonials, logos or claims** beyond the linked results. The page shows the held-out set that did not hold up next to the one that did.
+- **Revisit if:** the gallery should show newer builds. Then re-record with `node site/record.mjs`, which rewrites `build`, and keep the rule.
