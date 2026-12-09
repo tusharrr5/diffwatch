@@ -1,0 +1,16 @@
+{
+  "registered": "2026-12-09",
+  "note": "Final fresh held-out set. Fixed before any DiffWatch run on these repos. None is in bench/corpus.json, the dev set, the first held-out set or the six heldout2 repos that were run. Six of them (typebox, TanStack/router, TanStack/table, vueuse, pinia) were heldout2 candidates that were never run: only their git metadata and file names were read, for eligibility. Within each category the order is alphabetical (case-insensitive); the first `perCategory` eligible candidates of each category are used.",
+  "perCategory": 2,
+  "categories": {
+    "namespace-heavy": ["gcanti/io-ts", "ianstormtaylor/slate", "sinclairzx81/typebox"],
+    "monorepo": ["TanStack/router", "TanStack/table", "vueuse/vueuse"],
+    "re-export-heavy": ["graphql/graphql-js", "remix-run/react-router", "vuejs/pinia"]
+  },
+  "eligibility": {
+    "rootTsconfig": true,
+    "minTsShare": 0.6,
+    "minTestFiles": 5,
+    "how": "At the remote default branch tip: a root tsconfig.json; at least 60% of code files (DiffWatch's isCodeFile, outside node_modules) are .ts/.tsx/.mts/.cts and not .d.ts; at least 5 test files (isTestFile). The same rule as heldout2."
+  }
+}

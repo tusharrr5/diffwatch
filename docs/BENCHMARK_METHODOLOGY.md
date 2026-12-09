@@ -84,6 +84,40 @@ The first held-out set (trpc, TanStack Query, xstate) has since informed develop
   - madge and dependency-cruiser on the same findings (Q2).
 - **Read as holding up** if strict micro precision and recall are both at least 0.90 and both lower interval bounds are at least 0.85. Otherwise the result is reported as **not holding up**, with the causes. Any repo with coverage below 0.70 is flagged: its precision covers less than 70% of what DiffWatch claims there.
 
+## Final fresh held-out set (`heldout3`, registered 2026-12-09)
+
+`heldout2` informed decisions #70–#72 (the fp-ts, mobx and arktype findings), so it is development data now. This is the last held-out evaluation in Phase 3. This section, `bench/heldout3.json` and the scripts that score it were committed **before** any DiffWatch run on these repos.
+
+- **Repos:** three categories chosen to stress what failed on `heldout2`. From each, the first 2 eligible candidates (alphabetical within the category), by the same eligibility rule as `heldout2`:
+  - namespace-heavy: io-ts, slate, typebox;
+  - monorepos: TanStack/router, TanStack/table, vueuse;
+  - re-export-heavy: graphql-js, react-router, pinia.
+
+  None is in the corpus, the dev set, the first held-out set or the six `heldout2` repos that were run. typebox, TanStack/router, TanStack/table, vueuse and pinia were `heldout2` *candidates*, but DiffWatch never ran on them: only their file names were read, for eligibility. `bench/eligible.mjs heldout3` writes `bench/results/heldout3-eligibility.json`, with each repo's tip SHA.
+- **Commits:** the `consumer-sets.json` rule, unchanged: before 2026-12-01, 10 per repo, at most 400 scanned.
+- **Frozen:**
+  - the DiffWatch build is the commit containing this section (recorded as `cli`);
+  - the oracle (`bench/consumers.mjs`, strict tier as the headline) is frozen at that commit;
+  - the thresholds below are frozen too.
+
+  Nothing in DiffWatch or the oracle changes because of a `heldout3` result before that result is published. After it, there is no further held-out round in Phase 3; later fixes are measured on development data and labelled that way.
+- **Reported, all of it:**
+  - per repo and micro/macro: TP, FP, FN, unjudged, precision, recall, **F1**, coverage;
+  - 95% bootstrap intervals (unchanged method; F1 added);
+  - the unjudged bounds;
+  - confirmed-only precision (change 7);
+  - the confirmed-tests variant (change 9);
+  - madge and dependency-cruiser (Q2);
+  - analysis wall time per commit (median, slowest) and any incomplete runs (Q5).
+- **Read as holding up** if strict micro precision and recall are both at least 0.90 and both lower bounds are at least 0.85, the `heldout2` rule unchanged. Otherwise the result is **not holding up**. A repo with coverage below 0.70 is flagged.
+- **Failures, classified by severity** (defined now; hand checks done after scoring and published in full):
+  - **High:** a miss where the file really uses the export (checked by hand), or a claim DiffWatch marks *confirmed* that is wrong (checked by hand).
+  - **Medium:** a false positive DiffWatch itself marks as not confirmed (`potential`, `whole-module`, `unresolved`). It is an over-approximation the report discloses.
+  - **Low:** a `re-exports` claim the oracle counts as a false positive. By decision #72 it is exposure, not a use, and the report says so.
+  - **Oracle error:** a hand check shows DiffWatch was right. It **stays counted as a failure** in every number above, and is listed separately.
+
+  Hand checks cover every confirmed FP and every FN when a repo has at most 50 of them. Above that, a deterministic sample: the first 20 by (finding id, file).
+
 ## BugsJS
 
 BugsJS (Gyimesi et al., ICST 2019) is a set of bugs from 10 JavaScript server-side projects, each with a buggy and a fixed version and the tests that expose the bug.
@@ -129,3 +163,8 @@ All of these were made while debugging the scripts on the **development** set, b
    The earlier held-out set is re-scored with these fixes against the same frozen build.
 
 9. **A second DiffWatch set is scored next to Q1's: tests whose use DiffWatch confirmed (2026-12-09).** Q1 counts a test only if it imports the export by name (step 4, decision #6). Once the oracle could resolve `import … from 'zod'` inside zod (change 8), 84 zod tests showed up as misses. DiffWatch lists every one of them, as a test that reaches the export through a namespace (`z.string()`), and marks each use **confirmed** (decision #65). The variant `withConfirmedTests` adds every listed test that takes the module itself (distance 1, no other file in between) and whose use is confirmed to DiffWatch's set and scores it the same way, so false positives those tests bring are counted too. **Q1 as defined stays the headline.** The variant shows how much of the gap is definition, not tracing. Tushar approved making the report itself count them (decision #69, 2026-12-09), after which Q1's own numbers include them and the variant matches Q1 for those tests.
+
+10. **Registered with `heldout3`, before any run on it (2026-12-09); none changes how TP, FP or FN are counted.**
+    - `bench/summarize.mjs` reports **F1** (2TP / (2TP + FP + FN)) with its bootstrap interval.
+    - `bench/consumers.mjs` records each selected commit's **analysis wall time** (`analyzeSeconds`) and whether the report was **incomplete**.
+    - `bench/eligible.mjs` and `bench/sets.mjs` take the set name, so `heldout3` uses the same code as `heldout2`.

@@ -29,6 +29,8 @@ function rates(c) {
     precision: ratio(c.tp, c.tp + c.fp),
     recall: ratio(c.tp, c.tp + c.fn),
     coverage: ratio(c.tp + c.fp, c.tp + c.fp + c.unjudged),
+    // F1: the harmonic mean of precision and recall, 2TP / (2TP + FP + FN). Added 2026-12-09 for heldout3.
+    f1: ratio(2 * c.tp, 2 * c.tp + c.fp + c.fn),
   };
 }
 const mean = (xs) => { const v = xs.filter((x) => x !== null); return v.length === 0 ? null : v.reduce((a, b) => a + b, 0) / v.length; };
@@ -54,7 +56,7 @@ const pooled = repos.flatMap((r) => r.commits).reduce(add, zero);
 
 // Bootstrap: resample commits within each repo (repos are fixed, as the set's design is), recompute.
 const random = rng(1);
-const samples = { microP: [], microR: [], macroP: [], macroR: [] };
+const samples = { microP: [], microR: [], microF1: [], macroP: [], macroR: [] };
 for (let i = 0; i < RESAMPLES; i++) {
   const repoTotals = repos.map((r) => {
     let t = zero;
@@ -64,6 +66,7 @@ for (let i = 0; i < RESAMPLES; i++) {
   const all = repoTotals.reduce(add, zero);
   samples.microP.push(rates(all).precision);
   samples.microR.push(rates(all).recall);
+  samples.microF1.push(rates(all).f1);
   samples.macroP.push(mean(repoTotals.map((t) => rates(t).precision)));
   samples.macroR.push(mean(repoTotals.map((t) => rates(t).recall)));
 }
@@ -73,7 +76,7 @@ const summary = {
   oracleTier: result.oracleTier ?? 'strict',
   cli: result.cli,
   perRepo,
-  micro: { ...pooled, ...rates(pooled), precisionCI: interval(samples.microP), recallCI: interval(samples.microR) },
+  micro: { ...pooled, ...rates(pooled), precisionCI: interval(samples.microP), recallCI: interval(samples.microR), f1CI: interval(samples.microF1) },
   macro: {
     precision: mean(perRepo.map((r) => r.precision)),
     recall: mean(perRepo.map((r) => r.recall)),
@@ -90,6 +93,6 @@ writeFileSync(posix.join(HERE, 'results', `summary-${name}`), JSON.stringify(sum
 const f = (x) => (x === null ? '—' : x.toFixed(3));
 const ci = (c) => (c === null ? '' : ` [${f(c[0])}, ${f(c[1])}]`);
 for (const r of perRepo) console.log(`${r.name}: P ${f(r.precision)} R ${f(r.recall)} coverage ${f(r.coverage)} (tp ${r.tp} fp ${r.fp} fn ${r.fn} unjudged ${r.unjudged}, ${r.commits} commits)`);
-console.log(`micro: P ${f(summary.micro.precision)}${ci(summary.micro.precisionCI)} R ${f(summary.micro.recall)}${ci(summary.micro.recallCI)} coverage ${f(summary.micro.coverage)}`);
+console.log(`micro: P ${f(summary.micro.precision)}${ci(summary.micro.precisionCI)} R ${f(summary.micro.recall)}${ci(summary.micro.recallCI)} F1 ${f(summary.micro.f1)}${ci(summary.micro.f1CI)} coverage ${f(summary.micro.coverage)}`);
 console.log(`macro: P ${f(summary.macro.precision)}${ci(summary.macro.precisionCI)} R ${f(summary.macro.recall)}${ci(summary.macro.recallCI)}`);
 console.log(`precision if every unjudged claim were wrong / right: ${f(summary.bounds.allUnjudgedWrong)} / ${f(summary.bounds.allUnjudgedRight)}`);

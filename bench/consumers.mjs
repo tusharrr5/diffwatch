@@ -54,11 +54,15 @@ function changesNonTestTs(repo, parent, commit) {
   return names.some((n) => /\.(ts|tsx)$/.test(n) && !n.endsWith('.d.ts') && !isTestFile(n) && !n.split('/').includes('node_modules'));
 }
 
+// Wall time of the last run, recorded with each selected commit (Q5 on unseen code; added for heldout3).
+let lastRunSeconds = 0;
 function runDiffWatch(repo, base, head) {
+  const started = Date.now();
   const r = spawnSync('node', [CLI, 'analyze', '--repo', repo, '--base', base, '--head', head, '--json'], {
     maxBuffer: 2 ** 30,
     encoding: 'utf8',
   });
+  lastRunSeconds = Math.round((Date.now() - started) / 100) / 10;
   if (r.status !== 0 && r.status !== 3) throw new Error(`diffwatch exit ${r.status}: ${r.stderr.slice(0, 300)}`);
   return JSON.parse(r.stdout);
 }
@@ -85,7 +89,7 @@ function selectCommits(repo, cutoff, wanted, maxScan, log) {
       continue;
     }
     if (report.findings.length === 0) continue;
-    selected.push({ commit, parent, report });
+    selected.push({ commit, parent, report, analyzeSeconds: lastRunSeconds });
     log(`  selected ${commit.slice(0, 7)} (${report.findings.length} findings)`);
   }
   return { tip, scanned, selected };
@@ -485,7 +489,7 @@ function main() {
   const config = JSON.parse(readFileSync(posix.join(HERE, 'consumer-sets.json'), 'utf8'));
   const set = loadSet(setName);
   if (set === undefined) {
-    console.error(`usage: node bench/consumers.mjs <${[...Object.keys(config.sets), 'heldout2'].join('|')}>`);
+    console.error(`usage: node bench/consumers.mjs <${[...Object.keys(config.sets), 'heldout2', 'heldout3'].join('|')}>`);
     process.exit(2);
   }
   const log = (line) => console.error(line);
@@ -496,7 +500,7 @@ function main() {
     log(`${entry.name}: selecting commits`);
     const { tip, scanned, selected } = selectCommits(repo, config.rule.cutoff, config.rule.perRepo, config.rule.maxScan, log);
     const commits = [];
-    for (const { commit, parent, report } of selected) {
+    for (const { commit, parent, report, analyzeSeconds } of selected) {
       const started = Date.now();
       const oracle = buildOracle(repo, parent);
       // Added exports don't exist at base, so the base-commit oracle has nothing to compare them with.
@@ -505,6 +509,8 @@ function main() {
       commits.push({
         commit, parent,
         findings: report.findings.length,
+        analyzeSeconds,
+        incomplete: report.incomplete !== undefined,
         skippedAdded: report.findings.length - scorable.length,
         oracleFiles: oracle.fileCount,
         seconds: Math.round((Date.now() - started) / 100) / 10,
