@@ -1,0 +1,192 @@
+{
+  "build": "38dee12",
+  "entries": [
+    {
+      "id": "gcanti__io-ts-4edbeb3",
+      "risk": {
+        "level": "medium",
+        "points": 5,
+        "factors": [
+          {
+            "signal": "reach",
+            "points": 1,
+            "evidence": "5 files confirmed to use a changed export"
+          },
+          {
+            "signal": "untested",
+            "points": 2,
+            "evidence": "1 changed export(s) with affected files but no test reaching them: src/index.ts#Errors"
+          },
+          {
+            "signal": "fix-history",
+            "points": 1,
+            "evidence": "60 of 221 earlier commits touching these files look like fixes (27%; src/index.ts: 60)"
+          },
+          {
+            "signal": "churn",
+            "points": 1,
+            "evidence": "a changed file was touched by 221 of the last 300 commits"
+          }
+        ],
+        "floors": [],
+        "contractBreaks": {
+          "breaking": 2,
+          "possiblyBreaking": 0
+        },
+        "window": 300
+      }
+    },
+    {
+      "id": "ianstormtaylor__slate-9f6ec16",
+      "risk": {
+        "level": "unknown",
+        "points": 7,
+        "factors": [
+          {
+            "signal": "size",
+            "points": 2,
+            "evidence": "363 lines added or deleted in source files"
+          },
+          {
+            "signal": "spread",
+            "points": 1,
+            "evidence": "3 source files changed"
+          },
+          {
+            "signal": "reach",
+            "points": 1,
+            "evidence": "2 files confirmed to use a changed export"
+          },
+          {
+            "signal": "untested",
+            "points": 2,
+            "evidence": "2 changed export(s) with affected files but no test reaching them: site/constants/examples.ts#EXAMPLE_NAMES_AND_PATHS, site/constants/examples.ts#NON_HIDDEN_EXAMPLES"
+          },
+          {
+            "signal": "fix-history",
+            "points": 1,
+            "evidence": "2 of 6 earlier commits touching these files look like fixes (33%; site/constants/examples.ts: 2)"
+          }
+        ],
+        "floors": [
+          "the analysis is incomplete (a resource limit was hit), so the risk is unknown"
+        ],
+        "contractBreaks": {
+          "breaking": 3,
+          "possiblyBreaking": 0
+        },
+        "window": 300
+      }
+    },
+    {
+      "id": "TanStack__router-7d3d3ca",
+      "risk": {
+        "level": "high",
+        "points": 7,
+        "factors": [
+          {
+            "signal": "spread",
+            "points": 1,
+            "evidence": "5 source files changed"
+          },
+          {
+            "signal": "reach",
+            "points": 3,
+            "evidence": "1030 files confirmed to use a changed export (and 8 that may)"
+          },
+          {
+            "signal": "fix-history",
+            "points": 2,
+            "evidence": "182 of 404 earlier commits touching these files look like fixes (45%; packages/router-core/src/router.ts: 96, packages/react-router/src/link.tsx: 39, packages/solid-router/src/link.tsx: 31)"
+          },
+          {
+            "signal": "churn",
+            "points": 1,
+            "evidence": "a changed file was touched by 208 of the last 300 commits"
+          }
+        ],
+        "floors": [],
+        "contractBreaks": {
+          "breaking": 2,
+          "possiblyBreaking": 0
+        },
+        "window": 300
+      }
+    },
+    {
+      "id": "TanStack__table-f1c3409",
+      "risk": {
+        "level": "high",
+        "points": 11,
+        "factors": [
+          {
+            "signal": "size",
+            "points": 3,
+            "evidence": "1589 lines added or deleted in source files"
+          },
+          {
+            "signal": "spread",
+            "points": 3,
+            "evidence": "23 source files changed"
+          },
+          {
+            "signal": "reach",
+            "points": 3,
+            "evidence": "218 files confirmed to use a changed export (and 1 that may)"
+          },
+          {
+            "signal": "fix-history",
+            "points": 1,
+            "evidence": "88 of 292 earlier commits touching these files look like fixes (30%; packages/table-core/src/features/column-grouping/createGroupedRowModel.ts: 14, packages/table-core/src/features/row-sorting/createSortedRowModel.ts: 10, packages/table-core/src/core/headers/buildHeaderGroups.ts: 9)"
+          },
+          {
+            "signal": "churn",
+            "points": 1,
+            "evidence": "a changed file was touched by 43 of the last 300 commits"
+          }
+        ],
+        "floors": [],
+        "contractBreaks": {
+          "breaking": 2,
+          "possiblyBreaking": 1
+        },
+        "window": 300
+      }
+    },
+    {
+      "id": "graphql__graphql-js-ce254bf",
+      "risk": {
+        "level": "medium",
+        "points": 4,
+        "factors": [
+          {
+            "signal": "size",
+            "points": 1,
+            "evidence": "106 lines added or deleted in source files"
+          },
+          {
+            "signal": "reach",
+            "points": 1,
+            "evidence": "3 files confirmed to use a changed export"
+          },
+          {
+            "signal": "fix-history",
+            "points": 1,
+            "evidence": "23 of 71 earlier commits touching these files look like fixes (32%; src/execution/Executor.ts: 23)"
+          },
+          {
+            "signal": "churn",
+            "points": 1,
+            "evidence": "a changed file was touched by 71 of the last 300 commits"
+          }
+        ],
+        "floors": [],
+        "contractBreaks": {
+          "breaking": 1,
+          "possiblyBreaking": 0
+        },
+        "window": 300
+      }
+    }
+  ]
+}

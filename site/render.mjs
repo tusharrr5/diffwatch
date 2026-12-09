@@ -18,21 +18,29 @@ export function num(value, source, digits = 3) {
 const pct = (value, source) => num(`${(value * 100).toFixed(1)}%`, source);
 const range = (ci, source) => `[${num(ci[0], source)}, ${num(ci[1], source)}]`;
 
-export function page(title, body) {
+const NAV = [['index.html#use', 'Install'], ['index.html#gallery', 'Explorer'], ['index.html#risk', 'Risk'], ['index.html#accuracy', 'Accuracy'], ['index.html#limits', 'Limits'], ['index.html#privacy', 'Privacy']];
+
+/** One page. `prefix` is '' for the index and '../' for pages one folder down. No script runs on any page. */
+export function page(title, body, prefix = '') {
+  const nav = NAV.map(([href, label]) => `<a href="${prefix}${href}">${label}</a>`).join('');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="DiffWatch reports what a TypeScript pull request could break: changed exported contracts, the files that use them with the import path as evidence, and the tests to run.">
 <title>${e(title)}</title>
-<link rel="stylesheet" href="${title === 'DiffWatch' ? '' : '../'}style.css">
+<link rel="stylesheet" href="${prefix}style.css">
 </head>
 <body>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Site"><a class="brand" href="${prefix}index.html">DiffWatch</a>${nav}</nav></header>
+<main id="main">
 ${body}
 </main>
-<footer><p>Built from recorded results in <a href="${REPO_URL}">the repository</a>. No tracking, no scripts. MIT licensed.</p></footer>
+<footer><p>Built from recorded results in <a href="${REPO_URL}">the repository</a>. No tracking, no cookies, no scripts. MIT licensed.</p></footer>
 </body>
 </html>
 `;
@@ -53,38 +61,60 @@ export function resultsTable(h3, h2, dev) {
 }
 
 const SEVERITY = { breaking: 'BREAKING', 'possibly-breaking': 'POSSIBLY BREAKING', 'non-breaking': 'non-breaking' };
-const USAGE = { undefined: 'uses it (confirmed)', 're-exports': 're-exports it, no use here', potential: 'may use it', 'whole-module': 'may use it (whole module)', unresolved: 'use unknown' };
+/** The report's usage labels, grouped for the filter. A missing label means the use was confirmed. */
+export const USAGE_GROUP = { undefined: 'confirmed', 're-exports': 'reexport', potential: 'potential', 'whole-module': 'potential', unresolved: 'unknown' };
+const GROUP_LABEL = { confirmed: 'uses it (confirmed)', reexport: 're-exports it, no use here', potential: 'may use it', unknown: 'use unknown' };
+const ROLE = { origin: 'defines it', barrel: 're-exports it', importer: 'imports it' };
 
-function pathText(path) {
-  return path.map((step) => `<code>${e(step.file)}</code>${step.name ? ` (${e(step.name)})` : ''}`).join(' → ');
+/** A dependency path as numbered steps: which file, what it does with the export, and the import text. */
+export function pathSteps(path) {
+  return `<ol class="path">${path.map((step) => `<li><code>${e(step.file)}</code> ${e(ROLE[step.role] ?? step.role ?? '')}${step.name ? ` as <code>${e(step.name)}</code>` : ''}${step.specifier ? ` from <code>${e(step.specifier)}</code>` : ''}</li>`).join('')}</ol>`;
 }
 
-export function findingHtml(finding, maxConsumers = 25) {
+function consumerHtml(c) {
+  const group = USAGE_GROUP[c.usage] ?? 'unknown';
+  const updated = c.status === 'updated-in-pr' ? ' <span class="tag">changed in this PR</span>' : '';
+  return `<li class="consumer" data-usage="${group}"><details><summary><code>${e(c.file)}</code>: ${e(GROUP_LABEL[group])}${updated}</summary>${pathSteps(c.path)}${c.usageDetail ? `<p class="note">${e(c.usageDetail)}</p>` : ''}</details></li>`;
+}
+
+export function findingHtml(finding, { maxConsumers = 200, open = false } = {}) {
   const x = finding.export;
   const changes = finding.changes.map((c) => `<li><strong>${e(c.severity)}:</strong> ${e(c.detail)}</li>`).join('');
-  const consumers = finding.consumers.slice(0, maxConsumers).map((c) => `<li><code>${e(c.file)}</code>, ${e(USAGE[c.usage])}<br><small>${pathText(c.path)}</small></li>`).join('');
+  const consumers = finding.consumers.slice(0, maxConsumers).map(consumerHtml).join('');
   const more = finding.consumers.length > maxConsumers ? `<li>… and ${finding.consumers.length - maxConsumers} more (all in the recorded JSON)</li>` : '';
-  const tests = finding.tests.slice(0, 10).map((t) => `<li><code>${e(t.file)}</code> (distance ${e(t.distance)})</li>`).join('');
-  return `<section class="finding ${e(finding.severity)}">
-<h3><span class="badge">${e(SEVERITY[finding.severity])}</span> <code>${e(finding.id)}</code> <small>${e(x.kind)}, ${e(x.status)}, ${e(finding.visibility)} API</small></h3>
-${x.baseSignature ? `<p>before:</p><pre class="sig"><code>${e(x.baseSignature)}</code></pre>` : ''}${x.headSignature ? `<p>after:</p><pre class="sig"><code>${e(x.headSignature)}</code></pre>` : ''}
+  const tests = finding.tests.slice(0, 10).map((t) => `<li><details><summary><code>${e(t.file)}</code> (distance ${e(t.distance)})</summary>${pathSteps(t.path ?? [])}</details></li>`).join('');
+  return `<details class="finding ${e(finding.severity)}"${open ? ' open' : ''}>
+<summary><span class="badge">${e(SEVERITY[finding.severity])}</span> <code>${e(finding.id)}</code> <small>${e(x.kind)}, ${e(x.status)}, ${e(finding.visibility)} API · ${e(finding.consumers.length)} affected, ${e(finding.tests.length)} tests</small></summary>
+<h4>Contract change</h4>
 <ul>${changes}</ul>
+${x.baseSignature ? `<p>before:</p><pre class="sig"><code>${e(x.baseSignature)}</code></pre>` : ''}${x.headSignature ? `<p>after:</p><pre class="sig"><code>${e(x.headSignature)}</code></pre>` : ''}
 <h4>Affected files (${e(finding.consumers.length)})</h4>
-<ul>${consumers || '<li>none found</li>'}${more}</ul>
-<h4>Tests to run (${e(finding.tests.length)})</h4>
+<ul class="consumers">${consumers || '<li>none found</li>'}${more}</ul>
+<h4>Tests to run (${e(finding.tests.length)}, nearest first)</h4>
 <ul>${tests || '<li>no test reaches it</li>'}</ul>
-</section>`;
+</details>`;
+}
+
+/** Radio buttons that filter affected files by usage, with CSS only (style.css, :has). */
+export function filterBar(findings) {
+  const counts = { confirmed: 0, reexport: 0, potential: 0, unknown: 0 };
+  for (const f of findings) for (const c of f.consumers) counts[USAGE_GROUP[c.usage] ?? 'unknown'] += 1;
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const option = (id, label, n, checked = false) => `<input type="radio" name="usage" id="u-${id}"${checked ? ' checked' : ''}><label for="u-${id}">${label} (${n})</label>`;
+  return `<fieldset class="filter"><legend>Show affected files</legend>${option('all', 'all', total, true)}${option('confirmed', 'confirmed use', counts.confirmed)}${option('reexport', 're-exports only', counts.reexport)}${option('potential', 'may use', counts.potential)}${option('unknown', 'unknown', counts.unknown)}</fieldset>`;
 }
 
 export function reportPage(entry, recorded) {
   const r = recorded.report;
   const blind = r.untraced.length + r.globalImpact.length;
-  const findings = r.findings.map((f) => findingHtml(f)).join('\n');
-  return page(`DiffWatch on ${entry.repo}`, `<p><a href="../index.html">← DiffWatch</a></p>
+  const findings = r.findings.map((f, i) => findingHtml(f, { open: i === 0 })).join('\n');
+  return page(`DiffWatch on ${entry.repo}`, `<p><a href="../index.html#gallery">← all examples</a></p>
 <h1>${e(entry.repo)}: ${e(entry.subject)}</h1>
 <p><a href="${e(entry.url)}">${e(entry.url)}</a> · code licensed ${e(entry.license.spdx)}${entry.license.file ? ` (<code>${e(entry.license.file)}</code> in the repository)` : ''} · <code>${e(entry.parent.slice(0, 7))}</code> → <code>${e(entry.commit.slice(0, 7))}</code></p>
 ${entry.incomplete ? '<p class="warn"><strong>Incomplete analysis:</strong> a resource limit was hit; the report says which.</p>' : ''}
 <p>${e(r.summary.breaking)} breaking · ${e(r.summary.possiblyBreaking)} possibly breaking · ${e(r.summary.nonBreaking)} non-breaking (not shown) · ${e(r.summary.filesChanged)} files changed · ${e(blind)} blind spots or global-impact files</p>
 <p class="note">Recorded output of DiffWatch build <code>${e(entry.build)}</code>, not hand-edited. Non-breaking findings are left out of this page; the full report's SHA-256 is <code>${e(recorded.fullSha256)}</code>. Regenerate it with <code>diffwatch analyze --repo &lt;clone&gt; --base ${e(entry.parent)} --head ${e(entry.commit)} --json</code>. Source: <a href="${e(rawLink(`site/reports/${entry.id}.json`))}">recorded JSON</a>.</p>
-${findings}`);
+<p>Open a finding to see the contract change, every affected file and the tests to run. Open a file to see the import path that connects it to the change, step by step.</p>
+${filterBar(r.findings)}
+${findings}`, '../');
 }

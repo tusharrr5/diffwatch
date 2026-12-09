@@ -13,12 +13,50 @@ code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
 small, .note { color: var(--muted); }
-.finding { border-left: 4px solid var(--line); padding: 4px 0 4px 16px; margin: 24px 0; }
-.finding.breaking { border-left-color: var(--break); }
-.finding.possibly-breaking { border-left-color: var(--maybe); }
+
+
+
 .badge { font-size: 0.75rem; letter-spacing: 0.04em; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; }
 .breaking .badge { color: var(--break); }
 .possibly-breaking .badge { color: var(--maybe); }
 .warn { border: 1px solid var(--maybe); padding: 8px 12px; border-radius: 6px; }
 footer { margin: 48px auto 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 .sig { max-height: 9em; overflow: auto; white-space: pre-wrap; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 0 0 8px; }
+
+/* Header, skip link and focus: every control is reachable and visible from the keyboard. */
+.skip { position: absolute; left: -999px; top: 8px; background: var(--bg); padding: 6px 10px; border: 1px solid var(--line); }
+.skip:focus { left: 8px; }
+header { border-bottom: 1px solid var(--line); }
+header nav { max-width: 920px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+header .brand { font-weight: 600; margin-right: auto; text-decoration: none; color: var(--fg); }
+a:focus-visible, summary:focus-visible, input:focus-visible + label { outline: 3px solid var(--link); outline-offset: 2px; }
+pre.block { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 0.88rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cards > div { border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px; }
+.table-wrap { overflow-x: auto; }
+
+/* Report explorer: findings and paths open in place; the filter below is CSS only (no script). */
+details.finding { border-left: 4px solid var(--line); padding: 6px 0 6px 16px; margin: 18px 0; }
+details.finding.breaking { border-left-color: var(--break); }
+details.finding.possibly-breaking { border-left-color: var(--maybe); }
+details.finding > summary { cursor: pointer; font-size: 1.05rem; }
+.consumers summary, details.finding li summary { cursor: pointer; }
+ol.path { margin: 6px 0 10px; padding-left: 22px; font-size: 0.92rem; }
+.tag { font-size: 0.75rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--muted); }
+fieldset.filter { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+fieldset.filter label { cursor: pointer; padding: 2px 4px; }
+fieldset.filter input:checked + label { font-weight: 600; text-decoration: underline; }
+main:has(#u-confirmed:checked) .consumer:not([data-usage="confirmed"]),
+main:has(#u-reexport:checked) .consumer:not([data-usage="reexport"]),
+main:has(#u-potential:checked) .consumer:not([data-usage="potential"]),
+main:has(#u-unknown:checked) .consumer:not([data-usage="unknown"]) { display: none; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.55rem; }
+  th, td { padding: 6px 4px; }
+  details.finding { padding-left: 10px; }
+  table.stack thead { display: none; }
+  table.stack tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.stack td { display: block; border: 0; padding: 2px 0; }
+}
+main p, main li, main h1 { overflow-wrap: anywhere; }
