@@ -25,6 +25,12 @@ inputs:
   max-file-size-kb:
     description: Code files larger than this are not parsed, and the report says which. Empty = 1024.
     default: ''
+  ai-explanations:
+    description: "'true' adds a plain-words summary of breaking findings. Worded by Claude only for a public repository with anthropic-api-key set; otherwise built from the report. Default: off."
+    default: 'false'
+  anthropic-api-key:
+    description: Your Anthropic API key, from a repository secret (never written in the workflow). Used only with ai-explanations on a public repository; only finding facts are sent, never file contents.
+    default: ''
 
 runs:
   using: composite
@@ -94,4 +100,6 @@ runs:
         DIFFWATCH_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
         DIFFWATCH_MAX_MEMORY_MB: ${{ inputs.max-memory-mb }}
         DIFFWATCH_MAX_FILE_KB: ${{ inputs.max-file-size-kb }}
+        DIFFWATCH_AI_EXPLANATIONS: ${{ inputs.ai-explanations }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
       run: node "$GITHUB_ACTION_PATH/dist/action/main.js"

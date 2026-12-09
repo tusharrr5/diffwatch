@@ -262,6 +262,8 @@ export type Report = {
    */
   /** Only with `--risk` (decision #76): a review-risk heuristic, kept apart from the contract findings. */
   risk?: import('./risk/assess.js').RiskAssessment;
+  /** Only with `--explain` (decision #78): plain-words lines, AI-worded only where they passed the checks. */
+  explanations?: import('./explain/grounded.js').ExplainOutcome;
   hiddenCovered?: string[];
   /**
    * Ids of exports that are new in this PR (not one half of a rename). No finding: nothing can

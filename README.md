@@ -51,6 +51,11 @@ pnpm diffwatch analyze --repo /path/to/your-ts-repo --base main --head my-branch
 
 Add `--json` for machine-readable output. Two kinds of finding are hidden by default and listed by id at the end: exports that only *name* a changed type in their own types, and cascades whose every affected file and test is already listed by the export they use. `--show-mentions` reports the first kind in full, `--show-hidden` both. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo). Exit code 3 means the report is **incomplete**: a resource limit was hit, so findings may be missing. `--timeout <seconds>` (600), `--max-memory <mb>` (4096) and `--max-file-size <kb>` (1024) set the limits.
 
+Optional extras:
+
+- **`--risk`** adds a review-risk heuristic: points from size, spread, confirmed reach, untested breaks and file history, with the evidence. It is a ranking signal, not a probability (Q6 in the benchmark results).
+- **`--explain`** adds a plain-words summary of breaking findings. It is written from the report unless you set `ANTHROPIC_API_KEY` **and** pass `--repo-public`. Then Claude rewords the findings' facts (never file contents), and any sentence it can't trace to a finding is replaced by the report's own.
+
 ### Checking and overriding what counts as public
 
 `pnpm diffwatch surface --repo <path>` lists what each package publishes, mapped to source files, and flags any published subpath it couldn't map. Findings behind an unmapped subpath would be wrongly labelled internal. If the mapping is wrong, add `.diffwatch.yml` at the repo root. Its list replaces package.json's entry points:
@@ -102,6 +107,8 @@ Inputs (all optional):
 | `timeout-seconds` | `600` | Stop the analysis after this long |
 | `max-memory-mb` | `4096` | Stop the analysis if its heap grows past this. This limits the V8 heap, not the process: peak memory (RSS) runs about 300 MB higher. Size the runner for both |
 | `max-file-size-kb` | `1024` | Don't parse code files larger than this (usually generated code) |
+| `ai-explanations` | `'false'` | `'true'` adds a plain-words summary of breaking findings. It is written from the report, or by Claude for a **public** repository when `anthropic-api-key` is set. Only finding facts are sent, never file contents. Every AI sentence is checked against the findings, and replaced if it doesn't match |
+| `anthropic-api-key` | `''` | Your own key, from a repository secret: `${{ secrets.ANTHROPIC_API_KEY }}`. It is unused unless `ai-explanations` is on and the repository is public. Fork PRs get no secrets, so they fall back to the report's wording |
 
 When a limit is hit, the report starts with **INCOMPLETE ANALYSIS**, names the limit and what may be missing, and the Check Run is never green. With `fail-on-breaking: 'true'` it fails.
 If the token can't post (no `checks: write`, or a Dependabot PR), the run warns and names the missing permission instead of failing; the report is still in the job summary. With `fail-on-breaking: 'true'`, a breaking change still fails the job when no Check Run could be posted. If a newer commit was pushed while a run worked, that run leaves the comment to the newer one. GitHub errors are retried up to 3 times.

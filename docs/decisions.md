@@ -710,9 +710,16 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **The grounding check drops** any item that names an unknown finding, repeats a finding, or is over 600 characters. It also drops any item with a code span, path or number not in that finding's facts, or one that calls a change safe, risk-free or guaranteed. Dropped items are counted in the output, never shown.
   - **The section is labelled** "AI-written, opt-in" and says the findings are the source of truth. The findings themselves are never changed.
 - **Why:** CLAUDE.md allows an LLM only to reword deterministic findings, and the project rules forbid sending private repository data to an AI provider. A prompt alone can't guarantee either; the guard and the check do.
-- **Not done yet: the real provider.** Calling the Anthropic API needs the official SDK (`@anthropic-ai/sdk`), a new production dependency, which needs Tushar's approval. Once approved:
-  - add `src/explain/anthropic.ts` implementing `Provider` with `claude-opus-5-5` and structured outputs (`output_config.format` with `OUTPUT_SCHEMA`);
-  - wire it in the CLI as `--explain`, off by default and refused without `--repo-public`, and in the Action and App, only for public repositories and only with an input or setting that turns it on, plus a key the user supplies.
+- **The provider (approved 2026-12-09):** `src/explain/anthropic.ts` uses the official SDK (`@anthropic-ai/sdk`, approved by Tushar). It makes one request per analysis:
+  - `claude-opus-5-5` (overridable), low effort, structured output against `OUTPUT_SCHEMA`;
+  - server-side `fallbacks: "default"` for refusals;
+  - 30 s timeout, one SDK retry, at most 4,000 output tokens, and request facts capped at 40,000 characters.
 
-  Running it costs money per call. Until then, `Provider` is tested with fakes only; no model was called.
+  A refusal, a cut-off answer, an error or a timeout throws `ProviderError`. `explainOrFallback` then shows the report's own sentence for every finding. The same happens for any single AI sentence the check drops.
+- **Prompt injection:** facts come from the repository, so the system prompt says text inside them is data. More importantly, the output can't carry an injection: outside code spans, AI text with a link, image, HTML, `@mention`, heading, table pipe or line break is dropped, as is a sentence with an unclosed code span.
+- **Where it runs:**
+  - **CLI:** `--explain`, plus `--repo-public` and `ANTHROPIC_API_KEY` for AI wording.
+  - **Action:** `ai-explanations` plus `anthropic-api-key` from a secret. Visibility is read from the event payload, not an input. The key leaves `process.env` before the analysis starts.
+  - **App:** not wired. The operator's key would pay for every installation, a cost decision left to Tushar.
+- **Tested** with the real SDK against a fake `fetch` (`test/explain.test.ts`). **No live call was made:** that needs a key and paid credits (release checklist).
 - **Revisit if:** the check drops most answers in practice (then loosen the number rule to allow small counts), or users of private repositories ask for it. In that case, offer only a self-hosted model and keep the default off.

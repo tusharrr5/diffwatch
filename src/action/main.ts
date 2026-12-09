@@ -3,6 +3,8 @@
 // head, write the report to the job summary, then post the Check Run and the PR comment (publish.ts).
 import { appendFileSync, readFileSync } from 'node:fs';
 import { analyzeIsolated } from '../isolated.js';
+import { anthropicProvider } from '../explain/anthropic.js';
+import { explainOrFallback, formatOutcome } from '../explain/grounded.js';
 import { formatText } from '../report/text.js';
 import { gitHubApi } from './github.js';
 import { keepGate, publish } from './publish.js';
@@ -19,6 +21,9 @@ type Inputs = {
   readOnly: boolean;
   /** Public repos only: lets the "Not useful?" links name the PR (decision #53). */
   isPublic: boolean;
+  /** From the event payload, not an input: AI explanations are sent only when this is 'public' (decision #78). */
+  visibility: 'public' | 'private' | 'unknown';
+  aiExplanations: boolean;
   summaryPath?: string;
   /** From the `timeout-seconds`, `max-memory-mb` and `max-file-size-kb` inputs, when set. */
   limits: { timeoutMs?: number; maxMemoryMb?: number; maxFileBytes?: number };
@@ -53,6 +58,8 @@ function readInputs(): Inputs {
     failOnBreaking: process.env.DIFFWATCH_FAIL_ON_BREAKING === 'true',
     readOnly: event.pull_request.head.repo?.full_name !== repository,
     isPublic: event.repository?.private === false,
+    visibility: event.repository?.private === false ? 'public' : event.repository?.private === true ? 'private' : 'unknown',
+    aiExplanations: process.env.DIFFWATCH_AI_EXPLANATIONS === 'true',
     ...(summaryPath ? { summaryPath } : {}),
     limits: {
       ...(optionalNumber('DIFFWATCH_TIMEOUT_SECONDS') === undefined ? {} : { timeoutMs: optionalNumber('DIFFWATCH_TIMEOUT_SECONDS')! * 1000 }),
@@ -73,6 +80,9 @@ function optionalNumber(name: string): number | undefined {
 
 async function main(): Promise<void> {
   const inputs = readInputs();
+  // The key is taken out of the environment before the analysis runs, and kept only in this variable.
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
   // In a worker with time and memory limits (decision #61): a huge PR yields an incomplete report, not a hung job.
   const report = await analyzeIsolated({
     repo: inputs.repoDir,
@@ -82,7 +92,16 @@ async function main(): Promise<void> {
     showCovered: false,
     limits: inputs.limits,
   });
-  const text = formatText(report);
+  let text = formatText(report);
+  if (inputs.aiExplanations) {
+    // Opt-in. No key (fork PRs get no secrets), a private repo, or any failure: the report's own wording.
+    const provider = apiKey === undefined || apiKey === '' ? undefined : anthropicProvider({ apiKey });
+    const outcome = await explainOrFallback(report, { visibility: inputs.visibility, provider });
+    if (outcome.notSent !== undefined) console.log(`DiffWatch: AI explanations not requested from a provider (${outcome.notSent}).`);
+    if (outcome.failed !== undefined) console.log(`::warning::DiffWatch: AI explanations failed (${outcome.failed}); the report's own wording is used.`);
+    const section = formatOutcome(outcome);
+    if (section !== '') text = `${text.trimEnd()}\n\n${section}\n`;
+  }
   // The job summary has room for the whole report, and works even with a read-only token.
   if (inputs.summaryPath) appendFileSync(inputs.summaryPath, `${text}\n`);
   if (inputs.readOnly) {

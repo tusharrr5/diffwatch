@@ -11,6 +11,8 @@ import { DEFAULT_LIMITS } from './limits.js';
 import { formatJson } from './report/json.js';
 import { formatText } from './report/text.js';
 import { assessRisk, formatRisk } from './risk/assess.js';
+import { anthropicProvider, DEFAULT_MODEL } from './explain/anthropic.js';
+import { explainOrFallback, formatOutcome } from './explain/grounded.js';
 import { formatSurfaceText } from './report/surfaceText.js';
 import { analyzeSurface } from './surface.js';
 
@@ -31,6 +33,9 @@ program
   .option('--max-memory <mb>', 'stop the analysis if its heap grows past this (the process as a whole uses about 300 MB more)', String(DEFAULT_LIMITS.maxMemoryMb))
   .option('--max-file-size <kb>', 'do not parse code files larger than this', String(DEFAULT_LIMITS.maxFileBytes / 1024))
   .option('--risk', 'add a review-risk heuristic: change size and spread, reach, tests, file history (not a probability)')
+  .option('--explain', 'add a plain-words summary of breaking findings; worded by Claude only with ANTHROPIC_API_KEY set and --repo-public')
+  .option('--repo-public', 'state that the repository is public: only then are finding facts (never file contents) sent for --explain')
+  .option('--explain-model <id>', 'model for --explain', DEFAULT_MODEL)
   .action(async (options: AnalyzeFlags) => {
     try {
       const showHidden = options.showHidden === true;
@@ -48,7 +53,18 @@ program
       });
       // Risk reads git history in this process (read-only); the analysis itself ran isolated.
       if (options.risk === true) report.risk = assessRisk(resolve(options.repo), report);
-      const text = report.risk === undefined ? formatText(report) : `${formatText(report).trimEnd()}\n\n${formatRisk(report.risk)}\n`;
+      if (options.explain === true) {
+        // The key is read from the environment only, never from a flag (shell history) or a file in the repo.
+        const apiKey = process.env.ANTHROPIC_API_KEY;
+        const provider = apiKey === undefined || apiKey === '' ? undefined : anthropicProvider({ apiKey, model: options.explainModel });
+        report.explanations = await explainOrFallback(report, { visibility: options.repoPublic === true ? 'public' : 'unknown', provider });
+        if (report.explanations.notSent !== undefined) process.stderr.write(`--explain: nothing sent to an AI provider (${report.explanations.notSent}); using the report's own wording.\n`);
+        if (report.explanations.failed !== undefined) process.stderr.write(`--explain: the AI request failed (${report.explanations.failed}); using the report's own wording.\n`);
+      }
+      const sections = [formatText(report).trimEnd()];
+      if (report.risk !== undefined) sections.push(formatRisk(report.risk));
+      if (report.explanations !== undefined && report.explanations.lines.length > 0) sections.push(formatOutcome(report.explanations));
+      const text = `${sections.join('\n\n')}\n`;
       process.stdout.write(options.json ? formatJson(report) : text);
       if (report.incomplete !== undefined) process.exitCode = 3;
     } catch (error) {
@@ -64,6 +80,9 @@ type AnalyzeFlags = {
   showMentions?: boolean;
   showHidden?: boolean;
   risk?: boolean;
+  explain?: boolean;
+  repoPublic?: boolean;
+  explainModel: string;
   timeout: string;
   maxMemory: string;
   maxFileSize: string;

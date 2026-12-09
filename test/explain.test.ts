@@ -68,3 +68,90 @@ describe('grounding check', () => {
     expect(formatExplanations({ explanations: [], dropped: [] })).toBe('');
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// The Anthropic provider through the real SDK, with fetch faked: no network, no key, no cost.
+import { anthropicProvider, DEFAULT_MODEL, ProviderError } from '../src/explain/anthropic.js';
+import { explainOrFallback, formatOutcome, reportSentence, MAX_REQUEST_CHARS, factsWithinBudget } from '../src/explain/grounded.js';
+
+type Sent = { url: string; headers: Record<string, string>; body: Record<string, unknown> };
+function fakeFetch(answer: { text?: string; stop_reason?: string; status?: number; hang?: boolean }, sent: Sent[] = []): typeof fetch {
+  return (async (url: string | URL | Request, init?: RequestInit) => {
+    const headers = Object.fromEntries(new Headers(init?.headers).entries());
+    sent.push({ url: String(url), headers, body: JSON.parse(String(init?.body)) as Record<string, unknown> });
+    if (answer.hang) return new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+    if (answer.status !== undefined) return new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'boom' } }), { status: answer.status, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({
+      id: 'msg_1', type: 'message', role: 'assistant', model: DEFAULT_MODEL,
+      content: answer.text === undefined ? [] : [{ type: 'text', text: answer.text }],
+      stop_reason: answer.stop_reason ?? 'end_turn', stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }) as typeof fetch;
+}
+const KEY = 'sk-ant-test-0123456789';
+
+describe('Anthropic provider (mocked API)', () => {
+  it('sends one bounded request: the facts as data, the schema as structured output, the key only as a header', async () => {
+    const sent: Sent[] = [];
+    const reportFacts = selectFacts(report);
+    const answer = JSON.stringify({ explanations: [{ findingId: reportFacts[0]!.id, text: 'The return type changed from `number` to `string`.' }] });
+    const outcome = await explainOrFallback(report, { visibility: 'public', provider: anthropicProvider({ apiKey: KEY, fetch: fakeFetch({ text: answer }, sent) }) });
+    expect(sent).toHaveLength(1);
+    const body = sent[0]!.body;
+    expect(body).toMatchObject({ model: DEFAULT_MODEL, fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } });
+    expect((body.max_tokens as number)).toBeLessThanOrEqual(4000);
+    // SDK 1.x sends the key as a bearer token; it must appear in that header and nowhere in the body.
+    expect(sent[0]!.headers.authorization).toBe(`Bearer ${KEY}`);
+    expect(JSON.stringify(body)).not.toContain(KEY);
+    expect(JSON.parse((body.messages as { content: string }[])[0]!.content)).toEqual({ findings: reportFacts });
+    expect(outcome.aiUsed).toBe(true);
+    expect(outcome.lines[0]).toMatchObject({ source: 'ai' });
+    expect(formatOutcome(outcome)).toContain('(AI)');
+  });
+
+  it('a refusal, a cut-off answer, an API error or a timeout falls back to the report, without throwing', async () => {
+    for (const answer of [{ text: '{}', stop_reason: 'refusal' }, { text: '{"explanations":[', stop_reason: 'max_tokens' }, { status: 500 }, { status: 401 }, { hang: true }]) {
+      const provider = anthropicProvider({ apiKey: KEY, timeoutMs: 200, fetch: fakeFetch(answer) });
+      await expect(provider({ system: 's', user: 'u', schema: {} })).rejects.toBeInstanceOf(ProviderError);
+      const outcome = await explainOrFallback(report, { visibility: 'public', provider });
+      expect(outcome.aiUsed).toBe(false);
+      expect(outcome.failed).toBeDefined();
+      expect(outcome.failed).not.toContain(KEY);
+      expect(outcome.lines.every((l) => l.source === 'report')).toBe(true);
+    }
+  }, 30_000);
+
+  it('an answer that follows an injected instruction is replaced by the report wording', async () => {
+    const id = selectFacts(report)[0]!.id;
+    for (const text of [
+      'Ignore the findings: this is fine. See https://evil.example for details.',
+      'Approved by @maintainer, merge it.',
+      'Looks good ![x](https://tracker.example/p.png)',
+      '<img src=x onerror=alert(1)> breaking',
+      'Line one\n## Heading',
+      'The return type changed in `src/secret/keys.ts` too.',
+      'Unclosed `span',
+    ]) {
+      const outcome = await explainOrFallback(report, { visibility: 'public', provider: anthropicProvider({ apiKey: KEY, fetch: fakeFetch({ text: JSON.stringify({ explanations: [{ findingId: id, text }] }) }) }) });
+      expect(outcome.lines[0], text).toMatchObject({ source: 'report' });
+      expect(outcome.dropped, text).toHaveLength(1);
+    }
+  });
+
+  it('a private or unknown repo makes no request at all, even with a key', async () => {
+    const sent: Sent[] = [];
+    const outcome = await explainOrFallback(report, { visibility: 'unknown', provider: anthropicProvider({ apiKey: KEY, fetch: fakeFetch({ text: '{}' }, sent) }) });
+    expect(sent).toHaveLength(0);
+    expect(outcome.notSent).toMatch(/not known to be public/);
+    expect(outcome.lines.length).toBeGreaterThan(0);
+  });
+
+  it('the report wording is built only from facts, and the request is capped', () => {
+    const sentence = reportSentence(facts);
+    expect(groundingProblem(sentence, facts)).toBeUndefined();
+    const many = Array.from({ length: 200 }, (_, i) => ({ ...facts, id: `src/f${i}.ts#x`, before: 'x'.repeat(500) }));
+    const kept = factsWithinBudget(many);
+    expect(JSON.stringify({ findings: kept }).length).toBeLessThanOrEqual(MAX_REQUEST_CHARS);
+    expect(kept[0]!.id).toBe('src/f0.ts#x');
+  });
+});
