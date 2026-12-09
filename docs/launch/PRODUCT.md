@@ -30,13 +30,13 @@ It never runs the analyzed code, and the same input gives the same report. It ru
 
 ## Portfolio description
 
-**DiffWatch: change-impact analysis for TypeScript pull requests.** Personal project, 2026. TypeScript, Node.js, TypeScript compiler API (`ts-morph`), SQLite, GitHub REST API, Vitest.
+**DiffWatch: change-impact analysis for TypeScript pull requests.** Personal project, 2026. https://diffwatch.tusharbhojwani.tech. TypeScript, Node.js, TypeScript compiler API (`ts-morph`), SQLite, GitHub REST API, Vitest.
 
 - **What it does:** DiffWatch reads two commits of a repository and reports which exported contracts changed, who imports them and which tests reach them, each with the dependency path that proves it.
 - **How it ships:**
   - a CLI and a released GitHub Action (`v0.1.1`);
   - a self-hosted GitHub App: webhooks, a SQLite job queue, snapshots read through the REST API, each analysis in a resource-limited child process;
-  - a static website with recorded example reports: https://tusharrr5.github.io/diffwatch/.
+  - a static website with recorded example reports: https://diffwatch.tusharbhojwani.tech.
 - **How it was evaluated:**
   - methodology registered before every benchmark run;
   - on the final held-out set of six open-source repositories (60 commits), the consumer list had precision 0.978 and recall 0.982 on the 37.6% of claims an independent oracle could judge;

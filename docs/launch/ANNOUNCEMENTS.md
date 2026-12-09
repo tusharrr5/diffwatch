@@ -20,6 +20,7 @@
 >
 > It runs as a CLI, a GitHub Action, and a self-hosted GitHub App (tested against a simulated GitHub so far). An independent security review found 7 high and medium issues, all now fixed with regression tests.
 >
+> Website with recorded reports: https://diffwatch.tusharbhojwani.tech
 > Code, benchmark and limitations: https://github.com/tusharrr5/diffwatch
 >
 > #TypeScript #StaticAnalysis #DeveloperTools #OpenSource
@@ -46,7 +47,7 @@
 >
 > CLI and GitHub Action today, plus a self-hosted GitHub App that has not seen real traffic yet. Feedback on false positives is most welcome: each PR comment has a "Not useful?" link.
 >
-> https://github.com/tusharrr5/diffwatch
+> https://diffwatch.tusharbhojwani.tech · https://github.com/tusharrr5/diffwatch
 
 ## Sources
 

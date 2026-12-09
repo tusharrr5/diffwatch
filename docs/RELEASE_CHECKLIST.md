@@ -20,7 +20,7 @@ Every step that needs your account, your browser, your money or your decision. E
 | 8 | Install the App on the sandbox | **App go-live** |
 | 9 | A genuine App analysis | **App go-live** |
 | 11 | Choose and set up App hosting | **App go-live** (paid; your decision) |
-| 10 | Deploy the website | **done** at tusharrr5.github.io/diffwatch; custom domain waits for DNS (step 10) |
+| 10 | Deploy the website | **done**: https://diffwatch.tusharbhojwani.tech |
 | 12 | Live AI verification | optional (costs API credits) |
 
 The CLI and the Action can be released (v0.2.0) without the App: steps 5–9 and 11 gate only the App.
@@ -174,42 +174,12 @@ git -C ~/Desktop/diff status --short deploy
 
 ## 10. Deploy the website
 
-**Done (2026-12-09):** published with GitHub Pages from the Site workflow at https://tusharrr5.github.io/diffwatch/.
+**Done (2026-12-09):** live at https://diffwatch.tusharbhojwani.tech via GitHub Pages and the Site workflow.
+- The domain `tusharbhojwani.tech` is verified for the account. DNS has `CNAME diffwatch → tusharrr5.github.io` at `ns1.dns.host`.
+- The certificate is approved (expires 2027-03-09; GitHub renews it) and HTTPS is enforced.
+- `http://` and https://tusharrr5.github.io/diffwatch/ redirect to it with a 301.
 
-**Custom domain `diffwatch.tusharbhojwani.tech`: not yet.**
-- It was set once, but the CNAME record never reached the domain's nameservers (`ns1`–`ns4.dns.host`, ClouDNS). Their zone serial stayed at `2026112605`.
-- Setting a custom domain makes GitHub redirect the old URL to it, so the site was unreachable until the domain was removed again.
-
-To switch without downtime, in this order:
-
-1. **Verify the domain for your account first:** https://github.com/settings/pages → **Add a domain** → `tusharbhojwani.tech`, then add the TXT record it shows. Once verified, no other GitHub account can claim the subdomain while the next steps run.
-2. **Add the DNS record** in the zone that `ns1.dns.host` serves:
-
-   | Type | Host / name | Value / target | TTL |
-   |---|---|---|---|
-   | CNAME | `diffwatch` | `tusharrr5.github.io` | default (e.g. 3600) |
-
-3. **Check that the domain's own nameserver has it** (not a cache):
-
-   ```bash
-   dig @ns1.dns.host +short CNAME diffwatch.tusharbhojwani.tech
-   ```
-
-   **Expect:** `tusharrr5.github.io.`. Don't go on until it prints this.
-
-4. **Set the custom domain and redeploy:**
-
-   ```bash
-   gh api -X PUT repos/tusharrr5/diffwatch/pages -f cname=diffwatch.tusharbhojwani.tech && gh workflow run pages.yml --ref main
-   ```
-
-5. **When the certificate exists** (minutes to about an hour), enforce HTTPS:
-
-   ```bash
-   gh api -X PUT repos/tusharrr5/diffwatch/pages -F https_enforced=true
-   ```
-
-   Then check that https://diffwatch.tusharbhojwani.tech answers, and point the README and the repository website field at it.
+**Checked live:** all 8 files are identical to the local build; 54 in-page links and the 26 GitHub links resolve; CSP on every page, no scripts; the layout fits a 375 px phone screen.
 
 **To redeploy** after changing `site/`: `gh workflow run pages.yml --ref main`.
 

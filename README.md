@@ -4,7 +4,7 @@
 
 **Tells you what a TypeScript pull request could break — which exported contracts changed, who depends on them, and which tests to run — with the dependency path as evidence for every claim.**
 
-Website, with recorded reports on real pull requests: **https://tusharrr5.github.io/diffwatch/**
+Website, with recorded reports on real pull requests: **https://diffwatch.tusharbhojwani.tech**
 
 <p align="center">
   <a href="https://github.com/tusharrr5/diffwatch/pull/2#issuecomment-7463397546"><img src="docs/images/pr-comment.png" width="520" alt="DiffWatch's comment on a pull request: a renamed internal function shown as breaking with all callers updated in the PR, a non-breaking change with its affected files and tests, and a Not useful? link under each finding"></a>
@@ -209,7 +209,7 @@ No new release yet: `v0.1.1` (CLI and Action) is the latest. The next one, propo
 - **CLI and contract engine:** complete; 615 tests, all passing in CI on Node 24; on Node 20 the CLI and Action tests pass and the 26 App tests that need Node 22's SQLite are skipped.
 - **GitHub Action:** released (`v0.1.1`, `@v0`); tested from a separate private repository. Fork pull requests are not yet tested on GitHub.
 - **GitHub App:** self-hosted. **Tested locally against a simulated GitHub; not yet registered or run against real GitHub traffic.** See [docs/APP.md](docs/APP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-- **Website:** https://tusharrr5.github.io/diffwatch/, built from recorded reports (`site/`) and published with GitHub Pages.
+- **Website:** https://diffwatch.tusharbhojwani.tech, built from recorded reports (`site/`) and published with GitHub Pages.
 - **Security:** an independent review's high and medium findings are fixed; residual risks are in [docs/SECURITY_REVIEW_FINAL.md](docs/SECURITY_REVIEW_FINAL.md).
 - **Not on npm.**
 
@@ -222,7 +222,7 @@ Known limitations: root `tsconfig.json` only (`extends` not followed), plus the 
 3. ✅ GitHub Action (released); ✅ GitHub App, built and tested locally (not yet run on real GitHub)
 4. ✅ Benchmark: three registered held-out rounds, file-level baselines, mutation testing. `vitest related` was not run: it loads the target's config
 5. ✅ Risk heuristic, measured against a size-only baseline
-6. ✅ Website and gallery of recorded reports (https://tusharrr5.github.io/diffwatch/)
+6. ✅ Website and gallery of recorded reports (https://diffwatch.tusharbhojwani.tech)
 7. ✅ Optional, off-by-default AI rewording of the findings, public repositories only
 
 Next: running the App against real GitHub, then user testing. No new features are planned before that.

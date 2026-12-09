@@ -60,7 +60,7 @@ pnpm diffwatch analyze --repo /tmp/diffwatch-demo --base base --head rename-expo
 
 ## 6. On GitHub (45 s)
 
-Show this repository's own PR #2 comment (README image), a real comment of the released Action. Then show the website's recorded reports at https://tusharrr5.github.io/diffwatch/, or preview them locally:
+Show this repository's own PR #2 comment (README image), a real comment of the released Action. Then show the website's recorded reports at https://diffwatch.tusharbhojwani.tech, or preview them locally:
 
 ```bash
 node site/build.mjs && python3 -m http.server 8765 --bind 127.0.0.1 --directory site/dist

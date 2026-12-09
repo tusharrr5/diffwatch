@@ -69,7 +69,7 @@ All verified on this machine (macOS, Node 24.11.1) unless marked otherwise.
 | Full suite on an idle machine | verified | 615 of 615, three runs in a row, about 49 s each |
 | Container (Colima profile `diffwatch`, 2 CPU, 8 GB) | verified | `deploy/verify-container.sh`: 31 of 31 checks; CPU throttling measured (99% at `--cpus 1`, 200% without); base image pinned by digest (`8f085c5`) |
 | Fresh clone of `8f085c5` | verified | frozen install; one vitest (5.1.2); typecheck; build; 615 of 615; site build identical; `pnpm pack`; install from the tarball reproduces 5 expected reports; `pnpm audit` (all and prod): none; production-only install runs the CLI and the App |
-| Website | verified locally | reproducible build; 69 internal links resolve; CSP on all 6 pages, no scripts; phone dark and desktop light; keyboard focus |
+| Website | verified live at https://diffwatch.tusharbhojwani.tech (2026-12-09): 8 files identical to the build, 54 in-page links and 26 GitHub links resolve, HTTPS enforced, phone layout; earlier, locally: | reproducible build; 69 internal links resolve; CSP on all 6 pages, no scripts; phone dark and desktop light; keyboard focus |
 | Launch materials | written | `docs/launch/`, `docs/INSTALL.md`; not published |
 | Node 20 | verified remotely only | CI run 48318957490: 589 pass, 26 App tests skipped (they need Node 22's SQLite); Node 20 is not installed on this machine |
 | Action changes of L8 on GitHub | not verified | they run only in a workflow on a PR (the dogfood workflow) |
@@ -99,7 +99,7 @@ Nothing here can be done for you. Each line says why. The exact steps, URLs, com
 7. Hosting: paid, your decision.
 
 **Optional:**
-8. Website custom domain `diffwatch.tusharbhojwani.tech`: the DNS record never reached the domain's nameservers; follow checklist step 10 in order.
+8. ~~Website on the custom domain~~ done 2026-12-09: https://diffwatch.tusharbhojwani.tech, domain verified, HTTPS enforced.
 9. A live AI check: costs API credits.
 10. A second labeler for Q3.
 

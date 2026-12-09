@@ -33,7 +33,7 @@ There are no readiness percentages: a state plus its evidence says more than a n
 | Benchmark (Phase 3) | **verified**, with stated limits | [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md) |
 | Mutation testing | **verified**: strict 77.9% | Q4, `bench/results/mutation/mutation-final.json` |
 | Risk heuristic (Phase 4) | **verified**, as a ranking | Q6 (decision #76) |
-| Website (Phase 5) | **published** with GitHub Pages at https://tusharrr5.github.io/diffwatch/; the custom domain `diffwatch.tusharbhojwani.tech` waits for its DNS record (checklist step 10) | reproducible; 69 internal links; CSP on 6 pages, no scripts; phone and desktop, dark and light, keyboard |
+| Website (Phase 5) | **published** with GitHub Pages at https://diffwatch.tusharbhojwani.tech; custom domain verified, HTTPS enforced, all 8 files and 54 in-page links checked live on 2026-12-09 | reproducible; 69 internal links; CSP on 6 pages, no scripts; phone and desktop, dark and light, keyboard |
 | AI explanations (Phase 6) | **verified locally** with a mocked API; live use **optional** (costs credits) | decision #78 |
 | Security review | **verified**: H1–H3 and M1–M4 fixed, each with a test written first; the rest fixed or accepted with reasons | [SECURITY_REVIEW_FINAL.md](SECURITY_REVIEW_FINAL.md) |
 | Release checklist | **done** | 14 steps; step 5 done locally |
@@ -93,7 +93,6 @@ All numbers come from `bench/results/`; BENCHMARK_RESULTS.md explains their limi
 - **A genuine fork PR** (M1), the **M2 job summary**, and the **feedback links in a browser** (M4).
 - **The AI layer with a real model.**
 - **Cross-package consumer claims** (62% of `heldout3` claims).
-- **The website on a real host.**
 - **The compose file** (no Compose plugin here; the script checks the same limits with `docker run`).
 - **Node 20 locally** (only in CI).
 

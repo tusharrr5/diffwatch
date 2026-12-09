@@ -2,7 +2,7 @@
 
 Each bullet names its evidence. Pick 3–4.
 
-- **Built DiffWatch,** a TypeScript change-impact analyzer: it reports changed exported contracts, their dependents and the tests to run for a pull request, using the TypeScript compiler API and a single-pass import graph. Ships as a CLI, a released GitHub Action and a self-hosted GitHub App. *(README; `v0.1.1` release)*
+- **Built DiffWatch,** a TypeScript change-impact analyzer: it reports changed exported contracts, their dependents and the tests to run for a pull request, using the TypeScript compiler API and a single-pass import graph. Ships as a CLI, a released GitHub Action and a self-hosted GitHub App. *(README; `v0.1.1` release; https://diffwatch.tusharbhojwani.tech)*
 - **Designed a pre-registered benchmark** against a `findReferences` oracle:
   - 0.978 precision and 0.982 recall on a final held-out set of 60 commits from six open-source repositories, on the 37.6% of claims the oracle could judge;
   - file-level tools (madge, dependency-cruiser) on the same commits had precision 0.138 and recall 0.652, with all their answers scored;
