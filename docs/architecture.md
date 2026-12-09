@@ -132,3 +132,48 @@ Wraps the same pipeline for pull requests. Nothing in the analysis changes; only
 | 4 | `src/action/github.ts` | API URL, repo, PR number, token | the REST calls (create check run; list, create and update comments; the PR's head commit) with Node's `fetch`: 30 s timeout per request, up to 3 tries on network errors, 5xx and rate limits; failures are a `GitHubError` (decision #56) |
 
 `.github/workflows/diffwatch.yml` runs the Action on this repo's own PRs with `uses: tusharrr5/diffwatch@main`, so a PR can never change the code that analyzes it.
+
+## GitHub API snapshots (decision #74)
+
+The App has no checkout. `src/github/snapshot.ts` rebuilds both commits of a PR as real git objects in a local bare store, then hands that store to the unchanged pipeline. Stages 1–6 can't tell the difference.
+
+| Step | File | Does |
+|---|---|---|
+| 1 | `src/github/rest.ts` | one REST client for the Action and the App: timeouts, retries, rate limits, size caps |
+| 2 | `src/github/snapshot.ts` | the merge base (compare), each commit's root tree (recursive), then the blobs it needs: one tarball when many are missing, single blobs when few are |
+| 3 | `src/github/tar.ts` | reads the tarball in memory (pax and GNU long names, symlinks), never writing by entry name |
+| 4 | `src/github/gitObjects.ts` | writes blobs, trees and a commit as loose objects. Each blob's SHA must match, and each rebuilt tree's SHA must match GitHub's, or the snapshot is refused |
+
+The report is produced on the local commits; the real SHAs are written back into it. Tests check that all 30 fixtures give the same report through the API as through local git.
+
+## GitHub App (Phase 2b, decision #75)
+
+One Node process (`src/app/main.ts`) with three parts and a SQLite file:
+
+| Part | File | Does |
+|---|---|---|
+| Webhook server | `src/app/server.ts`, `webhook.ts` | `POST /webhook`: size cap, HMAC check on the raw bytes, event allowlist, delivery dedup, then queue or cancel. `/healthz`, `/readyz` |
+| Job store | `src/app/store.ts` | jobs keyed by (repository, PR, head SHA); supersession; claims with leases; per-installation running and queued limits; crash recovery |
+| Worker | `src/app/worker.ts` | for each job: a scoped token (`auth.ts`), an in-progress Check Run, the snapshot, the analysis in a child process, a supersession check, then `publish()` from the Action |
+| Analysis process | `src/app/runner.ts`, `analysisChild.ts` | one child process per analysis: heap limit, timeout, memory watchdog, an environment with no secrets; reads the store with git and returns the report as JSON |
+
+Logs are JSON lines with secrets redacted (`log.ts`); settings come from the environment (`config.ts`). Deployment: `deploy/`, `docs/APP.md`. Threats and defences: `docs/THREAT_MODEL.md`.
+
+## Risk heuristic (Phase 4, decision #76)
+
+`src/risk/assess.ts`, behind `--risk`, runs after the report is complete:
+- `changeStats` uses `git diff --numstat`, and `fileHistory` uses `git log` from the base commit backwards;
+- `scoreRisk` is pure: it turns the signals into points, a level, and the guards (incomplete is unknown; blind spots keep it above low);
+- contract breaks stay in the findings and are only counted next to the score.
+
+## AI explanations (Phase 6, decision #78)
+
+`src/explain/grounded.ts` is not part of the pipeline: nothing in stages 1–6 calls it. Given a finished report and a provider, it:
+1. sends the facts of breaking findings (never file contents), and only for repositories known to be public;
+2. checks every returned sentence against its finding's facts, dropping what doesn't match.
+
+No provider is wired in yet (it needs the SDK dependency approved).
+
+## Static site (Phase 5, decision #77)
+
+`site/record.mjs` runs the CLI on the gallery commits and stores trimmed reports in `site/reports/`. `site/build.mjs` turns those files and the benchmark summaries into `site/dist/`, with no git, network or analysis. `site/render.mjs` holds the escaping and the link-every-number rule, and is unit-tested.
