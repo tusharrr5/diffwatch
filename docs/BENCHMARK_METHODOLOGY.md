@@ -142,6 +142,31 @@ Q3's labeled PRs need a human labeler, and a second one for agreement; that rema
 
   Hand checks cover every confirmed FP and every FN when a repo has at most 50 of them. Above that, a deterministic sample: the first 20 by (finding id, file).
 
+## Q6: does the review-risk heuristic rank later-fixed changes higher? (registered 2026-12-09, before any run)
+
+The heuristic (decision #76, `src/risk/assess.ts`) has hand-set points, not fitted ones. The only thing looked at before this registration was one `ky` range, which led to the fix-history signal using a share instead of a count. So `ky` is left out here.
+
+- **Changes:** in `zod` and `hono` (development repos for Q1, never used for risk), the last 200 first-parent, non-merge commits before 2026-06-01. Each is scored as a change from its parent. Commits that change no source file (per the rule in `assess.ts`) are skipped.
+- **Label, "fixed later":** a later first-parent commit within 60 days whose subject matches `fix|fixes|fixed|bug|hotfix|revert|regression` touches one of the change's source files. This is a crude, SZZ-like proxy:
+  - it counts fixes of older bugs in the same file;
+  - it misses fixes that don't say "fix".
+
+  Both directions add noise. It measures whether the files and changes the heuristic flags get fixed more, not whether the change caused a bug.
+- **Reported, all of it:**
+  - rows per level, with the fixed-later rate;
+  - the base rate;
+  - AUC of the points against the label;
+  - AUC without the history signals (fix-history, churn);
+  - AUC of source lines changed alone (the size-only baseline);
+  - the difference between points AUC and lines AUC.
+
+  Each with a 95% bootstrap interval (resampling changes, mulberry32 seed 1, 2000 resamples).
+- **Read as ranking better than chance** if the lower bound of the points AUC is above 0.5.
+- **Read as adding something over size alone** if the lower bound of (points AUC − lines AUC) is above 0.
+- **Expected leak, stated now:** fix-history looks at past fixes of the same files, and the label at future ones. Files that get fixed often will score on both. The AUC without the history signals shows how much depends on that.
+- **Frozen:** the heuristic, its points and bands, and this script, at the commit containing this section. Whatever the result, the points are not changed to fit it. A changed heuristic is a new version, and must be measured on other repositories.
+- **Script:** `node bench/risk.mjs zod hono`. Output: `bench/results/risk-q6.json`.
+
 ## BugsJS
 
 BugsJS (Gyimesi et al., ICST 2019) is a set of bugs from 10 JavaScript server-side projects, each with a buggy and a fixed version and the tests that expose the bug.

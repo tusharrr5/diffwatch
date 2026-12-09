@@ -10,6 +10,7 @@ import { analyzeIsolated } from './isolated.js';
 import { DEFAULT_LIMITS } from './limits.js';
 import { formatJson } from './report/json.js';
 import { formatText } from './report/text.js';
+import { assessRisk, formatRisk } from './risk/assess.js';
 import { formatSurfaceText } from './report/surfaceText.js';
 import { analyzeSurface } from './surface.js';
 
@@ -29,6 +30,7 @@ program
   .option('--timeout <seconds>', 'stop the analysis after this long', String(DEFAULT_LIMITS.timeoutMs / 1000))
   .option('--max-memory <mb>', 'stop the analysis if its heap grows past this (the process as a whole uses about 300 MB more)', String(DEFAULT_LIMITS.maxMemoryMb))
   .option('--max-file-size <kb>', 'do not parse code files larger than this', String(DEFAULT_LIMITS.maxFileBytes / 1024))
+  .option('--risk', 'add a review-risk heuristic: change size and spread, reach, tests, file history (not a probability)')
   .action(async (options: AnalyzeFlags) => {
     try {
       const showHidden = options.showHidden === true;
@@ -44,7 +46,10 @@ program
           maxFileBytes: Math.floor(positive(options.maxFileSize, '--max-file-size') * 1024),
         },
       });
-      process.stdout.write(options.json ? formatJson(report) : formatText(report));
+      // Risk reads git history in this process (read-only); the analysis itself ran isolated.
+      if (options.risk === true) report.risk = assessRisk(resolve(options.repo), report);
+      const text = report.risk === undefined ? formatText(report) : `${formatText(report).trimEnd()}\n\n${formatRisk(report.risk)}\n`;
+      process.stdout.write(options.json ? formatJson(report) : text);
       if (report.incomplete !== undefined) process.exitCode = 3;
     } catch (error) {
       fail(error);
@@ -58,6 +63,7 @@ type AnalyzeFlags = {
   json?: boolean;
   showMentions?: boolean;
   showHidden?: boolean;
+  risk?: boolean;
   timeout: string;
   maxMemory: string;
   maxFileSize: string;

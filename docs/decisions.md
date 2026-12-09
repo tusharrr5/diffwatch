@@ -665,3 +665,24 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - log redaction.
 - **Not verified:** a real GitHub App registration, real webhooks, real installation tokens, Linux cgroup limits in a container. They need an App registered by Tushar (human checklist).
 - **Revisit if:** more than one App process is needed. SQLite is then a single writer, so move the queue to Postgres, or keep one writer.
+
+### 76. Risk is a hand-set, explained heuristic, shown apart from contract breaks
+
+- **Decision:** `--risk` adds a review-risk level (low / medium / high / unknown) from six signals, each with fixed points and a line of evidence:
+  - **size:** source lines added and deleted. 50 / 200 / 500 → 1 / 2 / 3 points.
+  - **spread:** source files changed. 3 / 6 / 16 → 1 / 2 / 3 points.
+  - **reach:** files *confirmed* to use a changed export. 1 / 6 / 21 → 1 / 2 / 3 points.
+  - **untested:** a breaking or possibly-breaking export that has users but no test reaching it → 2 points.
+  - **fix-history:** the share of the last 300 commits before base, touching these files, whose subject looks like a fix. At least 5 commits; 25% / 40% → 1 / 2 points.
+  - **churn:** a changed file touched by 30 or more of those commits → 1 point.
+
+  Bands: 3 points for medium, 6 for high.
+- **Guards on the level:**
+  - an incomplete analysis is always `unknown`;
+  - blind spots, global impact or unconfirmed users raise `low` to `medium`, with the reason shown;
+  - the text says it is not a probability, and that low does not mean safe.
+- **Contract breaks are not in the score.** They are the findings, reported next to it as counts. Mixing them in would hide one strong signal inside a sum.
+- **Why hand-set, not learned:** there is no labeled set of risky changes to fit to. A model fitted to a proxy label would look precise without being so. Hand-set points can each be explained in one line. Q6 measures them once on history (registered before the run), and the result is published whatever it is.
+- **History only up to base:** `git log` starts at the base commit, so no later information leaks into the score. Same input, same output. It runs in the CLI process after the isolated analysis, reading git only.
+- **Not in the App comment yet:** the risk level is CLI- and JSON-only, until Q6 shows whether it ranks anything.
+- **Revisit if:** Q6 shows no ranking above chance. Then say so, and keep the level out of any default output. Or if labeled data appears (Q3's labels, reviewer feedback): then points could be fitted, with a held-out check.

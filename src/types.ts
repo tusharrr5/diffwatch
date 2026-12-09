@@ -260,6 +260,8 @@ export type Report = {
    * they reach is listed by the changed export they use (decision #41). Present only when not
    * empty; `--show-hidden` reports them as findings instead.
    */
+  /** Only with `--risk` (decision #76): a review-risk heuristic, kept apart from the contract findings. */
+  risk?: import('./risk/assess.js').RiskAssessment;
   hiddenCovered?: string[];
   /**
    * Ids of exports that are new in this PR (not one half of a rename). No finding: nothing can
