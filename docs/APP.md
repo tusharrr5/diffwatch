@@ -10,7 +10,7 @@ The App runs the same analysis as the CLI and the Action, triggered by GitHub we
 2. The server checks the HMAC signature on the raw bytes, drops a delivery it has seen, and queues a job keyed by (repository, PR, head SHA). A newer push supersedes queued work and stops running work for the same PR.
 3. A worker takes the job and asks for an installation token scoped to that one repository. It creates an in-progress Check Run named **DiffWatch**.
 4. It reads both commits through the REST API into a local git store, verifying every blob and the root tree SHA (decision #74).
-5. It runs the analysis in a child process with time, heap and resident-memory limits, with no token in that process.
+5. It runs the analysis in a child process with time, heap and resident-memory limits, with no token in that process. The snapshot before it is built in its own child process too (decision #79), so a large pull request can't block webhooks or health checks.
 6. It checks the result isn't stale, then completes the Check Run and writes or updates the one sticky comment. This is the same `publish` code as the Action.
 
 A "Re-run" on the DiffWatch check analyzes the head again. Closing a PR cancels its queued work. Uninstalling cancels every job of the installation and deletes its stored snapshots.

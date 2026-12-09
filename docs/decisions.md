@@ -723,3 +723,14 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **App:** not wired. The operator's key would pay for every installation, a cost decision left to Tushar.
 - **Tested** with the real SDK against a fake `fetch` (`test/explain.test.ts`). **No live call was made:** that needs a key and paid credits (release checklist).
 - **Revisit if:** the check drops most answers in practice (then loosen the number rule to allow small counts), or users of private repositories ask for it. In that case, offer only a self-hosted model and keep the default off.
+
+### 79. The App builds each API snapshot in a child process
+
+- **Decision:** `src/app/snapshotRunner.ts` spawns `snapshotChild.ts` for every snapshot. The child gets the request and the repository-scoped installation token on stdin, builds the snapshot exactly as before (`buildApiSnapshot`), and writes the result or the error as JSON. The parent:
+  - kills it at the deadline (180 s), on cancellation, or over the resident-memory limit, and reads a V8 heap abort as "too large";
+  - removes the killed child's half-written objects;
+  - rebuilds `SnapshotError` and `GitHubError` from the child's JSON, so the worker's retry and refusal logic is unchanged.
+- **Why:** security review M2. Tar parsing, SHA-1 hashing and object writing are synchronous. In the server process, a large or hostile pull request could block webhooks and health checks for its whole duration, and a deadline could act only between requests. A child process is the pattern decision #75 already uses for the analysis, so there is no new mechanism to learn. A worker thread was not chosen: it shares the process's memory, so a memory limit could not stop it cleanly.
+- **Cost:** one more process start per job (tens of milliseconds), and the token now crosses a pipe to a process of our own code.
+- **Revisit if:** process start-up shows up in job latency, or the snapshot and analysis are merged into one child (then the analysis child would need the token, which decision #75 avoids).
+

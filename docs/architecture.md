@@ -154,7 +154,8 @@ One Node process (`src/app/main.ts`) with three parts and a SQLite file:
 |---|---|---|
 | Webhook server | `src/app/server.ts`, `webhook.ts` | `POST /webhook`: size cap, HMAC check on the raw bytes, event allowlist, delivery dedup, then queue or cancel. `/healthz`, `/readyz` |
 | Job store | `src/app/store.ts` | jobs keyed by (repository, PR, head SHA); supersession; claims with leases; per-installation running and queued limits; crash recovery |
-| Worker | `src/app/worker.ts` | for each job: a scoped token (`auth.ts`), an in-progress Check Run, the snapshot, the analysis in a child process, a supersession check, then `publish()` from the Action |
+| Worker | `src/app/worker.ts` | for each job: a scoped token (`auth.ts`), an in-progress Check Run, the snapshot in a child process, the analysis in another, a supersession check, then `publish()` from the Action |
+| Snapshot process | `src/app/snapshotRunner.ts`, `snapshotChild.ts` | one child process per snapshot (decision #79): gets the repository-scoped token on stdin, builds the API snapshot, returns it as JSON; killed at the deadline, on cancellation or over the memory limit, so the server's event loop never does the heavy work |
 | Analysis process | `src/app/runner.ts`, `analysisChild.ts` | one child process per analysis: heap limit, timeout, memory watchdog, an environment with no secrets; reads the store with git and returns the report as JSON |
 
 Logs are JSON lines with secrets redacted (`log.ts`); settings come from the environment (`config.ts`). Deployment: `deploy/`, `docs/APP.md`. Threats and defences: `docs/THREAT_MODEL.md`.

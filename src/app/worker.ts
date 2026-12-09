@@ -7,13 +7,14 @@ import { join } from 'node:path';
 import { gitHubApi } from '../action/github.js';
 import { publish, reportTitle, truncate, MAX_REPORT } from '../action/publish.js';
 import { GitHubError, restClient, type RestClient } from '../github/rest.js';
-import { buildApiSnapshot, SnapshotError, type SnapshotLimits } from '../github/snapshot.js';
+import { DEFAULT_SNAPSHOT_LIMITS, SnapshotError, type SnapshotLimits } from '../github/snapshot.js';
 import { formatText } from '../report/text.js';
 import type { Report } from '../types.js';
 import type { AppConfig } from './config.js';
 import type { TokenSource } from './auth.js';
 import type { Logger } from './log.js';
 import { Cancelled, runAnalysis, type RunLimits } from './runner.js';
+import { runSnapshot } from './snapshotRunner.js';
 import type { Job, JobStore } from './store.js';
 
 export type WorkerDeps = {
@@ -30,6 +31,8 @@ export type WorkerDeps = {
   runLimits?: Partial<RunLimits>;
   /** The built analysis child (dist/app/analysisChild.js); tests running from src/ pass it. */
   childPath?: string;
+  /** The built snapshot child (dist/app/snapshotChild.js), likewise. */
+  snapshotChildPath?: string;
 };
 
 /** A lease longer than any analysis: a job whose worker died is picked up again after it. */
@@ -91,11 +94,15 @@ export function createWorker(deps: WorkerDeps) {
     let checkRunId: number | undefined;
     try {
       checkRunId = await startCheckRun(client, job);
-      // A superseded, closed or uninstalled job stops at its next request instead of downloading on.
-      const shouldStop = () => {
-        if (signal.aborted) throw new Cancelled();
-      };
-      const snapshot = await buildApiSnapshot(client, job.repo, job.baseSha, job.headSha, storeDir(job), deps.snapshotLimits, { shouldStop });
+      // Built in its own process (M2): a superseded, closed or uninstalled job, the deadline or the
+      // memory limit kills it at once, even mid-hashing, and the server's event loop stays free.
+      const limits = deps.snapshotLimits ?? DEFAULT_SNAPSHOT_LIMITS;
+      const snapshot = await runSnapshot(
+        { apiUrl: config.apiUrl, token: await tokens.token(job.installationId, job.repoId), repository: job.repo, base: job.baseSha, head: job.headSha, gitDir: storeDir(job), limits },
+        { deadlineMs: limits.deadlineMs ?? DEFAULT_SNAPSHOT_LIMITS.deadlineMs!, maxHeapMb: config.maxHeapMb, maxRssMb: config.maxRssMb },
+        signal,
+        deps.snapshotChildPath,
+      );
       writeFileSync(join(storeDir(job), 'last-used'), String(now()));
       if (signal.aborted) throw new Cancelled();
       const local = await runAnalysis(

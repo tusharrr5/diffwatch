@@ -9,6 +9,7 @@ GitHub ──webhook (HTTPS)──▶ TLS reverse proxy ──▶ App container 
                                                   ├─ HTTP server: /webhook, /healthz, /readyz
                                                   ├─ SQLite: jobs, deliveries, installations (/data)
                                                   ├─ worker: claims jobs, leases, retries
+                                                  │    ├─ snapshot child process per job (deadline, heap, RSS limits; repo-scoped token on stdin)
                                                   │    └─ analysis child process per job (heap, time, RSS limits; no token, scrubbed env)
                                                   └─ snapshot stores: /data/stores/<installation>/<repo>.git
 App ──REST API (installation token, one repo)──▶ GitHub: files, Check Runs, PR comments

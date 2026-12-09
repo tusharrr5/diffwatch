@@ -22,6 +22,7 @@ import { INSTALLATION_TOKEN, startFakeGitHub, type FakeGitHub } from './helpers/
 
 const repo = inject('fixtureRepo');
 const CHILD = resolve(import.meta.dirname, '../dist/app/analysisChild.js');
+const SNAPSHOT_CHILD = resolve(import.meta.dirname, '../dist/app/snapshotChild.js');
 const SECRET = 'webhook-secret-for-tests-0123456789';
 const APP_ID = '12345';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
@@ -272,7 +273,7 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
       timeoutMs: 120_000, maxHeapMb: 1024, maxRssMb: 4096, failOnBreaking: false, webhookSecret: SECRET, maxWebhookBytes: 1024 * 1024, maxQueuedPerInstallation: options.maxQueued ?? 50,
     };
     store = openStore(join(dataDir, 'db.sqlite'));
-    worker = createWorker({ config, store, tokens: installationTokens({ appId: APP_ID, privateKey, apiUrl: fake.url }, log), log, childPath: CHILD, pollMs: 20, retryDelayMs: () => 0 });
+    worker = createWorker({ config, store, tokens: installationTokens({ appId: APP_ID, privateKey, apiUrl: fake.url }, log), log, childPath: CHILD, snapshotChildPath: SNAPSHOT_CHILD, pollMs: 20, retryDelayMs: () => 0 });
     server = createAppServer({ config, store, worker, log });
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
     appUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
