@@ -31,14 +31,16 @@ export function listFiles(repo: string, sha: string): string[] {
 
 /** Every tracked file at `sha` with its size in bytes, from one `ls-tree -l` (no file is read). */
 export function listFilesWithSizes(repo: string, sha: string): { path: string; bytes: number }[] {
-  // Each entry: "<mode> <type> <oid> <size>\t<path>"; size is "-" for submodules.
+  // Each entry: "<mode> <type> <oid> <size>\t<path>"; size is "-" for submodules, and "BAD" for a
+  // blob that isn't stored: an App snapshot keeps only what the analysis reads (decision #74).
   return runGit(repo, ['ls-tree', '-r', '-l', '-z', sha])
     .split('\0')
     .filter((entry) => entry !== '')
     .map((entry) => {
       const tab = entry.indexOf('\t');
       const size = entry.slice(0, tab).trim().split(/\s+/)[3];
-      return { path: entry.slice(tab + 1), bytes: size === undefined || size === '-' ? 0 : Number(size) };
+      const bytes = Number(size);
+      return { path: entry.slice(tab + 1), bytes: Number.isFinite(bytes) ? bytes : 0 };
     });
 }
 

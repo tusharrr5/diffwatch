@@ -601,3 +601,19 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Why:** checked while fixing `import x = require()` (decision #71). DiffWatch lists no export at all for such a file: `getExportedDeclarations` sees no ES export in it. So `module.exports = { f }` changing `f(a)` to `f(a, b)`, or `export = C` changing `C`, produced an empty report that read as "nothing breaks". CLAUDE.md asks for blind spots to be named. `export =` with a merged namespace still has its members compared (#71); only the exported value itself is missing.
 - **Not done:** comparing these exports as contracts. That needs a model of CommonJS export shapes, which TypeScript only partly infers for JS files. Importers are still traced: `require('./a')` and `import a = require('./a')` are namespace imports.
 - **Revisit if:** a JS/CommonJS repo becomes a target. Then compare `module.exports` object members like named exports.
+
+### 74. The App reads GitHub through a rebuilt, verified git store
+
+- **Decision:** the App doesn't clone. For a PR it calls:
+  - `compare` (only for the merge base, as the Action uses);
+  - `git/commits` and recursive `git/trees` for both commits;
+  - then the repository tarball, when more than 50 needed blobs are missing, else `git/blobs` one by one.
+
+  It writes git objects itself (`src/github/gitObjects.ts`) into a bare store folder. Only the files the analysis may read are stored (code, JSON, YAML, and every changed file); the rest stay in the trees, without content, like `git mktree --missing`.
+  - **Verification:** every blob is re-hashed against its tree entry, and the rebuilt root tree must equal GitHub's tree SHA, or the snapshot is refused (`SnapshotError`, reason `integrity`).
+  - **Analysis:** the **unchanged** engine runs on the store, with local commits that stand for the real ones; the App writes the real SHAs back into the report.
+  - **Limits:** a truncated tree, a tarball over 100 MB (600 MB unpacked), or more than 2,000 single-blob requests is refused with a reason, never half-read.
+- **Why not a separate `Snapshot` implementation inside the engine (the plan's first idea)?** Every engine stage reads through git (`diff -M`, `ls-tree`, `cat-file`). A second reader would have to reproduce git's rename detection and hunk boundaries exactly, or the two would report differently. Rebuilding exact git objects gives equality by construction, and the tree SHA check proves it per snapshot. `test/apiSnapshot.test.ts` checks it on all 30 fixture changes, through both the tarball and the per-blob path: the reports are equal to local git's. The only engine change: `ls-tree -l` prints `BAD` as the size of a blob that isn't stored, which is read as 0. Only files the analysis never reads can be missing.
+- **Why tarballs:** one request per commit instead of one per file. A 3,000-file repo would otherwise use most of an installation's hourly rate limit on its first PR. `export-ignore` and `export-subst` files are missing or different in a tarball, so the hash check catches them and they are fetched one by one.
+- **Store reuse:** objects are immutable, so a per-installation store is reused across PRs (tenant isolation keeps stores apart).
+- **Revisit if:** tarballs are too large in memory. Unpacking is in memory today (capped); a streaming reader would remove that.
