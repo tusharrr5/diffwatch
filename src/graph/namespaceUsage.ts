@@ -89,11 +89,18 @@ function importIdentifier(file: SourceFile, local: string): Node | undefined {
 /** Every chain that starts at a use of the identifier declared by `declaration`. */
 function chainsOfIdentifier(declaration: Node, prefix: string[], depth: number): AccessChain[] {
   if (depth > MAX_ALIAS_DEPTH) return [{ path: prefix, end: 'too-deep', line: declaration.getStartLineNumber() }];
-  return occurrences(declaration).flatMap((occurrence) =>
-    Node.isShorthandPropertyAssignment(occurrence.getParent())
-      ? [{ path: prefix, end: 'use' as const, line: occurrence.getStartLineNumber() }] // `{ A }` stores it
-      : chainsFrom(occurrence, prefix, depth),
-  );
+  // An alias (`const e = A.x`, `export const e: T = A.x`) reads `A.x` where it is declared, whether
+  // or not `e` is used later: removing `x` breaks this line. 'reached' counts only when the path
+  // already covers the export; an alias of a namespace (`const core = z.core`) is decided by its uses.
+  const declared: AccessChain[] = prefix.length > 0 ? [{ path: prefix, end: 'reached', line: declaration.getStartLineNumber() }] : [];
+  return [
+    ...declared,
+    ...occurrences(declaration).flatMap((occurrence) =>
+      Node.isShorthandPropertyAssignment(occurrence.getParent())
+        ? [{ path: prefix, end: 'use' as const, line: occurrence.getStartLineNumber() }] // `{ A }` stores it
+        : chainsFrom(occurrence, prefix, depth),
+    ),
+  ];
 }
 
 /**

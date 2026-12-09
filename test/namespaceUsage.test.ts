@@ -47,6 +47,10 @@ describe('namespace imports: confirmed', () => {
     ['alias of the namespace', `${NS}const B = A; B.x;`],
     ['alias of an alias', `${NS}const B = A; const C = B; C.x;`],
     ['value-level typeof of the member', `${NS}type T = typeof A.x;`],
+    // An alias of the member reads it when the module loads, used again or not (fp-ts `Map.ts`).
+    ['an exported alias of the member', `${NS}export const e = A.x;`],
+    ['a typed exported alias of the member', `${NS}export const e: number = A.x;`],
+    ['an unused alias of the member', `${NS}const e = A.x;`],
   ])('%s', (_, text) => {
     expect(usages({ 'u.ts': text })).toEqual({ 'u.ts': 'confirmed' });
   });
@@ -72,6 +76,8 @@ describe('namespace imports: not a consumer', () => {
     ['an alias that reaches another member', `${NS}const B = A; B.y;`],
     ['a shadowing parameter of the same name', `${NS}function g(A: { x: number }) { return A.x; } A.y;`],
     ['a shadowing local of the same name', `${NS}{ const A = { x: 1 }; A.x; }`],
+    ['an unused alias of the namespace', `${NS}const B = A;`],
+    ['an unused alias of a nested namespace', "import * as I from './index';\nconst n = I.ns;"],
   ])('%s', (_, text) => {
     expect(usages({ 'u.ts': text })).toEqual({});
   });
