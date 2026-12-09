@@ -1,0 +1,3306 @@
+{
+  "set": "dev",
+  "rule": {
+    "cutoff": "2026-12-01",
+    "perRepo": 10,
+    "maxScan": 400,
+    "note": "Fixed in docs/BENCHMARK_METHODOLOGY.md before the first scored run. maxScan only bounds the walk; a repo that yields fewer than perRepo commits is reported with what it yielded."
+  },
+  "typescript": "6.0.2",
+  "oracleTier": "strict",
+  "cli": "dist/cli.js",
+  "repos": [
+    {
+      "name": "sindresorhus/ky",
+      "tip": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "scanned": 13,
+      "commits": [
+        {
+          "commit": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
+          "parent": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+          "findings": 3,
+          "skippedAdded": 0,
+          "oracleFiles": 97,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/types/hooks.ts#BeforeRetryHook",
+              "tp": [],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/types/hooks.ts#Hooks",
+              "tp": [
+                "source/types/options.ts",
+                "source/utils/merge.ts",
+                "test/merge.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/hooks.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            }
+          ]
+        },
+        {
+          "commit": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+          "parent": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+          "findings": 25,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/core/retry-timing.ts#calculateRetryTimingDelay",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/retry-timing.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/errors/ForceRetryError.ts#ForceRetryError",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/utils/type-guards.ts",
+                "test/retry.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/errors/NonError.ts#NonError",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/errors/ForceRetryError.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/index.ts#default",
+              "tp": [
+                "test/base-url.ts",
+                "test/body-size.ts",
+                "test/browser.ts",
+                "test/bytes.ts",
+                "test/context.ts",
+                "test/fetch.ts",
+                "test/formdata-searchparams.ts",
+                "test/headers.ts",
+                "test/hooks.ts",
+                "test/http-error.ts",
+                "test/http-metadata.ts",
+                "test/http-redirects.ts",
+                "test/http-response-bodies.ts",
+                "test/http-semantics.ts",
+                "test/main.ts",
+                "test/memory-leak.ts",
+                "test/methods.ts",
+                "test/network-error.ts",
+                "test/prefix.ts",
+                "test/request-body-serialization.ts",
+                "test/request-options.ts",
+                "test/response-consumption.ts",
+                "test/response-size.ts",
+                "test/retry.ts",
+                "test/stream.ts",
+                "test/type-guards.ts",
+                "test/validation.ts"
+              ],
+              "fp": [
+                "test/request-stream-support-runtimes.ts",
+                "test/request-stream-support.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts",
+                "test-d/fetch-request.ts",
+                "test-d/forced-retry.ts",
+                "test-d/json-undefined-schema.ts",
+                "test-d/method-options.ts",
+                "test-d/request-clone.ts",
+                "test-d/request-options.ts",
+                "test-d/response-clone.ts",
+                "test-d/response-size.ts"
+              ],
+              "causes": {
+                "test/request-stream-support-runtimes.ts": "whole-module",
+                "test/request-stream-support.ts": "whole-module"
+              },
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 27,
+                "fp": 2,
+                "fn": 0,
+                "unresolvable": 9
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamRequest",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamResponse",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#cloneDeep",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#cloneShallow",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#deepMerge",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHeaderContainers",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHeaders",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/normalize.ts#normalizeRetryOptions",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/normalize.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/options.ts#findUnknownOptions",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/options.ts#hasSearchParameters",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/timeout.ts#default",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isForceRetryError",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/hooks.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isHTTPError",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/context.ts",
+                "test/hooks.ts",
+                "test/http-error.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isKyError",
+              "tp": [
+                "test/main.ts",
+                "test/response-size.ts",
+                "test/retry.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isNetworkError",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/hooks.ts",
+                "test/network-error.ts",
+                "test/retry.ts",
+                "test/stream.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isResponseSizeError",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/response-size.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/response-size.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/utils/type-guards.ts#isTimeoutError",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/hooks.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/utils/types.ts#ObjectEntries",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "7f0137dc42bbebc8652649a8139065c0dd4dff0b",
+          "parent": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+          "findings": 5,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/errors/ForceRetryError.ts#ForceRetryError",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/utils/type-guards.ts",
+                "test/retry.ts",
+                "test/type-guards.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#deepMerge",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+          "parent": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+          "findings": 5,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#getProgressCallbackError",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#limitResponseSize",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamRequest",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamResponse",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+          "parent": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+          "findings": 4,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#limitResponseSize",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamRequest",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamResponse",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+          "parent": "692c43575422c7251baea01ef4179100e0215e1b",
+          "findings": 10,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.3,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/index.ts#default",
+              "tp": [
+                "test/base-url.ts",
+                "test/browser.ts",
+                "test/bytes.ts",
+                "test/context.ts",
+                "test/fetch.ts",
+                "test/formdata-searchparams.ts",
+                "test/headers.ts",
+                "test/hooks.ts",
+                "test/http-error.ts",
+                "test/http-metadata.ts",
+                "test/http-redirects.ts",
+                "test/http-response-bodies.ts",
+                "test/http-semantics.ts",
+                "test/main.ts",
+                "test/memory-leak.ts",
+                "test/methods.ts",
+                "test/network-error.ts",
+                "test/prefix.ts",
+                "test/request-body-serialization.ts",
+                "test/request-options.ts",
+                "test/response-consumption.ts",
+                "test/response-size.ts",
+                "test/retry.ts",
+                "test/stream.ts",
+                "test/type-guards.ts",
+                "test/validation.ts"
+              ],
+              "fp": [
+                "test/request-stream-support-runtimes.ts",
+                "test/request-stream-support.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/error-names.ts",
+                "test-d/fetch-request.ts",
+                "test-d/forced-retry.ts",
+                "test-d/json-undefined-schema.ts",
+                "test-d/method-options.ts",
+                "test-d/request-clone.ts",
+                "test-d/request-options.ts",
+                "test-d/response-clone.ts",
+                "test-d/response-size.ts"
+              ],
+              "causes": {
+                "test/request-stream-support-runtimes.ts": "whole-module",
+                "test/request-stream-support.ts": "whole-module"
+              },
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 26,
+                "fp": 2,
+                "fn": 0,
+                "unresolvable": 9
+              }
+            },
+            {
+              "id": "source/types/options.ts#InitOptions",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/types/hooks.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#getBodySize",
+              "tp": [
+                "test/body-size.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/body.ts#streamRequest",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#deepMerge",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/normalize.ts#normalizeRetryOptions",
+              "tp": [
+                "source/core/Ky.ts",
+                "test/normalize.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/options.ts#findUnknownOptions",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "692c43575422c7251baea01ef4179100e0215e1b",
+          "parent": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+          "findings": 4,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#deepMerge",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+          "parent": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+          "findings": 6,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/types/options.ts#NormalizedOptions",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/errors/HTTPError.ts",
+                "source/types/hooks.ts",
+                "test/hooks.ts"
+              ],
+              "fp": [
+                "source/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [
+                "test-d/normalized-options.ts"
+              ],
+              "causes": {
+                "source/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "source/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "source/types/options.ts#Options",
+              "tp": [
+                "source/core/Ky.ts",
+                "source/index.ts",
+                "source/types/ky.ts",
+                "source/utils/body.ts",
+                "source/utils/merge.ts",
+                "test/hooks.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [
+                "test-d/fetch-extensions.ts",
+                "test-d/fetch-options.ts",
+                "test-d/headers.ts",
+                "test-d/method-options.ts",
+                "test-d/normalized-options.ts",
+                "test-d/request-options.ts",
+                "test-d/response-size.ts",
+                "test-d/search-params.ts",
+                "test-d/timeout-options.ts",
+                "test-d/url-options.ts"
+              ],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 10
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#deepMerge",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+          "parent": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+          "findings": 2,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/utils/merge.ts#mergeHooks",
+              "tp": [
+                "source/core/Ky.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "source/utils/merge.ts#validateAndMerge",
+              "tp": [
+                "source/index.ts",
+                "test/retry.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+          "parent": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 90,
+          "seconds": 0.2,
+          "scored": [
+            {
+              "id": "source/core/Ky.ts#Ky",
+              "tp": [
+                "source/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "findings": 65,
+        "tp": 156,
+        "fp": 15,
+        "fn": 0,
+        "unresolvable": 35,
+        "errors": 0,
+        "byUsage": {
+          "confirmed": {
+            "tp": 156,
+            "fp": 4,
+            "unjudged": 35
+          },
+          "re-exports": {
+            "tp": 0,
+            "fp": 11,
+            "unjudged": 0
+          }
+        },
+        "confirmedOnly": {
+          "tp": 156,
+          "fp": 4,
+          "fn": 0,
+          "unresolvable": 35,
+          "precision": 0.975,
+          "recall": 1
+        },
+        "withConfirmedTests": {
+          "tp": 156,
+          "fp": 15,
+          "fn": 0,
+          "unresolvable": 35,
+          "precision": 0.9122807017543859,
+          "recall": 1
+        },
+        "fnListedTestUsage": {},
+        "causes": {
+          "re-export-in-file-with-code": 11,
+          "whole-module": 4
+        },
+        "precision": 0.9122807017543859,
+        "recall": 1,
+        "claims": 206,
+        "coverage": 0.8300970873786407,
+        "sensitivity": {
+          "allUnjudgedWrong": {
+            "precision": 0.7572815533980582,
+            "recall": 1
+          },
+          "allUnjudgedRight": {
+            "precision": 0.9271844660194175,
+            "recall": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "colinhacks/zod",
+      "tip": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "scanned": 11,
+      "commits": [
+        {
+          "commit": "d40c329910436e528d3c26cb1b9179e05abebf05",
+          "parent": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 526,
+          "seconds": 0.6,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+          "parent": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+          "findings": 2,
+          "skippedAdded": 0,
+          "oracleFiles": 526,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/schemas.ts#$ZodUnion",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
+                "packages/zod/src/v4/core/api.ts",
+                "packages/zod/src/v4/core/json-schema-processors.ts",
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/schemas.ts#$ZodXor",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/core/api.ts",
+                "packages/zod/src/v4/mini/schemas.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+          "parent": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+          "findings": 3,
+          "skippedAdded": 0,
+          "oracleFiles": 526,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/memoizer.ts#isBackEdge",
+              "tp": [
+                "packages/zod/src/v4/core/compile.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/memoizer.ts#isRecursiveSchema",
+              "tp": [
+                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+                "packages/zod/src/v4/core/compile.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+          "parent": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+          "findings": 2,
+          "skippedAdded": 0,
+          "oracleFiles": 526,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/schemas.ts#$ZodIntersection",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
+                "packages/zod/src/v4/core/api.ts",
+                "packages/zod/src/v4/core/json-schema-processors.ts",
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/schemas.ts#mergeValues",
+              "tp": [
+                "packages/zod/src/v4/core/compile.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+          "parent": "e32e08836e451e26f53f5ff6efe4fb92b07a47ad",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 526,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+          "parent": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+          "findings": 4,
+          "skippedAdded": 0,
+          "oracleFiles": 525,
+          "seconds": 0.6,
+          "scored": [
+            {
+              "id": "packages/zod/src/v3/helpers/parseUtil.ts#ParseStatus",
+              "tp": [
+                "packages/zod/src/v3/types.ts"
+              ],
+              "fp": [
+                "packages/zod/src/v3/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/zod/src/v3/index.ts": "re-export-in-file-with-code"
+              },
+              "notConfirmed": {
+                "packages/zod/src/v3/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/compile.ts#compile",
+              "tp": [
+                "packages/bench/compile-base64-inline-vs-hoist.ts",
+                "packages/bench/compile-codec-direction.ts",
+                "packages/bench/compile-helper-scope.ts",
+                "packages/bench/compile-matrix.ts",
+                "packages/bench/compile-scaling.ts",
+                "packages/bench/compile-vs-arktype.ts",
+                "packages/bench/compile.ts",
+                "packages/bench/memory/compiled-slope.ts",
+                "packages/bench/moltar-libs.ts",
+                "packages/bench/validate-vs-safeparse.ts",
+                "packages/zod/src/compile.ts",
+                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+                "packages/zod/src/v4/classic/tests/default.test.ts",
+                "packages/zod/src/v4/classic/tests/instanceof.test.ts",
+                "packages/zod/src/v4/classic/tests/number.test.ts",
+                "packages/zod/src/v4/classic/tests/object.test.ts",
+                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
+                "packages/zod/src/v4/classic/tests/properties.test.ts",
+                "packages/zod/src/v4/classic/tests/string.test.ts",
+                "packages/zod/src/v4/classic/tests/transform.test.ts",
+                "packages/zod/src/v4/classic/tests/validate.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+                "packages/zod/src/v4/core/tests/compile-global.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts",
+                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "scripts/compile-fuzz.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 29,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/compile.ts#compileFn",
+              "tp": [
+                "packages/bench/compile-base64-inline-vs-hoist.ts",
+                "packages/bench/compile-codec-direction.ts",
+                "packages/bench/compile-helper-scope.ts",
+                "packages/bench/compile-matrix.ts",
+                "packages/bench/compile-tuple.ts",
+                "packages/bench/compile-vs-arktype.ts",
+                "packages/bench/compile.ts",
+                "packages/bench/memory/indent-leak.ts",
+                "packages/bench/moltar-libs.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 13,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/schemas.ts#$ZodRecord",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
+                "packages/zod/src/v4/core/api.ts",
+                "packages/zod/src/v4/core/json-schema-processors.ts",
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+          "parent": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+          "findings": 3,
+          "skippedAdded": 0,
+          "oracleFiles": 525,
+          "seconds": 0.6,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/compile.ts#compile",
+              "tp": [
+                "packages/bench/compile-base64-inline-vs-hoist.ts",
+                "packages/bench/compile-codec-direction.ts",
+                "packages/bench/compile-helper-scope.ts",
+                "packages/bench/compile-matrix.ts",
+                "packages/bench/compile-scaling.ts",
+                "packages/bench/compile-vs-arktype.ts",
+                "packages/bench/compile.ts",
+                "packages/bench/memory/compiled-slope.ts",
+                "packages/bench/moltar-libs.ts",
+                "packages/bench/validate-vs-safeparse.ts",
+                "packages/zod/src/compile.ts",
+                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+                "packages/zod/src/v4/classic/tests/default.test.ts",
+                "packages/zod/src/v4/classic/tests/instanceof.test.ts",
+                "packages/zod/src/v4/classic/tests/number.test.ts",
+                "packages/zod/src/v4/classic/tests/object.test.ts",
+                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
+                "packages/zod/src/v4/classic/tests/properties.test.ts",
+                "packages/zod/src/v4/classic/tests/string.test.ts",
+                "packages/zod/src/v4/classic/tests/transform.test.ts",
+                "packages/zod/src/v4/classic/tests/validate.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+                "packages/zod/src/v4/core/tests/compile-global.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts",
+                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "scripts/compile-fuzz.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 29,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/compile.ts#compileFn",
+              "tp": [
+                "packages/bench/compile-base64-inline-vs-hoist.ts",
+                "packages/bench/compile-codec-direction.ts",
+                "packages/bench/compile-helper-scope.ts",
+                "packages/bench/compile-matrix.ts",
+                "packages/bench/compile-tuple.ts",
+                "packages/bench/compile-vs-arktype.ts",
+                "packages/bench/compile.ts",
+                "packages/bench/memory/indent-leak.ts",
+                "packages/bench/moltar-libs.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 13,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/compile.ts#withParser",
+              "tp": [
+                "packages/zod/src/v4/core/tests/compile.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+          "parent": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 525,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/classic/from-json-schema.ts#fromJSONSchema",
+              "tp": [
+                "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/iban.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+          "parent": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+          "findings": 8,
+          "skippedAdded": 0,
+          "oracleFiles": 525,
+          "seconds": 0.9,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#allProcessors",
+              "tp": [
+                "packages/zod/src/v4/core/json-schema-generator.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#literalProcessor",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#nullableProcessor",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#toJSONSchema",
+              "tp": [
+                "packages/bench/memory/leaks.ts",
+                "packages/zod/src/v4/classic/tests/apply.test.ts",
+                "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+                "packages/zod/src/v4/classic/tests/datetime.test.ts",
+                "packages/zod/src/v4/classic/tests/enum.test.ts",
+                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/iban.test.ts",
+                "packages/zod/src/v4/classic/tests/in-out.test.ts",
+                "packages/zod/src/v4/classic/tests/literal.test.ts",
+                "packages/zod/src/v4/classic/tests/number.test.ts",
+                "packages/zod/src/v4/classic/tests/object.test.ts",
+                "packages/zod/src/v4/classic/tests/record.test.ts",
+                "packages/zod/src/v4/classic/tests/registries.test.ts",
+                "packages/zod/src/v4/classic/tests/standard-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/string.test.ts",
+                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/tuple.test.ts",
+                "packages/zod/src/v4/core/tests/record-constructor.test.ts",
+                "packages/zod/src/v4/mini/tests/computed.test.ts",
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "packages/zod/src/v4/mini/tests/standard-schema.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 22,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/to-json-schema.ts#Seen",
+              "tp": [
+                "packages/zod/src/v4/core/json-schema-generator.ts",
+                "packages/zod/src/v4/core/json-schema-processors.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/to-json-schema.ts#createStandardJSONSchemaMethod",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/to-json-schema.ts#createToJSONSchemaMethod",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/to-json-schema.ts#finalize",
+              "tp": [
+                "packages/zod/src/v4/core/json-schema-generator.ts",
+                "packages/zod/src/v4/core/json-schema-processors.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+          "parent": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+          "findings": 3,
+          "skippedAdded": 0,
+          "oracleFiles": 525,
+          "seconds": 0.8,
+          "scored": [
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#aggregateChecks",
+              "tp": [
+                "packages/zod/src/v4/classic/schemas.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#allProcessors",
+              "tp": [
+                "packages/zod/src/v4/core/json-schema-generator.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "packages/zod/src/v4/core/json-schema-processors.ts#toJSONSchema",
+              "tp": [
+                "packages/bench/memory/leaks.ts",
+                "packages/zod/src/v4/classic/tests/apply.test.ts",
+                "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+                "packages/zod/src/v4/classic/tests/datetime.test.ts",
+                "packages/zod/src/v4/classic/tests/enum.test.ts",
+                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/iban.test.ts",
+                "packages/zod/src/v4/classic/tests/in-out.test.ts",
+                "packages/zod/src/v4/classic/tests/literal.test.ts",
+                "packages/zod/src/v4/classic/tests/number.test.ts",
+                "packages/zod/src/v4/classic/tests/object.test.ts",
+                "packages/zod/src/v4/classic/tests/record.test.ts",
+                "packages/zod/src/v4/classic/tests/registries.test.ts",
+                "packages/zod/src/v4/classic/tests/standard-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/string.test.ts",
+                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/tuple.test.ts",
+                "packages/zod/src/v4/core/tests/record-constructor.test.ts",
+                "packages/zod/src/v4/mini/tests/computed.test.ts",
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "packages/zod/src/v4/mini/tests/standard-schema.test.ts"
+              ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "notConfirmed": {
+                "packages/bench/discriminated-union.ts": "whole-module",
+                "packages/bench/failing-safeparse.ts": "whole-module",
+                "packages/resolution/src/index.cts": "whole-module"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 22,
+                "fp": 3,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "findings": 28,
+        "tp": 175,
+        "fp": 67,
+        "fn": 0,
+        "unresolvable": 0,
+        "errors": 0,
+        "byUsage": {
+          "confirmed": {
+            "tp": 175,
+            "fp": 0,
+            "unjudged": 0
+          },
+          "whole-module": {
+            "tp": 0,
+            "fp": 66,
+            "unjudged": 0
+          },
+          "re-exports": {
+            "tp": 0,
+            "fp": 1,
+            "unjudged": 0
+          }
+        },
+        "confirmedOnly": {
+          "tp": 175,
+          "fp": 0,
+          "fn": 0,
+          "unresolvable": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "withConfirmedTests": {
+          "tp": 175,
+          "fp": 67,
+          "fn": 0,
+          "unresolvable": 0,
+          "precision": 0.7231404958677686,
+          "recall": 1
+        },
+        "fnListedTestUsage": {},
+        "causes": {
+          "whole-module": 66,
+          "re-export-in-file-with-code": 1
+        },
+        "precision": 0.7231404958677686,
+        "recall": 1,
+        "claims": 242,
+        "coverage": 1,
+        "sensitivity": {
+          "allUnjudgedWrong": {
+            "precision": 0.7231404958677686,
+            "recall": 1
+          },
+          "allUnjudgedRight": {
+            "precision": 0.7231404958677686,
+            "recall": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "honojs/hono",
+      "tip": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "scanned": 12,
+      "commits": [
+        {
+          "commit": "19069e711d0411a36595526234ad1c57a3f9b00d",
+          "parent": "0c91d4e72099e5698a04a105b790c6250f23acd9",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "src/utils/url.ts#getPath",
+              "tp": [
+                "src/hono-base.ts",
+                "src/hono.test.ts",
+                "src/middleware/mount/index.test.ts",
+                "src/utils/mount.test.ts",
+                "src/utils/url.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "0c91d4e72099e5698a04a105b790c6250f23acd9",
+          "parent": "d6e480481384a04ae2404a40243caebb5b2344ab",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/utils/url.ts#getPattern",
+              "tp": [
+                "src/helper/route/index.ts",
+                "src/router/trie-router/node.ts",
+                "src/utils/mount.ts",
+                "src/utils/url.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "d6e480481384a04ae2404a40243caebb5b2344ab",
+          "parent": "9c2f2948498434506f9ebc77a213bf67a2da5603",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/router/trie-router/node.ts#Node",
+              "tp": [
+                "src/router/trie-router/node.test.ts",
+                "src/router/trie-router/router.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "a325a49160682f5ada172f9f02a96627eef3987c",
+          "parent": "d867b9deb6a75907e57651fe8d615a8789355ce5",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/utils/body.ts#parseBody",
+              "tp": [
+                "src/middleware/method-override/index.ts",
+                "src/request.ts",
+                "src/utils/body.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "d867b9deb6a75907e57651fe8d615a8789355ce5",
+          "parent": "79f23af6080ad49f35f9e4fd1a4d9becb63c552f",
+          "findings": 3,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "src/helper/streaming/sse.ts#streamSSE",
+              "tp": [
+                "runtime-tests/bun/index.test.tsx",
+                "runtime-tests/deno/stream.test.ts",
+                "runtime-tests/node/index.test.ts",
+                "src/helper/streaming/sse.test.tsx",
+                "src/middleware/compress/index.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [
+                "adapters/aws-lambda/test/index.test.ts"
+              ],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            },
+            {
+              "id": "src/helper/streaming/stream.ts#stream",
+              "tp": [
+                "runtime-tests/bun/index.test.tsx",
+                "runtime-tests/deno/stream.test.ts",
+                "runtime-tests/node/index.test.ts",
+                "src/helper/streaming/stream.test.ts",
+                "src/helper/streaming/text.ts",
+                "src/middleware/compress/index.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/helper/streaming/text.ts#streamText",
+              "tp": [
+                "src/helper/streaming/text.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [
+                "adapters/aws-lambda/test/index.test.ts"
+              ],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            }
+          ]
+        },
+        {
+          "commit": "79f23af6080ad49f35f9e4fd1a4d9becb63c552f",
+          "parent": "a4b4e9344f54afec23e9b653807485d4418e0731",
+          "findings": 2,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/helper/streaming/sse.ts#SSEStreamingApi",
+              "tp": [],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/helper/streaming/sse.ts#streamSSE",
+              "tp": [
+                "runtime-tests/bun/index.test.tsx",
+                "runtime-tests/deno/stream.test.ts",
+                "runtime-tests/node/index.test.ts",
+                "src/helper/streaming/sse.test.tsx",
+                "src/middleware/compress/index.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [
+                "adapters/aws-lambda/test/index.test.ts"
+              ],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 1
+              }
+            }
+          ]
+        },
+        {
+          "commit": "a4b4e9344f54afec23e9b653807485d4418e0731",
+          "parent": "979ebdfd7a62000fabfdd7aafd5e1901a700d2aa",
+          "findings": 7,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.5,
+          "scored": [
+            {
+              "id": "src/jsx/base.ts#Fragment",
+              "tp": [
+                "benchmarks/jsx/src/hono.ts",
+                "src/jsx/base.test.tsx",
+                "src/jsx/components.ts",
+                "src/jsx/index.test.tsx",
+                "src/jsx/index.ts",
+                "src/middleware/jsx-renderer/index.ts"
+              ],
+              "fp": [
+                "src/jsx/jsx-dev-runtime.ts",
+                "src/jsx/jsx-runtime.ts"
+              ],
+              "fn": [
+                "src/jsx/context-isolation.test.ts"
+              ],
+              "unresolvable": [],
+              "causes": {
+                "src/jsx/jsx-dev-runtime.ts": "re-export-in-file-with-code",
+                "src/jsx/jsx-runtime.ts": "re-export-in-file-with-code",
+                "src/jsx/context-isolation.test.ts": "listed-as-whole-module-test"
+              },
+              "notConfirmed": {
+                "src/jsx/jsx-dev-runtime.ts": "re-exports",
+                "src/jsx/jsx-runtime.ts": "re-exports"
+              },
+              "fnListedTestUsage": {
+                "src/jsx/context-isolation.test.ts": "confirmed"
+              },
+              "withConfirmedTests": {
+                "tp": 6,
+                "fp": 2,
+                "fn": 1,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#JSXFragmentNode",
+              "tp": [
+                "src/jsx/context.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#JSXNode",
+              "tp": [
+                "src/helper/css/index.test.tsx",
+                "src/jsx/base.test.tsx",
+                "src/jsx/dom/css.test.tsx",
+                "src/jsx/dom/index.ts",
+                "src/jsx/dom/intrinsic-element/components.ts",
+                "src/jsx/dom/jsx-dev-runtime.ts",
+                "src/jsx/dom/render.ts",
+                "src/jsx/intrinsic-element/components.ts",
+                "src/jsx/jsx-dev-runtime.ts",
+                "src/jsx/streaming.ts",
+                "src/jsx/types.ts",
+                "src/middleware/jsx-renderer/index.ts"
+              ],
+              "fp": [
+                "src/jsx/index.ts"
+              ],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {
+                "src/jsx/index.ts": "other"
+              },
+              "notConfirmed": {
+                "src/jsx/index.ts": "re-exports"
+              },
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 12,
+                "fp": 1,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#isUntrustedObject",
+              "tp": [
+                "src/jsx/components.ts",
+                "src/jsx/context.ts",
+                "src/jsx/streaming.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#jsx",
+              "tp": [
+                "benchmarks/jsx/src/hono.ts",
+                "src/jsx/base.test.tsx",
+                "src/jsx/children.test.ts",
+                "src/jsx/components.ts",
+                "src/jsx/dom/index.test.tsx",
+                "src/jsx/index.test.tsx",
+                "src/jsx/index.ts",
+                "src/middleware/jsx-renderer/index.ts"
+              ],
+              "fp": [],
+              "fn": [
+                "src/jsx/context-isolation.test.ts"
+              ],
+              "unresolvable": [],
+              "causes": {
+                "src/jsx/context-isolation.test.ts": "listed-as-whole-module-test"
+              },
+              "notConfirmed": {},
+              "fnListedTestUsage": {
+                "src/jsx/context-isolation.test.ts": "whole-module"
+              },
+              "withConfirmedTests": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 1,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#jsxFn",
+              "tp": [
+                "src/jsx/jsx-dev-runtime.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            },
+            {
+              "id": "src/jsx/base.ts#renderChildren",
+              "tp": [
+                "src/jsx/components.ts",
+                "src/jsx/context.ts",
+                "src/jsx/dom/server.ts",
+                "src/jsx/intrinsic-element/components.ts",
+                "src/jsx/streaming.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "979ebdfd7a62000fabfdd7aafd5e1901a700d2aa",
+          "parent": "dd30c11ee00db2c4712735de9f31287a92d4b852",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/utils/mime.ts#getMimeType",
+              "tp": [
+                "src/middleware/serve-static/index.ts",
+                "src/utils/mime.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        },
+        {
+          "commit": "dd30c11ee00db2c4712735de9f31287a92d4b852",
+          "parent": "5704c751370ebbdbb7d34587db0696277982274e",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/middleware/basic-auth/index.ts#basicAuth",
+              "tp": [
+                "runtime-tests/bun/index.test.tsx",
+                "runtime-tests/deno/middleware.test.tsx",
+                "runtime-tests/fastly/index.test.ts",
+                "runtime-tests/node/index.test.ts",
+                "src/middleware/basic-auth/index.test.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [
+                "adapters/aws-lambda/test/index.test.ts",
+                "adapters/lambda-edge/test/index.test.ts"
+              ],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 2
+              }
+            }
+          ]
+        },
+        {
+          "commit": "5704c751370ebbdbb7d34587db0696277982274e",
+          "parent": "9075031ea46533ae3b6e5b6c11f8333d67a7d6c2",
+          "findings": 1,
+          "skippedAdded": 0,
+          "oracleFiles": 462,
+          "seconds": 0.4,
+          "scored": [
+            {
+              "id": "src/utils/mount.ts#createMountedRequest",
+              "tp": [
+                "src/hono-base.ts",
+                "src/middleware/mount/index.ts"
+              ],
+              "fp": [],
+              "fn": [],
+              "unresolvable": [],
+              "causes": {},
+              "notConfirmed": {},
+              "fnListedTestUsage": {},
+              "withConfirmedTests": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "unresolvable": 0
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "findings": 19,
+        "tp": 76,
+        "fp": 3,
+        "fn": 2,
+        "unresolvable": 5,
+        "errors": 0,
+        "byUsage": {
+          "confirmed": {
+            "tp": 76,
+            "fp": 0,
+            "unjudged": 5
+          },
+          "re-exports": {
+            "tp": 0,
+            "fp": 3,
+            "unjudged": 0
+          }
+        },
+        "confirmedOnly": {
+          "tp": 76,
+          "fp": 0,
+          "fn": 2,
+          "unresolvable": 5,
+          "precision": 1,
+          "recall": 0.9743589743589743
+        },
+        "withConfirmedTests": {
+          "tp": 76,
+          "fp": 3,
+          "fn": 2,
+          "unresolvable": 5,
+          "precision": 0.9620253164556962,
+          "recall": 0.9743589743589743
+        },
+        "fnListedTestUsage": {
+          "confirmed": 1,
+          "whole-module": 1
+        },
+        "causes": {
+          "re-export-in-file-with-code": 2,
+          "listed-as-whole-module-test": 2,
+          "other": 1
+        },
+        "precision": 0.9620253164556962,
+        "recall": 0.9743589743589743,
+        "claims": 84,
+        "coverage": 0.9404761904761905,
+        "sensitivity": {
+          "allUnjudgedWrong": {
+            "precision": 0.9047619047619048,
+            "recall": 0.9743589743589743
+          },
+          "allUnjudgedRight": {
+            "precision": 0.9642857142857143,
+            "recall": 0.9759036144578314
+          }
+        }
+      }
+    }
+  ],
+  "totals": {
+    "findings": 112,
+    "tp": 407,
+    "fp": 85,
+    "fn": 2,
+    "unresolvable": 40,
+    "errors": 0,
+    "byUsage": {
+      "confirmed": {
+        "tp": 407,
+        "fp": 4,
+        "unjudged": 40
+      },
+      "re-exports": {
+        "tp": 0,
+        "fp": 15,
+        "unjudged": 0
+      },
+      "whole-module": {
+        "tp": 0,
+        "fp": 66,
+        "unjudged": 0
+      }
+    },
+    "confirmedOnly": {
+      "tp": 407,
+      "fp": 4,
+      "fn": 2,
+      "unresolvable": 40,
+      "precision": 0.9902676399026764,
+      "recall": 0.9951100244498777
+    },
+    "withConfirmedTests": {
+      "tp": 407,
+      "fp": 85,
+      "fn": 2,
+      "unresolvable": 40,
+      "precision": 0.8272357723577236,
+      "recall": 0.9951100244498777
+    },
+    "fnListedTestUsage": {
+      "confirmed": 1,
+      "whole-module": 1
+    },
+    "causes": {
+      "re-export-in-file-with-code": 14,
+      "whole-module": 70,
+      "listed-as-whole-module-test": 2,
+      "other": 1
+    },
+    "precision": 0.8272357723577236,
+    "recall": 0.9951100244498777,
+    "claims": 532,
+    "coverage": 0.924812030075188,
+    "sensitivity": {
+      "allUnjudgedWrong": {
+        "precision": 0.7650375939849624,
+        "recall": 0.9951100244498777
+      },
+      "allUnjudgedRight": {
+        "precision": 0.8402255639097744,
+        "recall": 0.9955456570155902
+      }
+    }
+  }
+}

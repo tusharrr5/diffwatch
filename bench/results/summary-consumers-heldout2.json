@@ -12,7 +12,8 @@
       "unjudged": 0,
       "precision": 0.8947368421052632,
       "recall": 1,
-      "coverage": 1
+      "coverage": 1,
+      "f1": 0.9444444444444444
     },
     {
       "name": "apollographql/apollo-client",
@@ -23,7 +24,8 @@
       "unjudged": 0,
       "precision": 0.7704918032786885,
       "recall": 1,
-      "coverage": 1
+      "coverage": 1,
+      "f1": 0.8703703703703703
     },
     {
       "name": "arktypeio/arktype",
@@ -34,7 +36,8 @@
       "unjudged": 0,
       "precision": 0.6479238754325259,
       "recall": 0.9923815833057303,
-      "coverage": 1
+      "coverage": 1,
+      "f1": 0.7839853460682978
     },
     {
       "name": "gcanti/fp-ts",
@@ -45,7 +48,8 @@
       "unjudged": 0,
       "precision": 1,
       "recall": 0.3972602739726027,
-      "coverage": 1
+      "coverage": 1,
+      "f1": 0.5686274509803921
     },
     {
       "name": "mobxjs/mobx",
@@ -56,7 +60,8 @@
       "unjudged": 178,
       "precision": 0.7755102040816326,
       "recall": 0.9156626506024096,
-      "coverage": 0.6877192982456141
+      "coverage": 0.6877192982456141,
+      "f1": 0.8397790055248618
     },
     {
       "name": "pmndrs/valtio",
@@ -67,7 +72,8 @@
       "unjudged": 0,
       "precision": 1,
       "recall": 1,
-      "coverage": 1
+      "coverage": 1,
+      "f1": 1
     }
   ],
   "micro": {
@@ -78,6 +84,7 @@
     "precision": 0.6746106211296679,
     "recall": 0.9515616728427739,
     "coverage": 0.967677501361903,
+    "f1": 0.7895025804326342,
     "precisionCI": [
       0.6112676056338028,
       0.7702265372168284
@@ -85,6 +92,10 @@
     "recallCI": [
       0.8452830188679246,
       0.9861369399830938
+    ],
+    "f1CI": [
+      0.7266959492435334,
+      0.8403727939718422
     ]
   },
   "macro": {

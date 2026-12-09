@@ -1,0 +1,118 @@
+{
+  "source": "consumers-heldout2-after72.json",
+  "oracleTier": "strict",
+  "cli": "dist/cli.js",
+  "perRepo": [
+    {
+      "name": "ajv-validator/ajv",
+      "commits": 10,
+      "tp": 34,
+      "fp": 4,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 0.8947368421052632,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 0.9444444444444444
+    },
+    {
+      "name": "apollographql/apollo-client",
+      "commits": 10,
+      "tp": 47,
+      "fp": 14,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 0.7704918032786885,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 0.8703703703703703
+    },
+    {
+      "name": "arktypeio/arktype",
+      "commits": 10,
+      "tp": 3017,
+      "fp": 1629,
+      "fn": 3,
+      "unjudged": 0,
+      "precision": 0.649375807145932,
+      "recall": 0.9990066225165563,
+      "coverage": 1,
+      "f1": 0.7871119227758936
+    },
+    {
+      "name": "gcanti/fp-ts",
+      "commits": 10,
+      "tp": 219,
+      "fp": 0,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 1,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 1
+    },
+    {
+      "name": "mobxjs/mobx",
+      "commits": 10,
+      "tp": 338,
+      "fp": 184,
+      "fn": 0,
+      "unjudged": 210,
+      "precision": 0.6475095785440613,
+      "recall": 1,
+      "coverage": 0.7131147540983607,
+      "f1": 0.786046511627907
+    },
+    {
+      "name": "pmndrs/valtio",
+      "commits": 10,
+      "tp": 127,
+      "fp": 0,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 1,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 1
+    }
+  ],
+  "micro": {
+    "tp": 3782,
+    "fp": 1831,
+    "fn": 3,
+    "unjudged": 210,
+    "precision": 0.6737929805807946,
+    "recall": 0.9992073976221929,
+    "coverage": 0.9639361154044307,
+    "f1": 0.8048520961906789,
+    "precisionCI": [
+      0.6112822487485561,
+      0.7569321533923303
+    ],
+    "recallCI": [
+      0.9964264443120905,
+      1
+    ],
+    "f1CI": [
+      0.7583843329253366,
+      0.8616236162361623
+    ]
+  },
+  "macro": {
+    "precision": 0.8270190051789909,
+    "recall": 0.9998344370860927,
+    "precisionCI": [
+      0.7773463947532485,
+      0.8716134631851666
+    ],
+    "recallCI": [
+      0.9990834097158571,
+      1
+    ]
+  },
+  "bounds": {
+    "allUnjudgedWrong": 0.6494933882878241,
+    "allUnjudgedRight": 0.6855572728833934
+  },
+  "resamples": 2000
+}

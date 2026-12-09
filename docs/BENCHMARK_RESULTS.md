@@ -39,6 +39,31 @@ mobx is flagged under the registered rule: its coverage is 68.8%, below 70%.
 
 **What this changes:** the earlier held-out precision (0.979–0.994) came from three repos whose code mostly imports names directly. On namespace-heavy code (arktype, like zod on the dev set), DiffWatch's whole-module over-approximation and its re-export rule cost a lot of precision. Its own "not confirmed" label catches most of it: confirmed-only precision is 0.826. **Any fix made now is measured on the dev set, and needs a new held-out set to claim a gain.** These numbers stay as they are.
 
+## After decisions #69–#73: `heldout2` and dev re-scored (development data, not new evidence)
+
+**Read this as a progress report.** `heldout2` found the problems these decisions fix, so re-scoring it with the fixed build is a development result. The frozen-build numbers above stay the published `heldout2` result. Same oracle (strict tier), same scripts, **same commits** (selection was identical in every repo, checked), current build (`ccec50c`; the code is that of `f120709` plus decision #73, which only adds blind-spot entries). Raw: `bench/results/consumers-heldout2-after72.json`, `consumers-dev-after72.json` and their summaries.
+
+| Set | Build | Precision | Recall | F1 | Confirmed-only P | Coverage | Unjudged |
+|---|---|---|---|---|---:|---:|---:|
+| heldout2 | frozen `04cdb03` (published) | 0.675 [0.611, 0.770] | 0.952 [0.845, 0.986] | 0.790 [0.727, 0.840] | 0.826 | 96.8% | 178 |
+| heldout2 | current, **dev data** | 0.674 [0.611, 0.757] | **0.999** [0.996, 1.000] | 0.805 [0.758, 0.862] | **0.972** | 96.4% | 210 |
+| dev (ky, zod, hono) | `e96ab9f` | 0.827 [0.767, 0.863] | 0.995 [0.986, 1.000] | | 0.955 | 92.5% | 40 |
+| dev (ky, zod, hono) | current | 0.827 [0.767, 0.863] | 0.995 [0.986, 1.000] | 0.903 [0.866, 0.925] | **0.990** | 92.5% | 40 |
+
+**What changed, and why:**
+- **Every named miss is fixed.** fp-ts: `Map.ts` is now listed for `elem`, `member`, `isSubmap`, and `Set.ts` for `getEq`, `isSubset`, `some` (decision #70). mobx: `vite.ts` is listed for `TransformResult` through `import babelPlugin = require("./babel")` (#71). fp-ts recall 0.397 -> 1.000 (most of it is #69, tests reached through `RM.<name>`), mobx 0.916 -> 1.000, arktype 0.992 -> 0.999.
+- **Precision did not move,** because #72 doesn't remove claims; it labels them. The 791 re-export claims the oracle counts as FPs are now `re-exports` (exposure), not `confirmed`. That is why confirmed-only precision rose from 0.826 to 0.972.
+- **mobx precision fell, 0.776 -> 0.648,** from 96 new FPs:
+  - 90 are JS tests (`__tests__/base/*.js`) that `require("../../src/mobx.ts")` and call or destructure the export: `mobx.getDependencyTree(…)`, `const { makeObservable } = mobx`, `m.isBoxedObservable` (re-exported from `isObservableValue`). **All 90 were checked**, mechanically and then the leftovers by hand: each one uses the export. `findReferences` doesn't follow `require()` in a `.js` file, so these are **oracle errors**. They became claims because decision #69 counts confirmed namespace tests as naming the export. They stay counted as FPs here.
+  - 6 are labelled `whole-module` or `re-exports` in the report (`jest.setup.ts` passes the namespace whole; `mobx.ts` re-exports).
+- **What's left:** 3 arktype misses, all files that write `declare global { interface ArkEnv { … } }`. That is declaration merging into a global interface, a documented blind spot (decision #32).
+
+**Not fixed, documented instead** (decision #73 reports them as blind spots):
+- CommonJS exports (`module.exports`, `exports.x`): never compared as contracts.
+- `export =` of a value or a class: never compared as a contract. Only members of a merged namespace are.
+- `declare global` / `declare module` augmentations: their users are not traced.
+- Namespaces that escape (`use(ns)`, `{ ...ns }`) stay `whole-module`. They are still the largest FP source (769 on heldout2, 66 on zod), and the report labels them "may use it".
+
 ## Q1. Consumer tracing against the `findReferences` oracle
 
 **Updated 2026-12-09.** The oracle was fixed and extended (methodology changes 6 and 8), and every result below was re-scored with it. The numbers first published on 2026-12-08 are kept at the end of this section. **The first held-out set is no longer held out:** decision #64 and the oracle fixes were found on it. The fresh set `heldout2` (registered in the methodology before any run) is what can show how DiffWatch does on unseen code.
@@ -191,8 +216,8 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 1. **Namespace precision:** done (decisions #65, #66); zod's FPs went from 1,481 to 67 with the same oracle. Measured on dev only.
 2. **`import()` types:** done (decision #64).
 3. **Tests that use the export through a namespace** (`z.name`, confirmed) now rank as naming it: done (decision #69, approved by Tushar). Dev recall 0.790 -> 0.995. Not yet measured on unseen code.
-6. **Real misses from the fresh held-out set:** fp-ts `export const elem = RM.elem` not listed while `RM.lookup` is (cause unknown); mobx `import x = require()` not followed as a namespace.
-4. **Re-exports in files that also have code** (19 held-out FPs): DiffWatch counts `export { x } from` there as a use. A definition question first, then possibly a change.
+6. **Real misses from the fresh held-out set:** done. The fp-ts cause was an alias of a member never used later in its file (decision #70); mobx was `import x = require()` (#71). Measured on development data above.
+4. **Re-exports in files that also have code:** done (decision #72). They are now `re-exports`, exposure rather than use; the edge is still followed. The oracle still counts them as FPs, so precision is unchanged and confirmed-only precision rises.
 5. **`whole-module` claims** remain the main FP source wherever the namespace escapes (91 in xstate under the preconstruct tier, 66 in zod). They are labelled "may use it" in the report.
 
 Any of these, once made, is measured on a **new** held-out set. These held-out numbers stay as they are.
