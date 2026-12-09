@@ -114,6 +114,10 @@ export function openStore(file: string, now: () => number = Date.now) {
 
   return {
     /** True the first time a delivery id is seen; GitHub redelivers on timeouts, and people redeliver by hand. */
+    hasDelivery(id: string): boolean {
+      return db.prepare('SELECT 1 FROM deliveries WHERE id = ?').get(id) !== undefined;
+    },
+
     recordDelivery(id: string): boolean {
       const result = db.prepare('INSERT OR IGNORE INTO deliveries (id, received_at) VALUES (?, ?)').run(id, now());
       return Number(result.changes) === 1;

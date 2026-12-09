@@ -30,15 +30,24 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
     const delivery = header(req, 'x-github-delivery');
     if (event === undefined || !EVENTS.has(event)) return reply(res, 202, { ignored: `event ${event ?? '(none)'}` });
     if (delivery === undefined || !/^[\w-]{1,100}$/.test(delivery)) return reply(res, 400, { error: 'missing delivery id' });
-    if (!store.recordDelivery(delivery)) return reply(res, 200, { duplicate: true });
+    if (store.hasDelivery(delivery)) return reply(res, 200, { duplicate: true });
+    // From here to the end nothing awaits, so no second request runs between the check above and
+    // recordDelivery below. A delivery is remembered only once it was handled: a full queue (429), an
+    // error (500) or a crash leaves it unrecorded, so GitHub's redelivery is handled, not dropped as a
+    // duplicate. Handling twice is harmless: a PR head is queued once (dedup key), the rest is idempotent.
+    const [status, body] = handle(event, delivery, raw);
+    if (status < 300) store.recordDelivery(delivery);
+    return reply(res, status, body);
+  }
 
+  function handle(event: string, delivery: string, raw: Buffer): [number, object] {
     let payload: Record<string, unknown>;
     try {
       payload = JSON.parse(raw.toString('utf8')) as Record<string, unknown>;
     } catch {
-      return reply(res, 400, { error: 'invalid JSON' });
+      return [400, { error: 'invalid JSON' }];
     }
-    if (event === 'ping') return reply(res, 200, { pong: true });
+    if (event === 'ping') return [200, { pong: true }];
     const action = parseEvent(event, payload);
     switch (action.kind) {
       case 'analyze': {
@@ -46,31 +55,31 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
         const { id, cancelRunning, full } = store.enqueue(action, config.maxQueuedPerInstallation);
         if (full) {
           log.warn('webhook.queue-full', { delivery, installation: action.installationId, repo: action.repo, pr: action.pr });
-          return reply(res, 429, { queued: null, reason: 'too many queued analyses for this installation' });
+          return [429, { queued: null, reason: 'too many queued analyses for this installation' }];
         }
         worker.cancel(cancelRunning);
         worker.wake();
         log.info('webhook.queued', { delivery, job: id, installation: action.installationId, repo: action.repo, pr: action.pr, trigger: action.trigger, duplicate: id === undefined });
-        return reply(res, 202, { queued: id ?? null });
+        return [202, { queued: id ?? null }];
       }
       case 'close':
         worker.cancel(store.cancelPullRequest(action.repoId, action.pr));
-        return reply(res, 202, { closed: action.pr });
+        return [202, { closed: action.pr }];
       case 'install':
         store.setInstallation(action.installationId, true);
-        return reply(res, 202, { installed: action.installationId });
+        return [202, { installed: action.installationId }];
       case 'uninstall':
         store.setInstallation(action.installationId, false);
         worker.cancel(store.cancelFor(action.installationId));
         worker.removeStores(action.installationId);
         log.info('installation.removed', { installation: action.installationId });
-        return reply(res, 202, { uninstalled: action.installationId });
+        return [202, { uninstalled: action.installationId }];
       case 'repos-removed':
         worker.cancel(store.cancelFor(action.installationId, action.repoIds));
         worker.removeStores(action.installationId, action.repoIds);
-        return reply(res, 202, { removed: action.repoIds.length });
+        return [202, { removed: action.repoIds.length }];
       case 'ignore':
-        return reply(res, 202, { ignored: action.reason });
+        return [202, { ignored: action.reason }];
     }
   }
 

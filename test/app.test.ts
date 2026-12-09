@@ -427,6 +427,24 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     expect(store.list()).toHaveLength(1);
   });
 
+  it('a delivery refused for a full queue or a failure is not remembered, so its redelivery is handled (M4)', async () => {
+    await startApp({ start: false, maxQueued: 1 });
+    expect((await deliver('pull_request', prEvent('return-type', { pr: 1 }), 'm1')).status).toBe(202);
+    expect((await deliver('pull_request', prEvent('rename-export', { pr: 2 }), 'm2')).status).toBe(429);
+    store.finish(store.claim(60_000, 5)!.id, 'done'); // the queue has room again
+    expect((await deliver('pull_request', prEvent('rename-export', { pr: 2 }), 'm2')).status).toBe(202);
+    expect(store.list()).toHaveLength(2);
+
+    const enqueue = store.enqueue;
+    store.enqueue = () => { throw new Error('database is locked'); };
+    expect((await deliver('pull_request', prEvent('return-type', { pr: 3 }), 'm3')).status).toBe(500);
+    store.enqueue = enqueue;
+    store.finish(store.claim(60_000, 5)!.id, 'done');
+    expect((await deliver('pull_request', prEvent('return-type', { pr: 3 }), 'm3')).status).toBe(202);
+    expect((await deliver('pull_request', prEvent('return-type', { pr: 3 }), 'm3')).status).toBe(200); // now a real duplicate
+    expect(store.list()).toHaveLength(3);
+  });
+
   it('stores unused for longer than the limit are pruned; recent ones stay', async () => {
     await startApp();
     fake.pullHeads.set(1, sha('return-type'));
