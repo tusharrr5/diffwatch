@@ -36,7 +36,7 @@ It never runs the analyzed code, and the same input gives the same report. It ru
 - **How it ships:**
   - a CLI and a released GitHub Action (`v0.1.1`);
   - a self-hosted GitHub App: webhooks, a SQLite job queue, snapshots read through the REST API, each analysis in a resource-limited child process;
-  - a static website with recorded example reports.
+  - a static website with recorded example reports: https://diffwatch.tusharbhojwani.tech.
 - **How it was evaluated:**
   - methodology registered before every benchmark run;
   - on the final held-out set of six open-source repositories (60 commits), the consumer list had precision 0.978 and recall 0.982 on the 37.6% of claims an independent oracle could judge;

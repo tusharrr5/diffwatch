@@ -99,7 +99,7 @@ Nothing here can be done for you. Each line says why. The exact steps, URLs, com
 7. Hosting: paid, your decision.
 
 **Optional:**
-8. Publish the website.
+8. Website: add the DNS record for `diffwatch.tusharbhojwani.tech` (checklist step 10), then HTTPS enforcement.
 9. A live AI check: costs API credits.
 10. A second labeler for Q3.
 

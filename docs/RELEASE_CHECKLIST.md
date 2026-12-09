@@ -20,7 +20,7 @@ Every step that needs your account, your browser, your money or your decision. E
 | 8 | Install the App on the sandbox | **App go-live** |
 | 9 | A genuine App analysis | **App go-live** |
 | 11 | Choose and set up App hosting | **App go-live** (paid; your decision) |
-| 10 | Deploy the website | optional (launch) |
+| 10 | Deploy the website | **done**; custom domain set; DNS record and HTTPS see step 10 |
 | 12 | Live AI verification | optional (costs API credits) |
 
 The CLI and the Action can be released (v0.2.0) without the App: steps 5–9 and 11 gate only the App.
@@ -172,18 +172,33 @@ git -C ~/Desktop/diff status --short deploy
 6. Uninstall the App from the sandbox. **Expect:** `installation.removed` in the log.
 7. Compare the comment with `diffwatch analyze` on the same two commits, and record the PR link and the result in `docs/PROGRESS.md`.
 
-## 10. Deploy the website (optional)
+## 10. Deploy the website
 
-1. Approve publishing. This makes the site public at `https://tusharrr5.github.io/diffwatch/`.
-2. Open https://github.com/tusharrr5/diffwatch/settings/pages → **Source: GitHub Actions**.
-3. Run the workflow from https://github.com/tusharrr5/diffwatch/actions/workflows/pages.yml → **Run workflow** (branch `main`), or:
+**Done (2026-12-09):** published with GitHub Pages from the Site workflow, custom domain `diffwatch.tusharbhojwani.tech` set in the Pages settings.
+
+1. **DNS** (at the domain's DNS provider, `dns.host`): one record, and nothing else changed.
+
+   | Type | Host / name | Value / target | TTL |
+   |---|---|---|---|
+   | CNAME | `diffwatch` | `tusharrr5.github.io` | default (e.g. 3600) |
+
+2. **Check it resolves:**
 
    ```bash
-   gh workflow run pages.yml --ref main
+   dig +short CNAME diffwatch.tusharbhojwani.tech
    ```
 
-4. **Expect:** the run goes green, and its `deploy` job shows the URL. The site has 6 pages, loads no scripts, and every number links to a raw result file.
-5. To preview locally without publishing:
+   **Expect:** `tusharrr5.github.io.`
+
+3. When GitHub has issued the certificate (minutes to about an hour after DNS resolves), open https://github.com/tusharrr5/diffwatch/settings/pages and tick **Enforce HTTPS**, or:
+
+   ```bash
+   gh api -X PUT repos/tusharrr5/diffwatch/pages -F https_enforced=true
+   ```
+
+4. **To redeploy** after changing `site/`: `gh workflow run pages.yml --ref main`. The custom domain is a Pages setting, so the site needs no `CNAME` file.
+5. **Optional, recommended:** verify `tusharbhojwani.tech` for your account (https://github.com/settings/pages → **Add a domain**, one TXT record). After that, no other GitHub account can serve a page on its subdomains.
+6. To preview locally:
 
    ```bash
    cd ~/Desktop/diff && node site/build.mjs && python3 -m http.server 8765 --bind 127.0.0.1 --directory site/dist
