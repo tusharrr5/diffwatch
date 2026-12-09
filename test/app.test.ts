@@ -391,6 +391,20 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     expect(store.get(job.id)!.state).toBe('failed');
   });
 
+  it('a Check Run created just before a crash is found again by its external id, not created twice (M1)', async () => {
+    await startApp({ start: false });
+    fake.pullHeads.set(1, sha('return-type'));
+    await deliver('pull_request', prEvent('return-type'), 'dup-check');
+    const job = store.claim(15 * 60_000, 1)!;
+    // The "crashed" attempt: GitHub created the Check Run, but its id never reached the database.
+    fake.checkRuns.set(55, { head_sha: sha('return-type'), status: 'in_progress', external_id: `diffwatch-job-${job.id}` });
+    worker.start();
+    await settled();
+    expect([...fake.checkRuns.keys()]).toEqual([55]);
+    expect(fake.checkRuns.get(55)).toMatchObject({ status: 'completed' });
+    expect(store.get(job.id)!.checkRunId).toBe(55);
+  });
+
   it('a snapshot that fails verification is not analyzed, and says why', async () => {
     await startApp();
     fake.pullHeads.set(1, sha('return-type'));

@@ -1,6 +1,7 @@
 // Unit tests for the GitHub Action's publishing step (src/action/publish.ts): the Check Run,
 // the one PR comment updated in place, and the read-only fork case. The GitHub API is faked;
 // no network is used.
+import { restClient } from '../src/github/rest.js';
 import { describe, expect, it } from 'vitest';
 import { checkRunRequest, commentBody, conclusionFor, findOwnComment, keepGate, MARKER, publish, truncate, type GitHubApi } from '../src/action/publish.js';
 import { feedbackLine, feedbackUrl, type FeedbackSource } from '../src/action/feedback.js';
@@ -319,6 +320,26 @@ describe('gitHubApi (fetch faked)', () => {
     const s = scripted([new Response(null, { status: 204 })]);
     await s.api.updateComment(1, 'x');
     expect(s.signals[0]).toBeInstanceOf(AbortSignal);
+  });
+
+  it('a call marked not idempotent is not retried after a timeout, network failure or server error, only after a rate limit (M1)', async () => {
+    const calls: number[] = [];
+    const run = async (responses: (Response | Error)[]) => {
+      let i = 0;
+      const fakeFetch = (async () => {
+        const next = responses[i++]!;
+        if (next instanceof Error) throw next;
+        return next;
+      }) as unknown as typeof fetch;
+      const client = restClient('https://api.test', 't', fakeFetch, { sleep: async () => {} });
+      const result = await client.json('POST', '/x', {}, { idempotent: false }).then(() => 'ok', () => 'failed');
+      calls.push(i);
+      return result;
+    };
+    expect(await run([new Response('', { status: 502 }), new Response('{}', { status: 201 })])).toBe('failed');
+    expect(await run([new TypeError('fetch failed'), new Response('{}', { status: 201 })])).toBe('failed');
+    expect(await run([new Response('', { status: 429, headers: { 'retry-after': '1' } }), new Response('{}', { status: 201 })])).toBe('ok');
+    expect(calls).toEqual([1, 1, 2]);
   });
 
   it("reads the PR's current head commit", async () => {

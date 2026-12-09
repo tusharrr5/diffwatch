@@ -51,14 +51,29 @@ export function createWorker(deps: WorkerDeps) {
     return restClient(config.apiUrl, () => tokens.token(job.installationId, job.repoId), fetchImpl);
   }
 
+  /**
+   * One Check Run per job, even across crashes and retries: it carries the job's id as `external_id`.
+   * If the process died after GitHub created it but before the database stored its id, the next
+   * attempt finds it by that id instead of creating a second one left "in progress" forever.
+   */
   async function startCheckRun(client: RestClient, job: Job): Promise<number> {
     if (job.checkRunId !== null) return job.checkRunId; // a retry keeps its Check Run
+    const externalId = `diffwatch-job-${job.id}`;
+    if (job.attempts > 1) {
+      const existing = (await client.json('GET', `/repos/${job.repo}/commits/${job.headSha}/check-runs?check_name=DiffWatch&filter=all&per_page=100`)) as { check_runs: { id: number; external_id?: string | null }[] };
+      const found = existing.check_runs.find((run) => run.external_id === externalId);
+      if (found !== undefined) {
+        store.setCheckRun(job.id, found.id);
+        return found.id;
+      }
+    }
     const created = (await client.json('POST', `/repos/${job.repo}/check-runs`, {
       name: 'DiffWatch',
       head_sha: job.headSha,
+      external_id: externalId,
       status: 'in_progress',
       output: { title: 'Analyzing', summary: 'DiffWatch is reading this pull request.' },
-    })) as { id: number };
+    }, { idempotent: false })) as { id: number };
     store.setCheckRun(job.id, created.id);
     return created.id;
   }

@@ -30,8 +30,12 @@ export class TooLarge extends Error {
 export type RestOptions = { sleep?: (ms: number) => Promise<void>; timeoutMs?: number };
 
 export type RestClient = {
-  /** JSON in, JSON out. 204 gives undefined. */
-  json(method: string, path: string, body?: unknown): Promise<unknown>;
+  /**
+   * JSON in, JSON out. 204 gives undefined. `idempotent: false` is for a call that must not happen
+   * twice: after a timeout, a network failure or a 5xx GitHub may already have done it, so only a
+   * rate limit (refused before any work) is retried, and the caller checks before trying again.
+   */
+  json(method: string, path: string, body?: unknown, options?: { idempotent?: boolean }): Promise<unknown>;
   /** A GET whose body is bytes (a tarball, a raw blob), refused past `maxBytes`. */
   bytes(path: string, accept: string, maxBytes: number): Promise<Buffer>;
 };
@@ -58,7 +62,7 @@ export function restClient(
   const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
   const currentToken = typeof token === 'string' ? async () => token : token;
 
-  async function send(method: string, path: string, accept: string, body: unknown, timeout: number): Promise<Response> {
+  async function send(method: string, path: string, accept: string, body: unknown, timeout: number, idempotent = true): Promise<Response> {
     for (let tries = 1; ; tries++) {
       let response: Response;
       try {
@@ -74,8 +78,8 @@ export function restClient(
           signal: AbortSignal.timeout(timeout),
         });
       } catch (error) {
-        // fetch throws only for network failures and timeouts: worth another try.
-        if (tries < ATTEMPTS) {
+        // fetch throws only for network failures and timeouts: worth another try, if repeating is safe.
+        if (idempotent && tries < ATTEMPTS) {
           await sleep(backoff(tries));
           continue;
         }
@@ -84,7 +88,7 @@ export function restClient(
       if (response.ok) return response;
       const text = await response.text();
       const limited = isRateLimited(response, text);
-      const transient = limited || response.status >= 500;
+      const transient = limited || (idempotent && response.status >= 500);
       if (transient && tries < ATTEMPTS) {
         await sleep(waitFor(response, tries));
         continue;
@@ -94,8 +98,8 @@ export function restClient(
   }
 
   return {
-    async json(method, path, body) {
-      const response = await send(method, path, 'application/vnd.github+json', body, timeoutMs);
+    async json(method, path, body, options) {
+      const response = await send(method, path, 'application/vnd.github+json', body, timeoutMs, options?.idempotent ?? true);
       return response.status === 204 ? undefined : response.json();
     },
     async bytes(path, accept, maxBytes) {

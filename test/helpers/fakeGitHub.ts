@@ -11,7 +11,7 @@ export type Recorded = { method: string; path: string; auth: string; body: unkno
 export type FakeGitHub = {
   url: string;
   requests: Recorded[];
-  checkRuns: Map<number, { head_sha: string; status: string; conclusion?: string; output?: { title: string; summary: string } }>;
+  checkRuns: Map<number, { head_sha: string; status: string; external_id?: string; conclusion?: string; output?: { title: string; summary: string } }>;
   comments: Map<number, { body: string }>;
   /** What GET /pulls/:n reports as the PR's head now (a later push changes it). */
   pullHeads: Map<number, string>;
@@ -78,6 +78,10 @@ export async function startFakeGitHub(repo: string, publicKey: string, appId: st
       }
       if ((m = path.match(/^\/repos\/o\/r\/tarball\/(\w+)$/))) return send(200, git(['archive', '--format=tar.gz', `--prefix=o-r-${m[1]!.slice(0, 7)}/`, m[1]!]));
       if ((m = path.match(/^\/repos\/o\/r\/git\/blobs\/(\w+)$/))) return send(200, git(['cat-file', 'blob', m[1]!]));
+      if ((m = path.match(/^\/repos\/o\/r\/commits\/(\w+)\/check-runs\?/)) && method === 'GET') {
+        const runs = [...state.checkRuns].filter(([, run]) => run.head_sha === m![1]).map(([id, run]) => ({ id, ...run, name: 'DiffWatch' }));
+        return send(200, { total_count: runs.length, check_runs: runs });
+      }
       if (path === '/repos/o/r/check-runs' && method === 'POST') {
         const id = nextId++;
         state.checkRuns.set(id, { ...(body as { head_sha: string; status: string }) });
