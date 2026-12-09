@@ -1,6 +1,7 @@
 // GitHub Action entry point, run by action.yml after it has fetched the PR's commits (no checkout).
 // Takes: environment variables set by action.yml and GitHub (see readInputs). Does: analyze base vs
 // head, write the report to the job summary, then post the Check Run and the PR comment (publish.ts).
+import { workflowCommand } from './commands.js';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { analyzeIsolated } from '../isolated.js';
 import { anthropicProvider } from '../explain/anthropic.js';
@@ -98,14 +99,14 @@ async function main(): Promise<void> {
     const provider = apiKey === undefined || apiKey === '' ? undefined : anthropicProvider({ apiKey });
     const outcome = await explainOrFallback(report, { visibility: inputs.visibility, provider });
     if (outcome.notSent !== undefined) console.log(`DiffWatch: AI explanations not requested from a provider (${outcome.notSent}).`);
-    if (outcome.failed !== undefined) console.log(`::warning::DiffWatch: AI explanations failed (${outcome.failed}); the report's own wording is used.`);
+    if (outcome.failed !== undefined) console.log(workflowCommand('warning', `DiffWatch: AI explanations failed (${outcome.failed}); the report's own wording is used.`));
     const section = formatOutcome(outcome);
     if (section !== '') text = `${text.trimEnd()}\n\n${section}\n`;
   }
   // The job summary has room for the whole report, and works even with a read-only token.
   if (inputs.summaryPath) appendFileSync(inputs.summaryPath, `${text}\n`);
   if (inputs.readOnly) {
-    console.log('::notice::PR from a fork: the token is read-only, so the report is in the job summary only (no Check Run or comment).');
+    console.log(workflowCommand('notice', 'PR from a fork: the token is read-only, so the report is in the job summary only (no Check Run or comment).'));
   }
   const api = gitHubApi({ apiUrl: inputs.apiUrl, repository: inputs.repository, pullNumber: inputs.pullNumber, token: inputs.token });
   const result = await publish(report, text, {
@@ -114,15 +115,15 @@ async function main(): Promise<void> {
     readOnly: inputs.readOnly,
     ...(inputs.isPublic ? { source: { repository: inputs.repository, pullNumber: inputs.pullNumber } } : {}),
   }, api);
-  for (const warning of result.warnings) console.log(`::warning::DiffWatch: ${warning} The full report is in the job summary.`);
+  for (const warning of result.warnings) console.log(workflowCommand('warning', `DiffWatch: ${warning} The full report is in the job summary.`));
   console.log(`DiffWatch: ${report.summary.breaking} breaking, ${report.summary.possiblyBreaking} possibly breaking, ${report.summary.nonBreaking} non-breaking; check run ${result.checkRun ? 'posted' : 'skipped'}, comment ${result.comment}.`);
   if (keepGate(report, inputs.failOnBreaking, result)) {
-    console.log('::error::DiffWatch: breaking change found and fail-on-breaking is on, but no Check Run could carry it, so this job fails instead.');
+    console.log(workflowCommand('error', 'DiffWatch: breaking change found and fail-on-breaking is on, but no Check Run could carry it, so this job fails instead.'));
     process.exitCode = 1;
   }
 }
 
 main().catch((error: unknown) => {
-  console.log(`::error::DiffWatch: ${error instanceof Error ? error.message : String(error)}`);
+  console.log(workflowCommand('error', `DiffWatch: ${error instanceof Error ? error.message : String(error)}`));
   process.exitCode = 1;
 });

@@ -78,9 +78,13 @@ runs:
         dir="$RUNNER_TEMP/diffwatch-target"
         rm -rf "$dir" && git init -q "$dir"
         auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+        # The encoded form is a secret too; the runner masks only the raw token.
+        echo "::add-mask::$auth"
         # Full history of both commits, so the merge base can be found. A fork's head commit is
-        # fetchable from this repo too (GitHub keeps it under refs/pull/N/head).
-        git -C "$dir" -c http.extraheader="AUTHORIZATION: basic $auth" fetch --no-tags --quiet "$REMOTE" "$BASE_SHA" "$HEAD_SHA"
+        # fetchable from this repo too (GitHub keeps it under refs/pull/N/head). The header goes in
+        # through git's environment, not `-c` on its command line, where other processes could read it.
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+          git -C "$dir" fetch --no-tags --quiet "$REMOTE" "$BASE_SHA" "$HEAD_SHA"
         # Compare against the merge base, like GitHub's "Files changed" tab: commits that landed on
         # the base branch after the PR branched off are not part of this PR.
         base=$(git -C "$dir" merge-base "$BASE_SHA" "$HEAD_SHA")
