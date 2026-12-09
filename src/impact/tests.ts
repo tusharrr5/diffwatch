@@ -21,6 +21,9 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
   while (queue.length > 0) {
     const reach = queue.shift()!;
     if (best.get(reach.file) !== reach) continue; // a better path to this file was found meanwhile
+    // A file that only re-exports the export has no code that uses it, so importing its OTHER names
+    // can't reach it; importers of the re-exported name are already direct reaches (decision #72).
+    if (reach.usage === 're-exports') continue;
     for (const edge of graph.importersOf.get(reach.file) ?? []) {
       if (reach.path.some((step) => step.file === edge.importer)) continue; // don't walk in a cycle
       offer({
@@ -58,7 +61,9 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
  * (decisions #40, #69).
  */
 export function importsChangedName(direct: Reach[], testFile: string): boolean {
-  return direct.some((reach) => reach.file === testFile && (!reach.viaNamespace || reach.usage === 'confirmed'));
+  // A direct reach is confirmed when the test took the name itself, or used it through a namespace;
+  // a re-export or an unconfirmed namespace use doesn't name it.
+  return direct.some((reach) => reach.file === testFile && reach.usage === 'confirmed');
 }
 
 function throughDetail(reach: Reach): string {

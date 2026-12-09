@@ -10,7 +10,7 @@ import { Project } from 'ts-morph';
 import { describe, expect, it } from 'vitest';
 import { buildGraph } from '../src/graph/buildGraph.js';
 import { findDirectImporters } from '../src/graph/consumers.js';
-import { importsChangedName } from '../src/impact/tests.js';
+import { findTests, importsChangedName } from '../src/impact/tests.js';
 import type { Snapshot } from '../src/repo/snapshot.js';
 
 function snapshotOf(files: Record<string, string>): Snapshot {
@@ -220,5 +220,30 @@ describe('import x = require() is a namespace import (decision #71)', () => {
 
   it('a module path that does not resolve adds no edge', () => {
     expect(usages({ 'u.ts': "import B = require('./missing');\nB.x;" })).toEqual({});
+  });
+});
+
+describe('re-exports are exposure, not use (decision #72)', () => {
+  it.each([
+    ['a named re-export in a file with code', "export { x } from './a';\nexport const v = 1;"],
+    ['export * in a file with code', "export * from './a';\nexport const v = 1;"],
+    ['a namespace re-export in a file with code', "export * as ns from './a';\nexport const v = 1;"],
+  ])('%s', (_, text) => {
+    expect(usages({ 'r.ts': text })).toEqual({ 'r.ts': 're-exports' });
+  });
+
+  it('a file that re-exports it AND uses it is a confirmed consumer', () => {
+    expect(usages({ 'r.ts': "import { x } from './a';\nexport { x } from './a';\nconsole.log(x);" })).toEqual({ 'r.ts': 'confirmed' });
+  });
+
+  it('the re-export edge is kept: files importing it from the re-exporter are still traced', () => {
+    const files = { 'r.ts': "export { x } from './a';\nexport const v = 1;", 'u.ts': "import { x } from './r';\nx;" };
+    expect(usages(files)).toEqual({ 'r.ts': 're-exports', 'u.ts': 'confirmed' });
+  });
+
+  it("importers of a re-exporter's OTHER names are not reached through it", () => {
+    const graph = buildGraph(snapshotOf({ ...ORIGIN, 'r.ts': "export { x } from './a';\nexport const v = 1;", 'r.test.ts': "import { v } from './r';\nv;" }));
+    const direct = findDirectImporters(graph, 'a.ts', 'x');
+    expect(findTests(graph, direct, (f) => f.endsWith('.test.ts')).map((t) => t.file)).toEqual([]);
   });
 });

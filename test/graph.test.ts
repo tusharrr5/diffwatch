@@ -118,7 +118,8 @@ describe('findDirectImporters', () => {
     // entry.ts is a path step now, not a consumer; app.ts still reaches x through it.
     expect(findDirectImporters(g, 'a.ts', 'x').map((r) => [r.file, r.usage])).toEqual([
       ['app.ts', 'confirmed'],
-      ['unexported-import.ts', 'confirmed'],
+      // It imports only `y`; `export * from './a'` passes `x` on without using it (decision #72).
+      ['unexported-import.ts', 're-exports'],
       ['with-code.ts', 'confirmed'],
     ]);
   });

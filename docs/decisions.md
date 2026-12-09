@@ -571,3 +571,26 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Decision:** a TypeScript import-equals declaration with an external module reference becomes an import edge that takes the whole module under its local name (binding `*`), exactly like `import * as B`. The namespace analysis (decision #65) then decides what it uses: `B.x`, `let v: B.I`, an alias `const e = B.x` (decision #70) confirm; `B` passed around is `whole-module`; `B[k]` is `unresolved`. `import type B = require()` counts the same. `export import B = require()` also adds a re-export edge, marked like decision #44's local re-export, because it binds `B` locally: the import edge decides whether the file uses it, and the re-export carries the name on to its importers. `import B = A.C` (no `require`) is not a module import. A path that doesn't resolve adds no edge, as for every other import.
 - **Why:** these declarations were invisible to the graph: their `require` is an `ExternalModuleReference`, not a call, so `callEdges` never saw it. The fresh held-out set found the miss in mobx (`vite.ts`: `import babelPlugin = require("./babel")`, then `babelPlugin.TransformResult`). Modules with `export =` are covered too, since their names come from the namespace merged into the exported value.
 - **Revisit if:** an `export =` module that exports a plain value (no merged namespace) needs its own finding: DiffWatch lists no export for it today.
+
+### 72. A re-export is exposure, not use (revisits #7 and the "re-export in a file with code" rule)
+
+- **Decision:** a file that reaches the export only through a re-export (`export { x } from`, `export * from`, `export * as ns from`) in a file that also has its own code is listed with `usage: 're-exports'`: it passes the export on and doesn't use it there. The re-export edges stay in the graph, and the walk still follows them, so files that import the export from a re-exporter are found and listed in their own right. A file that both re-exports the export and imports and uses it is a confirmed consumer: its import edge gives the better reach. Barrels (decision #7) are unchanged: still path steps, never consumers.
+- **Six kinds of relation, as the report now shows them:**
+  - direct confirmed consumer: imports the export and uses it (no `usage` field, as before);
+  - transitive consumer: a test reached through another file (`distance` > 1, as before);
+  - re-exporting intermediary: `re-exports` (new; certain exposure, not uncertainty);
+  - potential consumer: `potential`;
+  - escaped namespace consumer: `whole-module`;
+  - unresolved consumer: `unresolved`.
+- **Why:** the fresh held-out set (heldout2) had 677 false positives labelled `re-export-in-file-with-code` in arktype alone, and 733 in all. The old rule counted the re-export as a confirmed use. It isn't one: such a file has no code that touches the export. But it isn't nothing either. Removing or renaming the export breaks the re-export statement, so it stays in the report, as exposure.
+- **Effects, checked one by one:**
+  - **Public API classification:** unchanged (`publicPathOf` follows re-export edges as before).
+  - **Consumer counts:** unchanged; the text heading now breaks them down by certainty when not all are confirmed: "Affected files (6: 2 confirmed, 1 re-export it, 2 may use it, 1 unknown use)". When all are confirmed it stays "(N)".
+  - **Test ranking:** a test that only re-exports the export doesn't name it (`importsChangedName` is now "a direct reach whose use is confirmed"). A re-exporter no longer seeds the file-level test walk: importing its *other* names can't reach the export, and importers of the re-exported name are already direct reaches.
+  - **Indirect and hidden findings:** unchanged.
+  - **"Every caller updated" (decision #52):** re-exporters still count, because a removal or rename breaks them.
+  - **JSON:** additive, one more value of the optional `usage` field; `schemaVersion` unchanged.
+  - **GitHub comment and job summary:** the same text, so they show the label and the "exposure:" line.
+  - **Risk scoring:** to treat `re-exports` as exposure, not as a consumer that needs review.
+- **Expected reports:** none changed; no fixture has a re-export inside a file with its own code. One unit test changed its expectation on purpose (`test/graph.test.ts`: `unexported-import.ts` re-exports `x` without importing it).
+- **Revisit if:** users read "re-export it" as "safe to ignore". It isn't, for removals and renames.

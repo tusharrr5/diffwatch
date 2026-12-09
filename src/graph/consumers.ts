@@ -111,21 +111,23 @@ export function publicPathOf(graph: ImportGraph, origin: string, name: string, e
 }
 
 /**
- * How the file uses the export it took under `local` (decision #65):
- * - it took the export itself (`members` empty): confirmed, no need to look further;
- * - a re-export in a file with its own code: it has no local name to follow, so a re-exported
- *   namespace that contains the export counts as a whole-module use;
+ * How the file uses the export it took under `local` (decisions #65, #72):
+ * - a re-export in a file with its own code: `re-exports`, exposure without a use here;
+ * - it imported the export itself (`members` empty): confirmed, no need to look further;
  * - an import of something that contains it (a namespace, `import()`, `require()`): its accesses decide.
  */
 function usageThrough(graph: ImportGraph, edge: Edge, local: string, members: string[]): UsageResult | undefined {
-  if (members.length === 0) return { usage: 'confirmed' };
+  // A re-export passes the name on; it doesn't use it here (decision #72). If the file also imports
+  // and uses it, that import edge gives a better reach and wins.
   if (edge.kind === 're-export') {
-    return { usage: 'whole-module', detail: `re-exports \`${local}\`, which contains it, without using it here` };
+    const what = members.length === 0 ? `\`${local}\`` : `\`${local}\`, which contains it,`;
+    return { usage: 're-exports', detail: `re-exports ${what} without using it here; files that import it from here are listed in their own right` };
   }
+  if (members.length === 0) return { usage: 'confirmed' };
   return graph.usageOf(edge, local, members);
 }
 
-const USAGE_RANK: Record<Usage, number> = { confirmed: 0, potential: 1, 'whole-module': 2, unresolved: 3 };
+const USAGE_RANK: Record<Usage, number> = { confirmed: 0, 're-exports': 1, potential: 2, 'whole-module': 3, unresolved: 4 };
 
 /**
  * Which of two reaches into one file to keep. A more certain use wins first (decision #65): a file

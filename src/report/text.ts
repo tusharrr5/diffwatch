@@ -77,7 +77,7 @@ function formatFinding(finding: Finding, options: TextOptions): string[] {
   for (const change of finding.changes) lines.push(`- ${change.severity}: ${change.detail}`);
   lines.push(`- API: ${formatVisibility(finding)}`);
 
-  lines.push('', `### Affected files (${finding.consumers.length})`, '');
+  lines.push('', `### Affected files (${countByCertainty(finding.consumers)})`, '');
   if (finding.consumers.length === 0) lines.push('- none found');
   for (const consumer of finding.consumers) lines.push(...formatConsumer(consumer));
 
@@ -89,6 +89,29 @@ function formatFinding(finding: Finding, options: TextOptions): string[] {
   if (hidden > 0) lines.push(`- +${hidden} more (all are listed in --json)`);
   return lines;
 }
+
+/**
+ * "12" when every file is a confirmed use; otherwise the breakdown, so a confirmed consumer and a
+ * possible one never read as equally certain (decision #72): "12: 8 confirmed, 2 re-export it, 2 may use it".
+ */
+export function countByCertainty(consumers: Consumer[]): string {
+  const counts = new Map<string, number>();
+  for (const consumer of consumers) {
+    const kind = consumer.usage === undefined ? 'confirmed' : CERTAINTY_LABEL[consumer.usage];
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
+  if (counts.size === 0 || (counts.size === 1 && counts.has('confirmed'))) return String(consumers.length);
+  const order = ['confirmed', ...new Set(Object.values(CERTAINTY_LABEL))];
+  const parts = order.filter((kind) => counts.has(kind)).map((kind) => `${counts.get(kind)} ${kind}`);
+  return `${consumers.length}: ${parts.join(', ')}`;
+}
+
+const CERTAINTY_LABEL: Record<NonNullable<Consumer['usage']>, string> = {
+  're-exports': 're-export it',
+  potential: 'may use it',
+  'whole-module': 'may use it',
+  unresolved: 'unknown use',
+};
 
 function formatVisibility(finding: Finding): string {
   if (finding.visibility === 'public' && finding.publicThrough !== undefined) {
@@ -118,12 +141,13 @@ function formatConsumer(consumer: Consumer | TestHit): string[] {
   const status = consumer.status === 'updated-in-pr' ? 'updated in this PR' : 'needs review';
   const usage = consumer.usage === undefined ? '' : `, ${USAGE_LABEL[consumer.usage]}`;
   const lines = [`- ${code(consumer.file)} (${status}${usage}${distance})`, `  - via: ${formatPath(consumer.path)}`];
-  if (consumer.usageDetail !== undefined) lines.push(`  - not confirmed: ${consumer.usageDetail}`);
+  if (consumer.usageDetail !== undefined) lines.push(`  - ${consumer.usage === 're-exports' ? 'exposure' : 'not confirmed'}: ${consumer.usageDetail}`);
   return lines;
 }
 
-/** A use that isn't confirmed (decision #65); a confirmed use gets no label. */
+/** Exposure (decision #72) or a use that isn't confirmed (decision #65); a confirmed use gets no label. */
 const USAGE_LABEL: Record<NonNullable<Consumer['usage']>, string> = {
+  're-exports': 're-exports it, no use here',
   potential: 'may use it',
   'whole-module': 'may use it: takes the whole module',
   unresolved: 'use unknown',

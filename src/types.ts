@@ -129,14 +129,17 @@ export type Consumer = {
   path: PathStep[];
   status: ConsumerStatus;
   /**
-   * Only set when the file may use the export but that isn't confirmed (decision #65). It took a
-   * namespace or module that contains the export, and then:
+   * Only set when the file doesn't confirmably use the export here (decisions #65, #72):
+   * - re-exports:   it passes the export on (`export { x } from`, `export * as ns from`) without using
+   *                 it; certain exposure, not uncertainty. Removing or renaming the export breaks the
+   *                 re-export; files importing it from here are listed in their own right
+   * It took a namespace or module that contains the export, and then:
    * - potential:    a part of it that contains the export escapes (`register(z.core)`)
    * - whole-module: the whole namespace escapes (`use(z)`, `{ ...z }`, `typeof z`)
    * - unresolved:   it reads a member chosen at run time (`z[key]`), or aliases too deep to follow
    * Absent: confirmed, the file names the export or reaches it by a static access (`z.core.memoizer`).
    */
-  usage?: 'potential' | 'whole-module' | 'unresolved';
+  usage?: 're-exports' | 'potential' | 'whole-module' | 'unresolved';
   /** Where and why, e.g. "the namespace `z` is used as a whole at line 12, so any of its exports may be used". */
   usageDetail?: string;
 };

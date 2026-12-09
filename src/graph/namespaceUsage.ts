@@ -4,7 +4,12 @@
 // one of confirmed / potential / whole-module / unresolved, or undefined when no access reaches it.
 import { Node, SyntaxKind, type ObjectBindingPattern, type SourceFile } from 'ts-morph';
 
-export type Usage = 'confirmed' | 'potential' | 'whole-module' | 'unresolved';
+/**
+ * How a file that reaches an export relates to it (decisions #65, #72): `confirmed` uses it;
+ * `re-exports` passes it on without using it here (certain exposure, not uncertainty); the rest are
+ * uses DiffWatch can't confirm.
+ */
+export type Usage = 'confirmed' | 're-exports' | 'potential' | 'whole-module' | 'unresolved';
 export type UsageResult = { usage: Usage; detail?: string };
 
 /**
