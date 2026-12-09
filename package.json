@@ -14,7 +14,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
-    "diffwatch": "node dist/cli.js"
+    "diffwatch": "node dist/cli.js",
+    "app": "node --disable-warning=ExperimentalWarning dist/app/main.js"
   },
   "dependencies": {
     "commander": "^15.1.0",

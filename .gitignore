@@ -20,3 +20,7 @@ reports/
 
 # Test run records (vitest.json, repeated-run summaries)
 test-results/
+
+# GitHub App secrets for deploy/docker-compose.yml
+deploy/app.env
+deploy/*.pem

@@ -1,0 +1,27 @@
+# One App container with operating-system limits (decision #75). Start: docker compose -f deploy/docker-compose.yml up -d
+# The secrets come from deploy/app.env (copy app.env.example; never commit it) and a key file.
+services:
+  diffwatch-app:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    env_file: app.env
+    environment:
+      DIFFWATCH_APP_PRIVATE_KEY_PATH: /run/secrets/github_app_key
+    secrets: [github_app_key]
+    ports: ["127.0.0.1:3000:3000"]   # behind a TLS reverse proxy; never expose plain HTTP
+    volumes: ["diffwatch-data:/data"]
+    # cgroup limits: the whole container, server and analysis children together.
+    # Sized for DIFFWATCH_CONCURRENCY=2 with DIFFWATCH_MAX_RSS_MB=2448 each, plus the server.
+    mem_limit: 6g
+    pids_limit: 256
+    cpus: 2
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+secrets:
+  github_app_key:
+    file: ./github-app-key.pem
+volumes:
+  diffwatch-data: {}

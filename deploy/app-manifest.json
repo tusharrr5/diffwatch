@@ -1,0 +1,15 @@
+{
+  "name": "DiffWatch (rename me)",
+  "url": "https://github.com/tusharrr5/diffwatch",
+  "hook_attributes": { "url": "https://YOUR-HOST/webhook", "active": true },
+  "redirect_url": "https://YOUR-HOST/",
+  "description": "Reports what a TypeScript pull request could break, with evidence.",
+  "public": false,
+  "default_permissions": {
+    "contents": "read",
+    "checks": "write",
+    "pull_requests": "write",
+    "metadata": "read"
+  },
+  "default_events": ["pull_request", "check_run", "check_suite"]
+}
