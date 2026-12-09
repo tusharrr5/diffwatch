@@ -13,7 +13,11 @@ const BLOCK = 512;
  * folder (`owner-repo-sha/`), which is removed.
  */
 export function readTarGz(archive: Buffer, wanted: (path: string) => boolean, maxUnpackedBytes: number): Map<string, TarEntry> {
-  const tar = gunzipSync(archive, { maxOutputLength: maxUnpackedBytes });
+  return readTar(gunzipSync(archive, { maxOutputLength: maxUnpackedBytes }), wanted);
+}
+
+/** The same, for an archive already unzipped (the App unzips asynchronously, off the main thread). */
+export function readTar(tar: Buffer, wanted: (path: string) => boolean): Map<string, TarEntry> {
   const result = new Map<string, TarEntry>();
   let offset = 0;
   let pax: Record<string, string> = {};

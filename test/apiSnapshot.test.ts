@@ -125,6 +125,34 @@ describe('API snapshot reader', () => {
     await expect(buildApiSnapshot(client, 'o/r', sha('base'), sha('return-type'), join(work, 'hidden'))).rejects.toThrow(/not GitHub's/);
   });
 
+  it('a total download budget is checked against the listed sizes before any blob is fetched (M2)', async () => {
+    const { client, calls } = fakeGitHub();
+    const sha = (ref: string) => git(['rev-parse', ref]).toString().trim();
+    const limits = { ...DEFAULT_SNAPSHOT_LIMITS, blobsBeforeTarball: 1_000_000, maxTotalBytes: 100 };
+    await expect(buildApiSnapshot(client, 'o/r', sha('base'), sha('return-type'), join(work, 'budget'), limits)).rejects.toThrow(/download budget/);
+    expect(calls.some((path) => path.includes('/git/blobs/'))).toBe(false);
+  });
+
+  it('a deadline stops a slow snapshot between requests (M2)', async () => {
+    const { client } = fakeGitHub();
+    const sha = (ref: string) => git(['rev-parse', ref]).toString().trim();
+    let clock = 0;
+    const limits = { ...DEFAULT_SNAPSHOT_LIMITS, deadlineMs: 1_000 };
+    const run = buildApiSnapshot(client, 'o/r', sha('base'), sha('return-type'), join(work, 'deadline'), limits, { now: () => (clock += 600) });
+    await expect(run).rejects.toMatchObject({ name: 'SnapshotError', reason: 'timeout' });
+  });
+
+  it('a cancelled job stops downloading at the next request (M2)', async () => {
+    const { client, calls } = fakeGitHub();
+    const sha = (ref: string) => git(['rev-parse', ref]).toString().trim();
+    let checks = 0;
+    const stop = () => {
+      if (++checks > 2) throw new Error('cancelled');
+    };
+    await expect(buildApiSnapshot(client, 'o/r', sha('base'), sha('return-type'), join(work, 'cancel'), DEFAULT_SNAPSHOT_LIMITS, { shouldStop: stop })).rejects.toThrow('cancelled');
+    expect(calls.length).toBe(2);
+  });
+
   it('too many single-blob requests: refused with a reason, not partly read', async () => {
     const limits = { ...DEFAULT_SNAPSHOT_LIMITS, blobsBeforeTarball: 1_000_000, maxBlobRequests: 2 };
     await expect(viaApi('base', 'return-type', limits, join(work, 'few-requests'))).rejects.toThrow(/request each/);

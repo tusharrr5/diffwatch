@@ -91,7 +91,11 @@ export function createWorker(deps: WorkerDeps) {
     let checkRunId: number | undefined;
     try {
       checkRunId = await startCheckRun(client, job);
-      const snapshot = await buildApiSnapshot(client, job.repo, job.baseSha, job.headSha, storeDir(job), deps.snapshotLimits);
+      // A superseded, closed or uninstalled job stops at its next request instead of downloading on.
+      const shouldStop = () => {
+        if (signal.aborted) throw new Cancelled();
+      };
+      const snapshot = await buildApiSnapshot(client, job.repo, job.baseSha, job.headSha, storeDir(job), deps.snapshotLimits, { shouldStop });
       writeFileSync(join(storeDir(job), 'last-used'), String(now()));
       if (signal.aborted) throw new Cancelled();
       const local = await runAnalysis(

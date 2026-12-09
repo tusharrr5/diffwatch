@@ -3,12 +3,16 @@
 // the PR's base and head SHAs, a store folder. Returns: local commit SHAs standing for the real ones.
 // Every blob and tree is re-hashed: the rebuilt root tree must equal GitHub's, or nothing is analyzed.
 import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { gunzip } from 'node:zlib';
 import { existsSync, mkdirSync } from 'node:fs';
 import { posix } from 'node:path';
 import { isCodeFile } from '../git/categorize.js';
 import { hasObject, objectSha, writeCommit, writeObject, writeTrees, type TreeFile } from './gitObjects.js';
 import type { RestClient } from './rest.js';
-import { readTarGz } from './tar.js';
+import { readTar } from './tar.js';
+
+const gunzipAsync = promisify(gunzip);
 
 export type SnapshotLimits = {
   /** A compressed tarball larger than this is not downloaded. */
@@ -19,6 +23,16 @@ export type SnapshotLimits = {
   maxBlobRequests: number;
   /** Above this many missing blobs a tarball is cheaper than one request per blob. */
   blobsBeforeTarball: number;
+  /** All bytes downloaded for one snapshot (tarballs and blobs), checked before and while fetching. */
+  maxTotalBytes?: number;
+  /** The whole snapshot, checked between requests. */
+  deadlineMs?: number;
+};
+
+export type SnapshotOptions = {
+  /** Called between requests; throws to stop (the App's cancelled or superseded job). */
+  shouldStop?: () => void;
+  now?: () => number;
 };
 
 export const DEFAULT_SNAPSHOT_LIMITS: SnapshotLimits = {
@@ -26,11 +40,13 @@ export const DEFAULT_SNAPSHOT_LIMITS: SnapshotLimits = {
   maxUnpackedBytes: 600 * 1024 * 1024,
   maxBlobRequests: 2000,
   blobsBeforeTarball: 50,
+  maxTotalBytes: 400 * 1024 * 1024,
+  deadlineMs: 180_000,
 };
 
 /** Why a snapshot could not be built; the App reports it instead of a misleading analysis. */
 export class SnapshotError extends Error {
-  constructor(message: string, readonly reason: 'too-large' | 'integrity' | 'truncated-tree') {
+  constructor(message: string, readonly reason: 'too-large' | 'integrity' | 'truncated-tree' | 'timeout') {
     super(message);
     this.name = 'SnapshotError';
   }
@@ -63,9 +79,26 @@ export async function buildApiSnapshot(
   prHead: string,
   gitDir: string,
   limits: SnapshotLimits = DEFAULT_SNAPSHOT_LIMITS,
+  options: SnapshotOptions = {},
 ): Promise<ApiSnapshot> {
+  // A PR controls what has to be downloaded (export-ignore, huge files): every request is checked
+  // against a deadline, a stop signal and one byte budget, so no PR can hold a worker or fill the disk.
+  const now = options.now ?? Date.now;
+  const started = now();
+  const deadlineMs = limits.deadlineMs ?? DEFAULT_SNAPSHOT_LIMITS.deadlineMs!;
+  const maxTotalBytes = limits.maxTotalBytes ?? DEFAULT_SNAPSHOT_LIMITS.maxTotalBytes!;
+  let downloaded = 0;
+  const checkpoint = () => {
+    options.shouldStop?.();
+    if (now() - started > deadlineMs) throw new SnapshotError(`reading the pull request took longer than ${Math.round(deadlineMs / 1000)} s`, 'timeout');
+  };
+  const spend = (bytes: number) => {
+    downloaded += bytes;
+    if (downloaded > maxTotalBytes) throw new SnapshotError(`more than the download budget of ${Math.round(maxTotalBytes / 1024 / 1024)} MB`, 'too-large');
+  };
   let requests = 0;
   const api = async (path: string) => {
+    checkpoint();
     requests++;
     return client.json('GET', `/repos/${repository}${path}`);
   };
@@ -86,14 +119,24 @@ export async function buildApiSnapshot(
   for (const sha of [base, prHead]) {
     const wanted = trees.get(sha)!.entries.filter((e) => e.type === 'blob' && (isAnalysisInput(e.path) || changed.has(e.sha)));
     const missing = wanted.filter((e) => !hasObject(gitDir, e.sha));
-    if (missing.length > limits.blobsBeforeTarball) requests += await storeFromTarball(client, repository, sha, missing, gitDir, limits);
+    if (missing.length > limits.blobsBeforeTarball) {
+      checkpoint();
+      requests += await storeFromTarball(client, repository, sha, missing, gitDir, limits, spend);
+    }
     const stillMissing = missing.filter((e) => !hasObject(gitDir, e.sha));
     if (stillMissing.length > limits.maxBlobRequests) {
       throw new SnapshotError(`${stillMissing.length} files would need one request each (limit ${limits.maxBlobRequests})`, 'too-large');
     }
+    // The tree lists each blob's size: refuse before downloading rather than part-way through.
+    const listed = stillMissing.reduce((sum, entry) => sum + (entry.size ?? 0), 0);
+    if (downloaded + listed > maxTotalBytes) {
+      throw new SnapshotError(`${Math.round(listed / 1024 / 1024)} MB of files would exceed the download budget of ${Math.round(maxTotalBytes / 1024 / 1024)} MB`, 'too-large');
+    }
     for (const entry of stillMissing) {
+      checkpoint();
       requests++;
       const raw = await client.bytes(`/repos/${repository}/git/blobs/${entry.sha}`, 'application/vnd.github.raw+json', limits.maxUnpackedBytes);
+      spend(raw.length);
       storeBlob(gitDir, entry, raw);
     }
   }
@@ -127,7 +170,7 @@ function changedBlobs(before: TreeEntry[], after: TreeEntry[]): Set<string> {
 }
 
 /** One tarball for the commit; only wanted files whose content hashes to the tree's SHA are kept. */
-async function storeFromTarball(client: RestClient, repository: string, sha: string, missing: TreeEntry[], gitDir: string, limits: SnapshotLimits): Promise<number> {
+async function storeFromTarball(client: RestClient, repository: string, sha: string, missing: TreeEntry[], gitDir: string, limits: SnapshotLimits, spend: (bytes: number) => void): Promise<number> {
   const byPath = new Map(missing.map((e) => [e.path, e]));
   let archive: Buffer;
   try {
@@ -136,9 +179,12 @@ async function storeFromTarball(client: RestClient, repository: string, sha: str
     if (error instanceof Error && error.name === 'TooLarge') throw new SnapshotError(error.message, 'too-large');
     throw error;
   }
+  spend(archive.length);
   let entries;
   try {
-    entries = readTarGz(archive, (path) => byPath.has(path), limits.maxUnpackedBytes);
+    // Asynchronous: zlib unzips on the thread pool, so a big tarball doesn't stall webhooks and probes.
+    const tar = await gunzipAsync(archive, { maxOutputLength: limits.maxUnpackedBytes });
+    entries = readTar(tar, (path) => byPath.has(path));
   } catch (error) {
     throw new SnapshotError(`the tarball of ${sha.slice(0, 7)} could not be unpacked within the limit: ${String(error)}`, 'too-large');
   }
