@@ -192,3 +192,33 @@ describe('a test names the export when it imports it, or uses it through a names
     expect(importsChangedName([], 't.test.ts')).toBe(false);
   });
 });
+
+describe('import x = require() is a namespace import (decision #71)', () => {
+  const EQ = "import B = require('./a');\n";
+  it.each([
+    ['property access', `${EQ}B.x;`, 'x', 'confirmed'],
+    ['a type-level qualified name', `${EQ}let v: B.I;`, 'I', 'confirmed'],
+    ['an alias of the member', `${EQ}export const e = B.x;`, 'x', 'confirmed'],
+    ['used as a whole', `${EQ}${use}use(B);`, 'x', 'whole-module'],
+    ['a member chosen at run time', `${EQ}${use}declare const k: string;\nuse(B[k]);`, 'x', 'unresolved'],
+  ])('%s', (_, text, name, usage) => {
+    expect(usages({ 'u.ts': text }, name)).toEqual({ 'u.ts': usage });
+  });
+
+  it('another member only: not a consumer', () => {
+    expect(usages({ 'u.ts': `${EQ}B.y;` })).toEqual({});
+  });
+
+  it('a type-only import-equals counts the same', () => {
+    expect(usages({ 'u.ts': "import type B = require('./a');\nlet v: B.I;" }, 'I')).toEqual({ 'u.ts': 'confirmed' });
+  });
+
+  it('export import B = require() re-exports the namespace: its importers are traced through it', () => {
+    const files = { 'pub.ts': "export import B = require('./a');", 'u.ts': "import { B } from './pub';\nB.x;" };
+    expect(usages(files)).toEqual({ 'u.ts': 'confirmed' });
+  });
+
+  it('a module path that does not resolve adds no edge', () => {
+    expect(usages({ 'u.ts': "import B = require('./missing');\nB.x;" })).toEqual({});
+  });
+});

@@ -135,7 +135,36 @@ function staticEdges(file: SourceFile, path: string, resolve: Resolver): Edge[] 
     const exportsAll = !namespaceExport && named.length === 0;
     edges.push({ importer: path, target, specifier, kind: 're-export', bindings, exportsAll, lines: linesOf(declaration) });
   }
+  edges.push(...importEqualsEdges(file, path, resolve));
   return [...edges, ...localReExports(file, path, edges)];
+}
+
+/**
+ * `import B = require('./a')` takes the whole module under `B`, exactly like `import * as B`, so
+ * the namespace analysis decides which exports it uses (decision #71). It also covers modules with
+ * `export =`, whose names come from the merged namespace. `export import B = require('./a')`
+ * publishes that namespace too, like `export * as B from`. `import B = A.C` (no require) is not a
+ * module import. A path that doesn't resolve adds no edge, as for every other import.
+ */
+function importEqualsEdges(file: SourceFile, path: string, resolve: Resolver): Edge[] {
+  const edges: Edge[] = [];
+  for (const declaration of file.getStatements().filter(Node.isImportEqualsDeclaration)) {
+    const reference = declaration.getModuleReference();
+    if (!Node.isExternalModuleReference(reference)) continue;
+    const expression = reference.getExpression();
+    if (expression === undefined || !Node.isStringLiteral(expression)) continue;
+    const specifier = expression.getLiteralText();
+    const target = resolve(path, specifier);
+    if (target === undefined) continue;
+    const local = declaration.getName();
+    const bindings = [{ imported: '*', local }];
+    const lines = linesOf(declaration);
+    edges.push({ importer: path, target, specifier, kind: 'import', bindings, exportsAll: false, lines });
+    // It also binds `B` locally, like decision #44's `import { x }` + `export { x }`: the import
+    // edge decides whether this file uses it, the re-export edge only carries the name on.
+    if (declaration.isExported()) edges.push({ importer: path, target, specifier, kind: 're-export', bindings, exportsAll: false, lines, localReExport: true });
+  }
+  return edges;
 }
 
 /**

@@ -83,6 +83,10 @@ function importIdentifier(file: SourceFile, local: string): Node | undefined {
     const found = candidates.find((node) => node?.getText() === local);
     if (found !== undefined) return found;
   }
+  // `import B = require('./a')` (decision #71).
+  for (const declaration of file.getStatements().filter(Node.isImportEqualsDeclaration)) {
+    if (declaration.getName() === local) return declaration.getNameNode();
+  }
   return undefined;
 }
 
