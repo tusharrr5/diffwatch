@@ -47,6 +47,7 @@ A new session should read this file first, then the plan. Commits up to `f000afb
 |---|---|---|
 | Phase 3 benchmark | in progress | Methodology fixed before results (`b527427`); scripts frozen before the held-out run (`a1da832`). Held-out consumer tracing: precision 0.994, recall 0.986, on 30 commits and 232 findings, with 33% of claims not judgeable. madge and dependency-cruiser: about 0.08 / 0.39. Mutation score 75.6% overall; `paths.ts` raised from 44% to 94% and `polarity.ts` from 62% to 96% (strict 81%) by new tests. See docs/BENCHMARK_RESULTS.md. Bench tools isolated in `bench/tools` (decision #62) |
 | Fixes found by the benchmark | done | decision #63 (by-name reach beats a whole-module one; ky), decision #64 (`import()` types; xstate) |
+| Fresh held-out set (`heldout2`) | **done: does not hold up** | Registered `04cdb03`, eligibility `28e2668`. Micro P 0.675 [0.611, 0.770], R 0.952 [0.845, 0.986], coverage 96.8%; confirmed-only P 0.826. arktype is 94% of FPs (whole-module, re-exports in files with code). 7 real misses (fp-ts namespace initializers, cause unknown; mobx `import = require`). See docs/BENCHMARK_RESULTS.md |
 | Phase 3 open items | to do | namespace precision (zod: 469 FPs), a larger labeled contract set (Q3), surviving mutants in compare/signature/variance/buildGraph |
 | Phase 2b GitHub App (local, simulated) | to do | |
 | Phase 4 risk score | to do | |

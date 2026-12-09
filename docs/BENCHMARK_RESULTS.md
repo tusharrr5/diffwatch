@@ -4,6 +4,41 @@ These are measured results for the questions in [BENCHMARK_METHODOLOGY.md](BENCH
 
 Run on 2026-12-08, re-scored on 2026-12-09: macOS, Node 24.11.1, TypeScript 6.0.2, madge 8.0.0, dependency-cruiser 18.9.0. Same input, same output: every tool here is deterministic.
 
+## Fresh held-out set (`heldout2`): **does not hold up**
+
+Registered before any run (`04cdb03`), eligibility committed before any run (`28e2668`), scored on 2026-12-09 with the frozen build of `04cdb03`. Six repos DiffWatch had never been run on: ajv, apollo-client, arktype, fp-ts, mobx, valtio. 60 commits, 1,308 findings. Strict oracle; the `preconstruct-dev` tier gives identical numbers (none of the six uses preconstruct).
+
+| | Precision | Recall | Coverage |
+|---|---|---|---:|
+| **Micro** (pooled) | **0.675** [0.611, 0.770] | **0.952** [0.845, 0.986] | 96.8% |
+| Macro (mean of repos) | 0.848 [0.798, 0.884] | 0.884 [0.858, 0.966] | |
+| If every unjudged claim were wrong / right | 0.653 / 0.685 | | |
+
+**Verdict, by the registered rule** (precision and recall at least 0.90, lower bounds at least 0.85): **not holding up.** Precision fails clearly; recall passes its point value but its lower bound (0.845) misses 0.85.
+
+| Repo | Findings | TP | FP | FN | Unjudged | Precision | Recall | Confirmed-only P | madge P / R |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| ajv-validator/ajv | 22 | 34 | 4 | 0 | 0 | 0.895 | 1.000 | 0.895 | 0.354 / 0.676 |
+| apollographql/apollo-client | 18 | 47 | 14 | 0 | 0 | 0.770 | 1.000 | 0.825 | 0.337 / 0.638 |
+| arktypeio/arktype | 923 | 2,996 | 1,628 | 23 | 0 | 0.648 | 0.992 | 0.811 | 0.157 / 0.412 |
+| gcanti/fp-ts | 192 | 87 | 0 | 132 | 0 | 1.000 | **0.397** | 1.000 | 0.057 / 1.000 |
+| mobxjs/mobx | 133 | 304 | 88 | 28 | 178 | 0.776 | 0.916 | 0.874 | 0.109 / 0.075 |
+| pmndrs/valtio | 20 | 127 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.221 / 0.150 |
+| **All** | 1,308 | 3,595 | 1,734 | 183 | 178 | 0.675 | 0.952 | 0.826 | 0.127 / 0.413 |
+
+mobx is flagged under the registered rule: its coverage is 68.8%, below 70%.
+
+**Where the errors come from** (cause labels; diagnostic, they don't change the numbers):
+- **arktype is 94% of all FPs.** 931 are claims DiffWatch itself marks as not confirmed (770 `whole-module`, 161 `unresolved`): arktype passes namespaces around a lot. 677 are re-exports in files that also have code, which DiffWatch counts as a use and the oracle doesn't.
+- **20 arktype FPs are oracle errors, checked by hand.** `ArkEnv` is an interface merged with a namespace. `findReferences` doesn't follow imports of it, but the type checker resolves `node.ts`'s import straight to the export, and `node.ts` uses `ArkEnv.meta`. DiffWatch was right; they are left as FPs because the oracle wasn't changed after seeing these results.
+- **fp-ts recall of 0.397 is mostly the test definition again.** 126 of its 132 misses are tests DiffWatch lists, reached as `RM.<name>` with the use confirmed, and Q1 counts only tests that import by name. With the confirmed-tests variant (change 9), fp-ts recall is 0.973.
+- **Real DiffWatch misses found (7):**
+  - fp-ts, 6: `src/Map.ts` reads `export const elem: … = RM.elem` from `import * as RM from './ReadonlyMap'`, and is not listed for `elem`, `member` and `isSubmap` (nor `Set.ts` for three ReadonlySet names). `RM.lookup`, written the same way, *is* listed, so the cause is not yet known.
+  - mobx, 1: `import babelPlugin = require("./babel")`, then `babelPlugin.TransformResult` in a type. DiffWatch doesn't follow `import x = require()` as a namespace.
+- **file-level tools:** madge and dependency-cruiser stay far below (0.127 / 0.413 pooled), as on the other sets.
+
+**What this changes:** the earlier held-out precision (0.979–0.994) came from three repos whose code mostly imports names directly. On namespace-heavy code (arktype, like zod on the dev set), DiffWatch's whole-module over-approximation and its re-export rule cost a lot of precision. Its own "not confirmed" label catches most of it: confirmed-only precision is 0.826. **Any fix made now is measured on the dev set, and needs a new held-out set to claim a gain.** These numbers stay as they are.
+
 ## Q1. Consumer tracing against the `findReferences` oracle
 
 **Updated 2026-12-09.** The oracle was fixed and extended (methodology changes 6 and 8), and every result below was re-scored with it. The numbers first published on 2026-12-08 are kept at the end of this section. **The first held-out set is no longer held out:** decision #64 and the oracle fixes were found on it. The fresh set `heldout2` (registered in the methodology before any run) is what can show how DiffWatch does on unseen code.
