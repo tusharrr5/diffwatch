@@ -15,6 +15,8 @@ Nothing below is released yet. The next release waits for the study checkpoint a
 - **Resource limits:** `--timeout`, `--max-memory` and `--max-file-size`. Over a limit, the report is marked incomplete, and the exit code is 3.
 - **Benchmarks:** methodology registered before results, three held-out rounds, mutation testing; results in `docs/BENCHMARK_RESULTS.md`, raw output in `bench/results/`.
 - **Static site and gallery** built from recorded reports (`site/`, decision #77); not deployed.
+- **AI explanations** (decision #78): `--explain` and the Action's `ai-explanations`, off by default, for public repositories only. A language model may reword finding facts (never file contents); a sentence it can't trace to a finding is replaced by the report's own wording.
+- **App snapshots in a child process** (decision #79): a deadline, cancellation and the memory limit stop a snapshot even mid-hashing.
 
 ### Fixed
 - **Namespace walk:** a member alias (`export const e: T = A.x`) is now read where it is declared (decision #70).
@@ -22,6 +24,12 @@ Nothing below is released yet. The next release waits for the study checkpoint a
 - **`import()` types:** now traced (decision #64).
 - **Reports:** every code span built from repository text is escaped.
 - **Action:** retries with timeouts. A missing permission is now a warning, not a failure, and a stale run no longer overwrites a newer comment.
+- **Security review** (`docs/SECURITY_REVIEW_FINAL.md`), each with a regression test:
+  - git could treat a `.ts` file as binary and hide its changes (NUL byte, `-diff` attribute);
+  - a file name with a line break could shift contents onto other files; file names were read as pathspecs;
+  - App: crash recovery, duplicate Check Runs, dropped redeliveries, unbounded downloads, a snapshot blocking the server, uninstall races, suspended installations re-activated, a re-run cancelling the newest head;
+  - Action: workflow-command injection through warning text; the token on git's command line;
+  - backticks in usage details and AI text could break out of code spans.
 
 ## 0.1.1 (2026-12-07)
 

@@ -49,6 +49,8 @@ pnpm build
 pnpm diffwatch analyze --repo /path/to/your-ts-repo --base main --head my-branch
 ```
 
+All the ways to run it (CLI, Action, App, website preview) are in [docs/INSTALL.md](docs/INSTALL.md).
+
 Add `--json` for machine-readable output. Two kinds of finding are hidden by default and listed by id at the end: exports that only *name* a changed type in their own types, and cascades whose every affected file and test is already listed by the export they use. `--show-mentions` reports the first kind in full, `--show-hidden` both. Exit code 2 means DiffWatch itself failed (bad ref, not a git repo). Exit code 3 means the report is **incomplete**: a resource limit was hit, so findings may be missing. `--timeout <seconds>` (600), `--max-memory <mb>` (4096) and `--max-file-size <kb>` (1024) set the limits.
 
 Optional extras:
@@ -147,6 +149,22 @@ From the fixture suite (`same-file-dependent`): `PriceOptions.currency` was rena
 
 ## Benchmark
 
+**The final measurements** ([docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md); methodology committed before each run):
+
+- **Who uses a changed export, final held-out set** (6 open-source repositories, 60 commits, frozen build):
+  - precision **0.978** [0.958, 0.989], recall **0.982** [0.964, 0.997], against a `findReferences` oracle.
+  - **Only 37.6% of claims could be judged.** The other 2,708 are imports across workspace packages, which the oracle can't resolve without installing anything. If every one of them were wrong, precision would be 0.368.
+- **The round before it did not hold up** (precision 0.675). Its misses were fixed, and it is now labelled development data.
+- **File-level tools** (madge, dependency-cruiser) on the same commits: precision 0.138, recall 0.652. All their answers are scored.
+- **Contract severity:** 300 of 300 correct on **injected single-function edits**. Types, interfaces and classes rest on a smaller hand-labelled set.
+- **Risk heuristic:** AUC 0.783 for ranking later-fixed changes (zod, hono), against 0.614 for size alone. A ranking, not a calibrated probability.
+- **Known misses:**
+  - a value re-exported under a second name through a namespace;
+  - subpaths into workspace packages without an `exports` field;
+  - declaration merging into global interfaces.
+
+The earlier, smaller rounds below were checked by hand, PR by PR.
+
 **Held-out, before fixes (frozen).** 16 merged PRs DiffWatch had never seen: 8 from [ky](https://github.com/sindresorhus/ky) and 8 from [zod](https://github.com/colinhacks/zod). Every result was checked by hand against the real diff, at `cba394c`, before fixing anything they exposed.
 
 | | ky (8) | zod (8) |
@@ -184,21 +202,28 @@ About 0.5–1.1 s per PR.
 
 ## Status
 
-**Phase 1 — CLI contract-change engine: complete.** 359 tests, including a fixture repo with 29 scripted changes, each checked against an expected report written before the code. Benchmarked on a dev set of 8 ky PRs and a held-out set of 8 ky + 8 zod PRs (frozen numbers above). The problems the held-out set exposed (M, N, J, K, L, O in [docs/benchmark.md](docs/benchmark.md)) are fixed. Rerun on those same PRs, which makes it a dev-set result: the PR's own test is listed in 15/15 PRs (was 9/15), it is in the top 5 in 6/15 (was 4/15), and no PR has a flood of noisy findings. A second held-out set (8 Hono PRs) found the contract engine right in 8/8, but the public/internal label right in only 3/8. Its problems are fixed (P, R, Q), and a 26-library packaging corpus took public-surface mapping from 9/26 to 23/26 libraries fully mapped. `diffwatch surface` and `.diffwatch.yml` cover what can't be guessed. Typecheck, build and tests run in CI on Node 20 and 24. Not yet published to npm.
+No new release yet: `v0.1.1` (CLI and Action) is the latest. The next one, proposed as `v0.2.0`, waits for a personal study checkpoint and an explicit approval ([docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)). The state of each part, with its evidence, is in [docs/FINAL_COMPLETION_REPORT.md](docs/FINAL_COMPLETION_REPORT.md).
 
-**Phase 2a — GitHub Action: released as `v0.1.0`.** One Check Run and one comment per PR, read-only on the PR's code, used on this repo's own PRs and tested from a separate private repo through `@v0`.
+- **CLI and contract engine:** complete; 615 tests in CI on Node 20 and 24.
+- **GitHub Action:** released (`v0.1.1`, `@v0`); tested from a separate private repository. Fork pull requests are not yet tested on GitHub.
+- **GitHub App:** self-hosted. **Tested locally against a simulated GitHub; not yet registered or run against real GitHub traffic.** See [docs/APP.md](docs/APP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Website:** built from recorded reports, not deployed (`site/`).
+- **Security:** an independent review's high and medium findings are fixed; residual risks are in [docs/SECURITY_REVIEW_FINAL.md](docs/SECURITY_REVIEW_FINAL.md).
+- **Not on npm.**
 
-Known limitations: root `tsconfig.json` only (`extends` not followed). See the open items in [docs/benchmark.md](docs/benchmark.md).
+Known limitations: root `tsconfig.json` only (`extends` not followed), plus the benchmark's known misses above.
 
 ## Roadmap
 
 1. ✅ CLI: contract changes, consumers, tests, variance-aware severity
-2. ✅ Finish the CLI: test ranking, public/internal labels, held-out benchmark on ky + zod, package self-imports, quieter cascades, held-out set 2 on Hono, subpath-pattern exports, import-then-export barrels, colocated-test ranking, `diffwatch surface` + `.diffwatch.yml`, packaging corpus (26 libraries)
-3. GitHub integration: ✅ 2a GitHub Action (one Check Run + one comment edited in place, read-only on the PR, dogfooded here); next: 2b GitHub App, files read via the API, which also covers fork PRs
-4. Reproducible public benchmark with baselines (`vitest related`, dependency-cruiser) and mutation testing
-5. Evidence-based risk score — shipped only if it beats a simple baseline
-6. Gallery of reports on real PRs from popular TypeScript repos
-7. Optional, off-by-default LLM summaries that may only rephrase the deterministic findings
+2. ✅ Finish the CLI: test ranking, public/internal labels, packaging corpus, `diffwatch surface` + `.diffwatch.yml`
+3. ✅ GitHub Action (released); ✅ GitHub App, built and tested locally (not yet run on real GitHub)
+4. ✅ Benchmark: three registered held-out rounds, file-level baselines, mutation testing. `vitest related` was not run: it loads the target's config
+5. ✅ Risk heuristic, measured against a size-only baseline
+6. ✅ Website and gallery of recorded reports (not deployed)
+7. ✅ Optional, off-by-default AI rewording of the findings, public repositories only
+
+Next: running the App against real GitHub, then user testing. No new features are planned before that.
 
 ## License
 
