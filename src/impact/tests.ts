@@ -51,6 +51,16 @@ export function findTests(graph: ImportGraph, directImporters: Reach[], isTest: 
     .sort((a, b) => a.distance - b.distance || compareText(a.file, b.file));
 }
 
+/**
+ * True if the test reaches the changed export by its name: stage 4's walk follows the NAME, so a
+ * test among the direct importers imports it. Through a namespace it counts only when the test's use
+ * of the name is confirmed (`geo.circleArea(1)`), not when the namespace merely could reach it
+ * (decisions #40, #69).
+ */
+export function importsChangedName(direct: Reach[], testFile: string): boolean {
+  return direct.some((reach) => reach.file === testFile && (!reach.viaNamespace || reach.usage === 'confirmed'));
+}
+
 function throughDetail(reach: Reach): string {
   const detail = reach.usageDetail ?? '';
   return detail.startsWith('through ') ? detail : `through \`${reach.file}\`: ${detail}`;

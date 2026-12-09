@@ -10,6 +10,7 @@ import { Project } from 'ts-morph';
 import { describe, expect, it } from 'vitest';
 import { buildGraph } from '../src/graph/buildGraph.js';
 import { findDirectImporters } from '../src/graph/consumers.js';
+import { importsChangedName } from '../src/impact/tests.js';
 import type { Snapshot } from '../src/repo/snapshot.js';
 
 function snapshotOf(files: Record<string, string>): Snapshot {
@@ -155,5 +156,33 @@ describe('beyond the first hop', () => {
       'whole-module',
       'through `u.ts`: the namespace `A` is used as a whole at line 4, so any of its exports may be used',
     ]);
+  });
+});
+
+describe('a test names the export when it imports it, or uses it through a namespace (decision #69)', () => {
+  /** importsChangedName for every file that reaches `x`. */
+  function named(files: Record<string, string>): Record<string, boolean> {
+    const direct = findDirectImporters(buildGraph(snapshotOf({ ...ORIGIN, ...files })), 'a.ts', 'x');
+    return Object.fromEntries(direct.map((r) => [r.file, importsChangedName(direct, r.file)]));
+  }
+
+  it('a named import names it', () => {
+    expect(named({ 't.test.ts': "import { x } from './a';\nx;" })).toEqual({ 't.test.ts': true });
+  });
+
+  it('a confirmed use through a namespace names it', () => {
+    expect(named({ 't.test.ts': `${NS}${use}use(A.x);` })).toEqual({ 't.test.ts': true });
+  });
+
+  it('a namespace used as a whole does not name it', () => {
+    expect(named({ 't.test.ts': `${NS}${use}use(A);` })).toEqual({ 't.test.ts': false });
+  });
+
+  it('a member chosen at run time does not name it', () => {
+    expect(named({ 't.test.ts': `${NS}${use}declare const k: string;\nuse(A[k]);` })).toEqual({ 't.test.ts': false });
+  });
+
+  it('a file that does not reach the export is not named', () => {
+    expect(importsChangedName([], 't.test.ts')).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ import { findDirectImporters, publicPathOf, type Reach } from './graph/consumers
 import { consumerStatus } from './impact/status.js';
 import { isColocated, nameMatch } from './impact/nameMatch.js';
 import { allCallersUpdated } from './impact/callersUpdated.js';
-import { findTests } from './impact/tests.js';
+import { findTests, importsChangedName } from './impact/tests.js';
 import { loadPackages, packageOf, type Package } from './repo/entryPoints.js';
 import { addBaseCopy, getSourceFile, loadSnapshot, type Snapshot } from './repo/snapshot.js';
 import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
@@ -319,9 +319,7 @@ function buildFinding(result: ContractResult, origin: string, visibility: Visibi
     consumers: direct.filter((reach) => !isTest(reach.file)).map(toConsumer),
     tests: findTests(graph, direct, isTest).map((test) => ({
       ...toConsumer(test),
-      // Stage 4's walk follows the export's NAME, so a test in it imports the changed export itself,
-      // unless it only took a whole namespace on the way (decision #40).
-      importsChangedName: direct.some((reach) => reach.file === test.file && !reach.viaNamespace),
+      importsChangedName: importsChangedName(direct, test.file),
       ...(isColocated(test.file, result.export.file) ? { colocated: true as const } : {}),
       ...nameMatchOf(test.file, result),
       distance: test.distance,

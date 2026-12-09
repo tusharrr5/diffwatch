@@ -49,6 +49,31 @@
       ],
       "tests": [
         {
+          "file": "test/a-geo.test.ts",
+          "path": [
+            {
+              "file": "src/geo/circle.ts",
+              "name": "circleArea",
+              "role": "origin"
+            },
+            {
+              "file": "src/geo/index.ts",
+              "name": "circleArea",
+              "role": "barrel",
+              "specifier": "./circle"
+            },
+            {
+              "file": "test/a-geo.test.ts",
+              "name": "geo",
+              "role": "importer",
+              "specifier": "../src/geo"
+            }
+          ],
+          "status": "needs-review",
+          "importsChangedName": true,
+          "distance": 1
+        },
+        {
           "file": "test/b-named.test.ts",
           "path": [
             {
@@ -98,31 +123,6 @@
           "importsChangedName": false,
           "distance": 2,
           "nameMatch": "circle"
-        },
-        {
-          "file": "test/a-geo.test.ts",
-          "path": [
-            {
-              "file": "src/geo/circle.ts",
-              "name": "circleArea",
-              "role": "origin"
-            },
-            {
-              "file": "src/geo/index.ts",
-              "name": "circleArea",
-              "role": "barrel",
-              "specifier": "./circle"
-            },
-            {
-              "file": "test/a-geo.test.ts",
-              "name": "geo",
-              "role": "importer",
-              "specifier": "../src/geo"
-            }
-          ],
-          "status": "needs-review",
-          "importsChangedName": false,
-          "distance": 1
         },
         {
           "file": "test/a-other.test.ts",

@@ -143,9 +143,10 @@ export type Consumer = {
 
 export type TestHit = Consumer & {
   /**
-   * True if the test imports the changed export by name (through barrels and re-exports),
-   * false if it only reaches the changed file through other imports, or takes it only as part
-   * of a namespace (`import * as z`). Ranked first (decisions #33, #40).
+   * True if the test imports the changed export by name (through barrels and re-exports), or
+   * takes a namespace and its use of the name is confirmed (`z.string()`, decision #69). False if
+   * it only reaches the changed file through other imports, or takes a namespace that only might
+   * reach the name (used as a whole, or indexed at run time). Ranked first (decisions #33, #40).
    */
   importsChangedName: boolean;
   /**
