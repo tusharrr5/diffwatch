@@ -37,6 +37,12 @@ describe('allCallersUpdated', () => {
     expect(allCallersUpdated(finding({ tests: [test('updated-in-pr', true)] }))).toBe(true);
   });
 
+  it('a re-exporter is a caller (decision #72): a removal or rename breaks its re-export', () => {
+    const reExporter: Consumer = { ...consumer('needs-review'), file: 'src/r.ts', usage: 're-exports' };
+    expect(allCallersUpdated(finding({ consumers: [consumer('updated-in-pr'), reExporter] }))).toBe(false);
+    expect(allCallersUpdated(finding({ consumers: [consumer('updated-in-pr'), { ...reExporter, status: 'updated-in-pr' }] }))).toBe(true);
+  });
+
   it('no consumer at all: no, because there is no evidence (a same-file export may still use it)', () => {
     expect(allCallersUpdated(finding({ consumers: [] }))).toBe(false);
     expect(allCallersUpdated(finding({ consumers: [], tests: [test('updated-in-pr', true)] }))).toBe(true);
