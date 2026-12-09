@@ -1,0 +1,118 @@
+{
+  "source": "consumers-heldout3.json",
+  "oracleTier": "strict",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/h3-dw/dist/cli.js",
+  "perRepo": [
+    {
+      "name": "gcanti/io-ts",
+      "commits": 10,
+      "tp": 593,
+      "fp": 0,
+      "fn": 16,
+      "unjudged": 0,
+      "precision": 1,
+      "recall": 0.9737274220032841,
+      "coverage": 1,
+      "f1": 0.9866888519134775
+    },
+    {
+      "name": "ianstormtaylor/slate",
+      "commits": 10,
+      "tp": 188,
+      "fp": 3,
+      "fn": 10,
+      "unjudged": 389,
+      "precision": 0.9842931937172775,
+      "recall": 0.9494949494949495,
+      "coverage": 0.3293103448275862,
+      "f1": 0.9665809768637532
+    },
+    {
+      "name": "TanStack/router",
+      "commits": 10,
+      "tp": 283,
+      "fp": 26,
+      "fn": 3,
+      "unjudged": 1351,
+      "precision": 0.9158576051779935,
+      "recall": 0.9895104895104895,
+      "coverage": 0.186144578313253,
+      "f1": 0.9512605042016806
+    },
+    {
+      "name": "TanStack/table",
+      "commits": 10,
+      "tp": 397,
+      "fp": 1,
+      "fn": 0,
+      "unjudged": 968,
+      "precision": 0.9974874371859297,
+      "recall": 1,
+      "coverage": 0.2913616398243045,
+      "f1": 0.9987421383647799
+    },
+    {
+      "name": "graphql/graphql-js",
+      "commits": 10,
+      "tp": 51,
+      "fp": 0,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 1,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 1
+    },
+    {
+      "name": "vuejs/pinia",
+      "commits": 10,
+      "tp": 86,
+      "fp": 6,
+      "fn": 0,
+      "unjudged": 0,
+      "precision": 0.9347826086956522,
+      "recall": 1,
+      "coverage": 1,
+      "f1": 0.9662921348314607
+    }
+  ],
+  "micro": {
+    "tp": 1598,
+    "fp": 36,
+    "fn": 29,
+    "unjudged": 2708,
+    "precision": 0.97796817625459,
+    "recall": 0.9821757836508912,
+    "coverage": 0.3763242745278673,
+    "f1": 0.980067463968108,
+    "precisionCI": [
+      0.9579901153212521,
+      0.9887966804979254
+    ],
+    "recallCI": [
+      0.9636098981077147,
+      0.9967479674796748
+    ],
+    "f1CI": [
+      0.9663105998356615,
+      0.988404196576477
+    ]
+  },
+  "macro": {
+    "precision": 0.9720701407961422,
+    "recall": 0.9854554768347872,
+    "precisionCI": [
+      0.9198468328141226,
+      0.985082241976785
+    ],
+    "recallCI": [
+      0.9591327885261149,
+      0.9971461187214613
+    ]
+  },
+  "bounds": {
+    "allUnjudgedWrong": 0.36803316444035006,
+    "allUnjudgedRight": 0.9917088899124827
+  },
+  "resamples": 2000
+}

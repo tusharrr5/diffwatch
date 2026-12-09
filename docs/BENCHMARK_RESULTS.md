@@ -4,6 +4,60 @@ These are measured results for the questions in [BENCHMARK_METHODOLOGY.md](BENCH
 
 Run on 2026-12-08, re-scored on 2026-12-09: macOS, Node 24.11.1, TypeScript 6.0.2, madge 8.0.0, dependency-cruiser 18.9.0. Same input, same output: every tool here is deterministic.
 
+## Final fresh held-out set (`heldout3`): **holds up on precision and recall, but covers only 38% of claims**
+
+- **Registration:** registered before any run (`9040902`), with eligibility committed before any run (`7ca06c0`).
+- **Build:** scored on 2026-12-09 with the frozen build of `9040902`, so decisions #70–#73 are included. Nothing was changed because of this result.
+- **Repos:** six DiffWatch had never been run on: io-ts, slate, TanStack/router, TanStack/table, graphql-js, pinia. react-router was not eligible: it has no root tsconfig.
+- **Size:** 60 commits, 504 findings.
+- **Oracle:** strict.
+- **Status:** this is the last held-out round of Phase 3.
+
+| | Precision | Recall | F1 | Coverage |
+|---|---|---|---|---:|
+| **Micro** (pooled) | **0.978** [0.958, 0.989] | **0.982** [0.964, 0.997] | 0.980 [0.966, 0.988] | **37.6%** |
+| Macro (mean of repos) | 0.972 [0.920, 0.985] | 0.985 [0.959, 0.997] | | |
+| If every unjudged claim were wrong / right | 0.368 / 0.992 | | | |
+
+**Verdict, by the registered rule** (precision and recall at least 0.90, lower bounds at least 0.85): **holds up.** That is the rule's answer, and it has to be read with the coverage next to it:
+
+- **Only 37.6% of DiffWatch's claims could be judged.** The other 2,708 claims are all one kind: a file in one workspace package imports another workspace package by its package name, for example `import { Link } from '@tanstack/react-router'` in an example app. DiffWatch follows these imports through `package.json` (decision #61). The oracle can't: it needs installed `node_modules`, and the benchmark never installs anything.
+- **slate, TanStack/router and TanStack/table are flagged** (coverage 33%, 19% and 29%, below the registered 70%).
+- **So this result says:** inside a package, DiffWatch's claims match the type checker 98% of the time. It says nothing measured about cross-package claims. If all of those were wrong, precision would be 0.37.
+
+| Repo | Findings | TP | FP | FN | Unjudged | Precision | Recall | F1 | Coverage | Analysis time, median / slowest |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| gcanti/io-ts | 221 | 593 | 0 | 16 | 0 | 1.000 | 0.974 | 0.987 | 100% | 1.4 / 2.4 s |
+| ianstormtaylor/slate | 13 | 188 | 3 | 10 | 389 | 0.984 | 0.949 | 0.967 | 33% ⚑ | 2.3 / 2.3 s, all 10 incomplete* |
+| TanStack/router | 102 | 283 | 26 | 3 | 1,351 | 0.916 | 0.990 | 0.951 | 19% ⚑ | 13.8 / 16.5 s |
+| TanStack/table | 135 | 397 | 1 | 0 | 968 | 0.997 | 1.000 | 0.999 | 29% ⚑ | 6.5 / 19.0 s |
+| graphql/graphql-js | 18 | 51 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 | 100% | 2.1 / 2.3 s |
+| vuejs/pinia | 15 | 86 | 6 | 0 | 0 | 0.935 | 1.000 | 0.966 | 100% | 1.4 / 1.7 s |
+| **All** | 504 | 1,598 | 36 | 29 | 2,708 | 0.978 | 0.982 | 0.980 | 37.6% | |
+
+\* slate commits slate's own copy of yarn (`.yarn/releases/yarn-4.18.0.cjs`, 3.8 MB), which is over the 2 MB file-size limit. DiffWatch skips it and marks every report incomplete, as designed. The file isn't imported by any code, so no finding changes. Raising the limit was not done: the frozen evaluation stays as run.
+
+- **Confirmed-only precision:** 0.998. Of the claims DiffWatch marks confirmed, 1,598 were right, 3 were counted wrong, and 2,657 were unjudged.
+- **False positives by DiffWatch's own label:**
+  - confirmed: 3;
+  - `re-exports`: 17 (exposure, per decision #72);
+  - `whole-module`: 16.
+- **File-level tools on the same commits:** madge and dependency-cruiser both reach precision 0.138 and recall 0.652. They find the same files.
+
+### Hand checks, by the registered severity rule
+
+Every confirmed FP and every FN was checked (each repo has under 50).
+
+| Severity | Count | What it is |
+|---|---:|---|
+| **High: real miss** | 26 | io-ts (16): `export { nullType as null, voidType as void }` gives a value a second name, and users write `t.null`. DiffWatch's namespace-member check looks only for `nullType`. slate (10): tests import `slate/src/utils/deep-equal`, a subpath into a workspace package that has no `exports` field. Package-subpath resolution only handles packages with `exports`. |
+| **High: wrong confirmed claim** | 0 | |
+| Medium: wrong unconfirmed claim | 16 | `whole-module` FPs, disclosed as such in the report; not hand-checked (the rule checks confirmed claims and misses) |
+| Low: `re-exports` counted as FP | 17 | by decision #72 |
+| **Oracle error** (still counted above) | 6 | router (3): the oracle counts a use of `BaseTanStackRouterDevtoolsPanel` also as a use of `default` (`export default BaseTanStackRouterDevtoolsPanel`). DiffWatch reports that same file under the named export's finding. slate (3): `const { Editable } = require('../src')` and then `<Editable />` in a test is a real use, which the oracle can't follow. |
+
+The two High causes are new blind spots, listed under "What to improve" (items 7 and 8). Per the registration they are not fixed before this result is published. A fix will be measured on development data and labelled that way.
+
 ## Fresh held-out set (`heldout2`): **does not hold up**
 
 Registered before any run (`04cdb03`), eligibility committed before any run (`28e2668`), scored on 2026-12-09 with the frozen build of `04cdb03`. Six repos DiffWatch had never been run on: ajv, apollo-client, arktype, fp-ts, mobx, valtio. 60 commits, 1,308 findings. Strict oracle; the `preconstruct-dev` tier gives identical numbers (none of the six uses preconstruct).
@@ -220,4 +274,8 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 4. **Re-exports in files that also have code:** done (decision #72). They are now `re-exports`, exposure rather than use; the edge is still followed. The oracle still counts them as FPs, so precision is unchanged and confirmed-only precision rises.
 5. **`whole-module` claims** remain the main FP source wherever the namespace escapes (91 in xstate under the preconstruct tier, 66 in zod). They are labelled "may use it" in the report.
 
-Any of these, once made, is measured on a **new** held-out set. These held-out numbers stay as they are.
+7. **Alias exports through a namespace** (found on `heldout3`): `export { nullType as null }` gives a value a second name. Usage checks should accept every exported name of the changed value, not only the declared one. Open.
+8. **Subpaths into a workspace package without an `exports` field** (`slate/src/utils/deep-equal`, found on `heldout3`): resolve them by the package folder, as Node does. Open.
+9. **Cross-package claims are unmeasured** (62% of `heldout3` claims): measuring them needs an oracle that resolves workspace packages without installing anything. Open, and a limit on what the held-out numbers say.
+
+There is no further held-out round in Phase 3 (registration of `heldout3`). Fixes for 7 and 8, if made, are measured on development data and labelled that way. The held-out numbers above stay as they are.

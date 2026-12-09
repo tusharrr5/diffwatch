@@ -1,0 +1,77 @@
+{
+  "set": "heldout3",
+  "suffix": "",
+  "cli": "/private/tmp/claude-501/s/799688412340/scratchpad/h3-dw/dist/cli.js",
+  "oracleTier": "strict",
+  "repos": [
+    {
+      "name": "gcanti/io-ts",
+      "counts": {},
+      "examples": {}
+    },
+    {
+      "name": "ianstormtaylor/slate",
+      "counts": {
+        "workspace-package-root": 389
+      },
+      "examples": {
+        "workspace-package-root": {
+          "commit": "5a2bf1e",
+          "finding": "packages/slate/src/interfaces/range.ts#Range",
+          "file": "packages/slate-dom/src/plugin/dom-editor.ts",
+          "specifier": "slate",
+          "from": "packages/slate-dom/src/plugin/dom-editor.ts"
+        }
+      }
+    },
+    {
+      "name": "TanStack/router",
+      "counts": {
+        "workspace-package-root-with-exports": 1214,
+        "workspace-package-subpath-with-exports": 137
+      },
+      "examples": {
+        "workspace-package-root-with-exports": {
+          "commit": "7d3d3ca",
+          "finding": "packages/react-router/src/link.tsx#Link",
+          "file": "benchmarks/bundle-size/scenarios/react-router-full/src/routes/__root.tsx",
+          "specifier": "@tanstack/react-router",
+          "from": "benchmarks/bundle-size/scenarios/react-router-full/src/routes/__root.tsx"
+        },
+        "workspace-package-subpath-with-exports": {
+          "commit": "611b364",
+          "finding": "packages/react-start/src/plugin/vite.ts#tanstackStart",
+          "file": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/vite.config.ts",
+          "specifier": "@tanstack/react-start/plugin/vite",
+          "from": "benchmarks/bundle-size/scenarios/react-start-deferred-hydration/vite.config.ts"
+        }
+      }
+    },
+    {
+      "name": "TanStack/table",
+      "counts": {
+        "workspace-package-root-with-exports": 968
+      },
+      "examples": {
+        "workspace-package-root-with-exports": {
+          "commit": "67e8251",
+          "finding": "packages/svelte-table/src/createTableHook.svelte.ts#createTableHook",
+          "file": "examples/svelte/composable-tables/src/hooks/table.ts",
+          "specifier": "@tanstack/svelte-table",
+          "from": "examples/svelte/composable-tables/src/hooks/table.ts"
+        }
+      }
+    },
+    {
+      "name": "graphql/graphql-js",
+      "counts": {},
+      "examples": {}
+    },
+    {
+      "name": "vuejs/pinia",
+      "counts": {},
+      "examples": {}
+    }
+  ],
+  "extendsSomething": false
+}
