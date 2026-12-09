@@ -64,14 +64,16 @@ Macro averages (mean of the three repos), frozen build, strict: precision 0.962 
 | TanStack/query | 0.900 / 0.977, 100% | same (no preconstruct) |
 | statelyai/xstate | 0.999 / 0.991, **64.4%** | 0.913 / 0.992, 99.9% |
 
-### Development set (ky, zod, hono), 30 commits, 112 findings, current build
+### Development set (ky, zod, hono), 30 commits, 112 findings, current build (`e96ab9f`)
 
-| Repo | Precision | Recall | Coverage | Confirmed-only precision | Confirmed-tests variant: P / R |
-|---|---:|---:|---:|---:|---|
-| sindresorhus/ky | 0.934 | 1.000 | 82.7% | 0.934 | 0.912 / 1.000 |
-| colinhacks/zod | 0.576 | **0.520** | 100% | 0.989 | 0.723 / 1.000 |
-| honojs/hono | 0.962 | 0.974 | 94.0% | 0.962 | 0.962 / 0.974 |
-| **All (micro)** | 0.800 [0.703, 0.852] | 0.790 [0.656, 0.899] | 91.0% | 0.956 | 0.827 / 0.995 |
+| Repo | Precision | Recall | Coverage | Confirmed-only precision |
+|---|---:|---:|---:|---:|
+| sindresorhus/ky | 0.912 | 1.000 | 83.0% | 0.934 |
+| colinhacks/zod | 0.723 | 1.000 | 100% | 0.989 |
+| honojs/hono | 0.962 | 0.974 | 94.0% | 0.962 |
+| **All (micro)** | **0.827** [0.767, 0.863] | **0.995** [0.986, 1.000] | 92.5% | 0.955 |
+
+**Decision #69 (approved by Tushar on 2026-12-09), before and after, dev set:** a test that uses the export through a namespace with the use confirmed now names it. Zod's recall went from 0.520 to 1.000 (84 tests), at precision 0.576 -> 0.723; overall 0.800 / 0.790 -> 0.827 / 0.995. The 4 new FPs, all on ky, are tests doing `const {default: ky} = await import('../source/index.js')`: they do use the default export, and the oracle's `findReferences` doesn't follow the destructured `import()`. Measured on the dev set only; the fresh held-out numbers above are from the build before this change and stay as they are.
 
 **Namespace analysis, before and after (decisions #65, #66), same oracle:** the build just before it (`3a26602`) against the current one, both scored with the strict oracle on the dev set.
 
@@ -89,7 +91,7 @@ Zod's TPs rose from 70 to 91: findings that cascade suppression (decision #41) u
 - **The oracle's reach changed the picture more than DiffWatch did.** Fixing the oracle (directory imports, workspace packages, a shadowing test fixture) turned 234 unjudged held-out claims into judged ones. TanStack Query's precision went from 1.000 on 80 judged claims to 0.900 on 239: the claims that used to be invisible were less precise than the visible ones. **A precision measured on two thirds of the claims was not a good estimate of the whole.**
 - **xstate is still only 64% covered by the strict oracle.** Its packages publish only build output (`dist/`), which isn't in git, so plain TypeScript can't follow `import … from 'xstate'`. The `preconstruct-dev` tier writes the redirect files xstate's own build tool writes, and then covers 99.9%. Its 285 newly judged TPs and 91 FPs are all on that one repo. Both tiers are shown; neither replaces the other.
 - **What the false positives are.** On every set, nearly all FPs are of two kinds: (1) `whole-module` claims, where a file takes the module as a namespace and DiffWatch can't show it uses this export (it says so in the report: "may use it: takes the whole module"); (2) re-exports in files that also have code, which DiffWatch counts as a use and the oracle doesn't (a definition difference). **Confirmed-only precision**, which drops the claims DiffWatch itself marks as not confirmed, is 0.956 on the dev set and 0.987 on the current-build held-out set.
-- **Zod's recall of 0.520 is a definition, not a tracing gap.** All 84 zod misses are tests DiffWatch lists, reached as `z.<name>` with the use confirmed. Q1 counts a test only if it imports the export by name (decision #6). Counting tests that take the module themselves and use the export (the confirmed-tests variant, methodology change 9) gives zod recall 1.000, at precision 0.723. Whether the report should rank those tests as naming the export is Tushar's call, because it changes an expected report.
+- **Zod's recall was 0.520 because of a definition, not a tracing gap.** All 84 misses were tests DiffWatch listed, reached as `z.<name>` with the use confirmed, while Q1 counts a test only if it names the export. Decision #69 now makes such tests name it; zod's recall is 1.000.
 - **One real miss in the preconstruct tier:** an xstate type-check fixture imports `../../packages/core/dist/xstate.cjs.mjs` by relative path. DiffWatch doesn't follow paths into build output, by design; only the tier that writes that file can see the import.
 
 ### First published numbers (2026-12-08, old oracle), kept for the record
@@ -188,7 +190,8 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 1. **Namespace precision:** done (decisions #65, #66); zod's FPs went from 1,481 to 67 with the same oracle. Measured on dev only.
 2. **`import()` types:** done (decision #64).
-3. **Tests that use the export through a namespace** (`z.name`, confirmed) could rank as naming it. On dev, that turns zod's recall from 0.520 into 1.000 (methodology change 9). Waiting for Tushar: it changes `fixtures/expected/test-name-match.json`.
+3. **Tests that use the export through a namespace** (`z.name`, confirmed) now rank as naming it: done (decision #69, approved by Tushar). Dev recall 0.790 -> 0.995. Not yet measured on unseen code.
+6. **Real misses from the fresh held-out set:** fp-ts `export const elem = RM.elem` not listed while `RM.lookup` is (cause unknown); mobx `import x = require()` not followed as a namespace.
 4. **Re-exports in files that also have code** (19 held-out FPs): DiffWatch counts `export { x } from` there as a use. A definition question first, then possibly a change.
 5. **`whole-module` claims** remain the main FP source wherever the namespace escapes (91 in xstate under the preconstruct tier, 66 in zod). They are labelled "may use it" in the report.
 

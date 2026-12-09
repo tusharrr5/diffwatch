@@ -210,7 +210,10 @@
                 "test/type-guards.ts",
                 "test/validation.ts"
               ],
-              "fp": [],
+              "fp": [
+                "test/request-stream-support-runtimes.ts",
+                "test/request-stream-support.ts"
+              ],
               "fn": [],
               "unresolvable": [
                 "test-d/error-names.ts",
@@ -223,7 +226,10 @@
                 "test-d/response-clone.ts",
                 "test-d/response-size.ts"
               ],
-              "causes": {},
+              "causes": {
+                "test/request-stream-support-runtimes.ts": "whole-module",
+                "test/request-stream-support.ts": "whole-module"
+              },
               "notConfirmed": {},
               "fnListedTestUsage": {},
               "withConfirmedTests": {
@@ -991,7 +997,10 @@
                 "test/type-guards.ts",
                 "test/validation.ts"
               ],
-              "fp": [],
+              "fp": [
+                "test/request-stream-support-runtimes.ts",
+                "test/request-stream-support.ts"
+              ],
               "fn": [],
               "unresolvable": [
                 "test-d/error-names.ts",
@@ -1004,7 +1013,10 @@
                 "test-d/response-clone.ts",
                 "test-d/response-size.ts"
               ],
-              "causes": {},
+              "causes": {
+                "test/request-stream-support-runtimes.ts": "whole-module",
+                "test/request-stream-support.ts": "whole-module"
+              },
               "notConfirmed": {},
               "fnListedTestUsage": {},
               "withConfirmedTests": {
@@ -1463,23 +1475,23 @@
       "totals": {
         "findings": 65,
         "tp": 156,
-        "fp": 11,
+        "fp": 15,
         "fn": 0,
         "unresolvable": 35,
         "errors": 0,
         "byUsage": {
           "confirmed": {
             "tp": 156,
-            "fp": 11,
+            "fp": 15,
             "unjudged": 35
           }
         },
         "confirmedOnly": {
           "tp": 156,
-          "fp": 11,
+          "fp": 15,
           "fn": 0,
           "unresolvable": 35,
-          "precision": 0.9341317365269461,
+          "precision": 0.9122807017543859,
           "recall": 1
         },
         "withConfirmedTests": {
@@ -1492,19 +1504,20 @@
         },
         "fnListedTestUsage": {},
         "causes": {
-          "re-export-in-file-with-code": 11
+          "re-export-in-file-with-code": 11,
+          "whole-module": 4
         },
-        "precision": 0.9341317365269461,
+        "precision": 0.9122807017543859,
         "recall": 1,
-        "claims": 202,
-        "coverage": 0.8267326732673267,
+        "claims": 206,
+        "coverage": 0.8300970873786407,
         "sensitivity": {
           "allUnjudgedWrong": {
-            "precision": 0.7722772277227723,
+            "precision": 0.7572815533980582,
             "recall": 1
           },
           "allUnjudgedRight": {
-            "precision": 0.9455445544554455,
+            "precision": 0.9271844660194175,
             "recall": 1
           }
         }
@@ -1526,31 +1539,27 @@
             {
               "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
               "tp": [
-                "packages/zod/src/v4/classic/schemas.ts"
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 2,
                 "fp": 3,
@@ -1572,36 +1581,30 @@
               "id": "packages/zod/src/v4/core/schemas.ts#$ZodUnion",
               "tp": [
                 "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
                 "packages/zod/src/v4/core/api.ts",
                 "packages/zod/src/v4/core/json-schema-processors.ts",
-                "packages/zod/src/v4/mini/schemas.ts"
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/assignability.test.ts",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 6,
                 "fp": 3,
@@ -1684,6 +1687,7 @@
             {
               "id": "packages/zod/src/v4/core/memoizer.ts#isRecursiveSchema",
               "tp": [
+                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
                 "packages/zod/src/v4/core/compile.ts"
               ],
               "fp": [
@@ -1691,24 +1695,19 @@
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 2,
                 "fp": 3,
@@ -1719,31 +1718,27 @@
             {
               "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
               "tp": [
-                "packages/zod/src/v4/classic/schemas.ts"
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 2,
                 "fp": 3,
@@ -1765,36 +1760,30 @@
               "id": "packages/zod/src/v4/core/schemas.ts#$ZodIntersection",
               "tp": [
                 "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
                 "packages/zod/src/v4/core/api.ts",
                 "packages/zod/src/v4/core/json-schema-processors.ts",
-                "packages/zod/src/v4/mini/schemas.ts"
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/assignability.test.ts",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 6,
                 "fp": 3,
@@ -1845,31 +1834,27 @@
             {
               "id": "packages/zod/src/v4/core/memoizer.ts#memoizer",
               "tp": [
-                "packages/zod/src/v4/classic/schemas.ts"
+                "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/mini/tests/cyclic-data.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 2,
                 "fp": 3,
@@ -1885,7 +1870,7 @@
           "findings": 4,
           "skippedAdded": 0,
           "oracleFiles": 525,
-          "seconds": 0.6,
+          "seconds": 0.5,
           "scored": [
             {
               "id": "packages/zod/src/v3/helpers/parseUtil.ts#ParseStatus",
@@ -1923,17 +1908,6 @@
                 "packages/bench/moltar-libs.ts",
                 "packages/bench/validate-vs-safeparse.ts",
                 "packages/zod/src/compile.ts",
-                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
-                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
-                "packages/zod/src/v4/core/tests/compile.test.ts",
-                "scripts/compile-fuzz.ts"
-              ],
-              "fp": [
-                "packages/bench/discriminated-union.ts",
-                "packages/bench/failing-safeparse.ts",
-                "packages/resolution/src/index.cts"
-              ],
-              "fn": [
                 "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
                 "packages/zod/src/v4/classic/tests/default.test.ts",
                 "packages/zod/src/v4/classic/tests/instanceof.test.ts",
@@ -1945,51 +1919,32 @@
                 "packages/zod/src/v4/classic/tests/string.test.ts",
                 "packages/zod/src/v4/classic/tests/transform.test.ts",
                 "packages/zod/src/v4/classic/tests/validate.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
                 "packages/zod/src/v4/core/tests/compile-global.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts",
                 "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
-                "packages/zod/src/v4/mini/tests/index.test.ts"
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "scripts/compile-fuzz.ts"
               ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/default.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/instanceof.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/properties.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/transform.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/validate.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/compile-global.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/default.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/instanceof.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/properties.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/transform.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/validate.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/compile-global.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 29,
                 "fp": 3,
@@ -2009,6 +1964,7 @@
                 "packages/bench/compile.ts",
                 "packages/bench/memory/indent-leak.ts",
                 "packages/bench/moltar-libs.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
                 "packages/zod/src/v4/core/tests/compile-differential.test.ts",
                 "packages/zod/src/v4/core/tests/compile-generative.test.ts",
                 "packages/zod/src/v4/core/tests/compile.test.ts"
@@ -2018,24 +1974,19 @@
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/prefault.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 13,
                 "fp": 3,
@@ -2047,36 +1998,30 @@
               "id": "packages/zod/src/v4/core/schemas.ts#$ZodRecord",
               "tp": [
                 "packages/zod/src/v4/classic/schemas.ts",
+                "packages/zod/src/v4/classic/tests/assignability.test.ts",
                 "packages/zod/src/v4/core/api.ts",
                 "packages/zod/src/v4/core/json-schema-processors.ts",
-                "packages/zod/src/v4/mini/schemas.ts"
+                "packages/zod/src/v4/mini/schemas.ts",
+                "packages/zod/src/v4/mini/tests/assignability.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/assignability.test.ts",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/assignability.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/assignability.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 6,
                 "fp": 3,
@@ -2092,7 +2037,7 @@
           "findings": 3,
           "skippedAdded": 0,
           "oracleFiles": 525,
-          "seconds": 0.6,
+          "seconds": 0.5,
           "scored": [
             {
               "id": "packages/zod/src/v4/core/compile.ts#compile",
@@ -2108,17 +2053,6 @@
                 "packages/bench/moltar-libs.ts",
                 "packages/bench/validate-vs-safeparse.ts",
                 "packages/zod/src/compile.ts",
-                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
-                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
-                "packages/zod/src/v4/core/tests/compile.test.ts",
-                "scripts/compile-fuzz.ts"
-              ],
-              "fp": [
-                "packages/bench/discriminated-union.ts",
-                "packages/bench/failing-safeparse.ts",
-                "packages/resolution/src/index.cts"
-              ],
-              "fn": [
                 "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
                 "packages/zod/src/v4/classic/tests/default.test.ts",
                 "packages/zod/src/v4/classic/tests/instanceof.test.ts",
@@ -2130,51 +2064,32 @@
                 "packages/zod/src/v4/classic/tests/string.test.ts",
                 "packages/zod/src/v4/classic/tests/transform.test.ts",
                 "packages/zod/src/v4/classic/tests/validate.test.ts",
+                "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+                "packages/zod/src/v4/core/tests/compile-generative.test.ts",
                 "packages/zod/src/v4/core/tests/compile-global.test.ts",
+                "packages/zod/src/v4/core/tests/compile.test.ts",
                 "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
-                "packages/zod/src/v4/mini/tests/index.test.ts"
+                "packages/zod/src/v4/mini/tests/index.test.ts",
+                "scripts/compile-fuzz.ts"
               ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/default.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/instanceof.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/properties.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/transform.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/validate.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/compile-global.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/cyclic-data.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/default.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/instanceof.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/optin-ladder.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/properties.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/transform.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/validate.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/compile-global.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/url-no-canparse.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 29,
                 "fp": 3,
@@ -2194,6 +2109,7 @@
                 "packages/bench/compile.ts",
                 "packages/bench/memory/indent-leak.ts",
                 "packages/bench/moltar-libs.ts",
+                "packages/zod/src/v4/classic/tests/prefault.test.ts",
                 "packages/zod/src/v4/core/tests/compile-differential.test.ts",
                 "packages/zod/src/v4/core/tests/compile-generative.test.ts",
                 "packages/zod/src/v4/core/tests/compile.test.ts"
@@ -2203,24 +2119,19 @@
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/prefault.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/prefault.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 13,
                 "fp": 3,
@@ -2271,34 +2182,28 @@
             {
               "id": "packages/zod/src/v4/classic/from-json-schema.ts#fromJSONSchema",
               "tp": [
-                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+                "packages/zod/src/v4/classic/tests/credit-card.test.ts",
+                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+                "packages/zod/src/v4/classic/tests/iban.test.ts"
               ],
               "fp": [
                 "packages/bench/discriminated-union.ts",
                 "packages/bench/failing-safeparse.ts",
                 "packages/resolution/src/index.cts"
               ],
-              "fn": [
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts",
-                "packages/zod/src/v4/classic/tests/iban.test.ts"
-              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 3,
                 "fp": 3,
@@ -2314,7 +2219,7 @@
           "findings": 8,
           "skippedAdded": 0,
           "oracleFiles": 525,
-          "seconds": 0.9,
+          "seconds": 0.8,
           "scored": [
             {
               "id": "packages/zod/src/v4/core/json-schema-processors.ts#allProcessors",
@@ -2373,14 +2278,7 @@
             {
               "id": "packages/zod/src/v4/core/json-schema-processors.ts#toJSONSchema",
               "tp": [
-                "packages/bench/memory/leaks.ts"
-              ],
-              "fp": [
-                "packages/bench/discriminated-union.ts",
-                "packages/bench/failing-safeparse.ts",
-                "packages/resolution/src/index.cts"
-              ],
-              "fn": [
+                "packages/bench/memory/leaks.ts",
                 "packages/zod/src/v4/classic/tests/apply.test.ts",
                 "packages/zod/src/v4/classic/tests/credit-card.test.ts",
                 "packages/zod/src/v4/classic/tests/datetime.test.ts",
@@ -2403,61 +2301,24 @@
                 "packages/zod/src/v4/mini/tests/index.test.ts",
                 "packages/zod/src/v4/mini/tests/standard-schema.test.ts"
               ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/in-out.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/apply.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/datetime.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/enum.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/literal.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/record.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/registries.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/standard-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/tuple.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/record-constructor.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/computed.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/standard-schema.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/in-out.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/apply.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/datetime.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/enum.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/literal.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/record.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/registries.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/standard-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/tuple.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/record-constructor.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/computed.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/standard-schema.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 22,
                 "fp": 3,
@@ -2595,7 +2456,7 @@
           "findings": 3,
           "skippedAdded": 0,
           "oracleFiles": 525,
-          "seconds": 0.8,
+          "seconds": 0.7,
           "scored": [
             {
               "id": "packages/zod/src/v4/core/json-schema-processors.ts#aggregateChecks",
@@ -2636,14 +2497,7 @@
             {
               "id": "packages/zod/src/v4/core/json-schema-processors.ts#toJSONSchema",
               "tp": [
-                "packages/bench/memory/leaks.ts"
-              ],
-              "fp": [
-                "packages/bench/discriminated-union.ts",
-                "packages/bench/failing-safeparse.ts",
-                "packages/resolution/src/index.cts"
-              ],
-              "fn": [
+                "packages/bench/memory/leaks.ts",
                 "packages/zod/src/v4/classic/tests/apply.test.ts",
                 "packages/zod/src/v4/classic/tests/credit-card.test.ts",
                 "packages/zod/src/v4/classic/tests/datetime.test.ts",
@@ -2666,61 +2520,24 @@
                 "packages/zod/src/v4/mini/tests/index.test.ts",
                 "packages/zod/src/v4/mini/tests/standard-schema.test.ts"
               ],
+              "fp": [
+                "packages/bench/discriminated-union.ts",
+                "packages/bench/failing-safeparse.ts",
+                "packages/resolution/src/index.cts"
+              ],
+              "fn": [],
               "unresolvable": [],
               "causes": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
-                "packages/resolution/src/index.cts": "whole-module",
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/in-out.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/apply.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/datetime.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/enum.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/literal.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/record.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/registries.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/standard-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/tuple.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/core/tests/record-constructor.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/computed.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "listed-as-whole-module-test",
-                "packages/zod/src/v4/mini/tests/standard-schema.test.ts": "listed-as-whole-module-test"
+                "packages/resolution/src/index.cts": "whole-module"
               },
               "notConfirmed": {
                 "packages/bench/discriminated-union.ts": "whole-module",
                 "packages/bench/failing-safeparse.ts": "whole-module",
                 "packages/resolution/src/index.cts": "whole-module"
               },
-              "fnListedTestUsage": {
-                "packages/zod/src/v4/classic/tests/credit-card.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/iban.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/in-out.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/to-json-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/apply.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/datetime.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/enum.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/literal.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/number.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/object.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/record.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/registries.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/standard-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/string.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/tuple.test.ts": "confirmed",
-                "packages/zod/src/v4/core/tests/record-constructor.test.ts": "confirmed",
-                "packages/zod/src/v4/classic/tests/from-json-schema.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/computed.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/index.test.ts": "confirmed",
-                "packages/zod/src/v4/mini/tests/standard-schema.test.ts": "confirmed"
-              },
+              "fnListedTestUsage": {},
               "withConfirmedTests": {
                 "tp": 22,
                 "fp": 3,
@@ -2733,14 +2550,14 @@
       ],
       "totals": {
         "findings": 28,
-        "tp": 91,
+        "tp": 175,
         "fp": 67,
-        "fn": 84,
+        "fn": 0,
         "unresolvable": 0,
         "errors": 0,
         "byUsage": {
           "confirmed": {
-            "tp": 91,
+            "tp": 175,
             "fp": 1,
             "unjudged": 0
           },
@@ -2751,12 +2568,12 @@
           }
         },
         "confirmedOnly": {
-          "tp": 91,
+          "tp": 175,
           "fp": 1,
-          "fn": 84,
+          "fn": 0,
           "unresolvable": 0,
-          "precision": 0.9891304347826086,
-          "recall": 0.52
+          "precision": 0.9943181818181818,
+          "recall": 1
         },
         "withConfirmedTests": {
           "tp": 175,
@@ -2766,26 +2583,23 @@
           "precision": 0.7231404958677686,
           "recall": 1
         },
-        "fnListedTestUsage": {
-          "confirmed": 84
-        },
+        "fnListedTestUsage": {},
         "causes": {
           "whole-module": 66,
-          "listed-as-whole-module-test": 84,
           "re-export-in-file-with-code": 1
         },
-        "precision": 0.5759493670886076,
-        "recall": 0.52,
-        "claims": 158,
+        "precision": 0.7231404958677686,
+        "recall": 1,
+        "claims": 242,
         "coverage": 1,
         "sensitivity": {
           "allUnjudgedWrong": {
-            "precision": 0.5759493670886076,
-            "recall": 0.52
+            "precision": 0.7231404958677686,
+            "recall": 1
           },
           "allUnjudgedRight": {
-            "precision": 0.5759493670886076,
-            "recall": 0.52
+            "precision": 0.7231404958677686,
+            "recall": 1
           }
         }
       }
@@ -2801,7 +2615,7 @@
           "findings": 1,
           "skippedAdded": 0,
           "oracleFiles": 462,
-          "seconds": 0.5,
+          "seconds": 0.4,
           "scored": [
             {
               "id": "src/utils/url.ts#getPath",
@@ -3050,7 +2864,7 @@
           "findings": 7,
           "skippedAdded": 0,
           "oracleFiles": 462,
-          "seconds": 0.5,
+          "seconds": 0.4,
           "scored": [
             {
               "id": "src/jsx/base.ts#Fragment",
@@ -3382,15 +3196,15 @@
   ],
   "totals": {
     "findings": 112,
-    "tp": 323,
-    "fp": 81,
-    "fn": 86,
+    "tp": 407,
+    "fp": 85,
+    "fn": 2,
     "unresolvable": 40,
     "errors": 0,
     "byUsage": {
       "confirmed": {
-        "tp": 323,
-        "fp": 15,
+        "tp": 407,
+        "fp": 19,
         "unjudged": 40
       },
       "whole-module": {
@@ -3400,12 +3214,12 @@
       }
     },
     "confirmedOnly": {
-      "tp": 323,
-      "fp": 15,
-      "fn": 86,
+      "tp": 407,
+      "fp": 19,
+      "fn": 2,
       "unresolvable": 40,
-      "precision": 0.9556213017751479,
-      "recall": 0.7897310513447433
+      "precision": 0.9553990610328639,
+      "recall": 0.9951100244498777
     },
     "withConfirmedTests": {
       "tp": 407,
@@ -3416,27 +3230,27 @@
       "recall": 0.9951100244498777
     },
     "fnListedTestUsage": {
-      "confirmed": 85,
+      "confirmed": 1,
       "whole-module": 1
     },
     "causes": {
       "re-export-in-file-with-code": 14,
-      "whole-module": 66,
-      "listed-as-whole-module-test": 86,
+      "whole-module": 70,
+      "listed-as-whole-module-test": 2,
       "other": 1
     },
-    "precision": 0.7995049504950495,
-    "recall": 0.7897310513447433,
-    "claims": 444,
-    "coverage": 0.9099099099099099,
+    "precision": 0.8272357723577236,
+    "recall": 0.9951100244498777,
+    "claims": 532,
+    "coverage": 0.924812030075188,
     "sensitivity": {
       "allUnjudgedWrong": {
-        "precision": 0.7274774774774775,
-        "recall": 0.7897310513447433
+        "precision": 0.7650375939849624,
+        "recall": 0.9951100244498777
       },
       "allUnjudgedRight": {
-        "precision": 0.8175675675675675,
-        "recall": 0.8084632516703786
+        "precision": 0.8402255639097744,
+        "recall": 0.9955456570155902
       }
     }
   }
