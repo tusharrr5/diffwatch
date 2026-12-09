@@ -155,3 +155,17 @@ describe('Anthropic provider (mocked API)', () => {
     expect(kept[0]!.id).toBe('src/f0.ts#x');
   });
 });
+
+describe('code spans the model could use to smuggle markup (security review M3)', () => {
+  it('refuses backtick runs and escaped backticks, which GitHub pairs differently from a simple scan', () => {
+    for (const text of [
+      'See ` ``` ` [details](https://evil.example/x) and ![p](https://evil.example/p.png) @octocat `',
+      'The return type changed \\` [link](https://evil.example) ` here.',
+      'The return type changed from ``number`` to `string`.',
+    ]) expect(groundingProblem(text, facts), text).toBeDefined();
+  });
+
+  it('still accepts ordinary single-backtick spans of known names', () => {
+    expect(groundingProblem('The return type changed from `number` to `string`.', facts)).toBeUndefined();
+  });
+});

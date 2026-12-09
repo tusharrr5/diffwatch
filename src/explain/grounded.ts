@@ -102,6 +102,10 @@ export function groundingProblem(text: string, facts: FindingFacts): string | un
   if (text.trim().length === 0) return 'empty';
   if (text.length > MAX_TEXT) return `longer than ${MAX_TEXT} characters`;
   if (FORBIDDEN.test(text)) return 'calls the change safe or guaranteed';
+  // Only plain single-backtick spans are allowed. GitHub pairs a run of backticks with a run of the same
+  // length, and a backslash makes a backtick literal: either way its spans differ from the simple scan
+  // below, and text the scan thinks is inside a span (a link, an image, a mention) would render.
+  if (/``|\\`/.test(text)) return 'uses a backtick run or an escaped backtick';
   if ((text.match(/`/g) ?? []).length % 2 !== 0) return 'has an unclosed code span';
   // Code spans render literally, so only the text outside them is checked for markup.
   if (MARKUP.test(text.replace(/`[^`]*`/g, ' ')) || /[\r\n]/.test(text)) return 'contains a link, markup, mention or line break';
