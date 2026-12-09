@@ -5,7 +5,8 @@
 import { GitHubError, restClient, type RestOptions } from '../github/rest.js';
 import type { CheckRunRequest, GitHubApi, IssueComment } from './publish.js';
 
-export type GitHubTarget = { apiUrl: string; repository: string; pullNumber: number; token: string };
+/** `token` may be a function: the App's installation tokens rotate (see github/rest.ts). */
+export type GitHubTarget = { apiUrl: string; repository: string; pullNumber: number; token: string | (() => Promise<string>) };
 
 export { GitHubError };
 

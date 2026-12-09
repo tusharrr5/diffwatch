@@ -617,3 +617,51 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
 - **Why tarballs:** one request per commit instead of one per file. A 3,000-file repo would otherwise use most of an installation's hourly rate limit on its first PR. `export-ignore` and `export-subst` files are missing or different in a tarball, so the hash check catches them and they are fetched one by one.
 - **Store reuse:** objects are immutable, so a per-installation store is reused across PRs (tenant isolation keeps stores apart).
 - **Revisit if:** tarballs are too large in memory. Unpacking is in memory today (capped); a streaming reader would remove that.
+
+### 75. The GitHub App: one Node process, SQLite jobs, one child process per analysis
+
+- **Decision:** `src/app/` is one Node process with no new dependency:
+  - **Server:** `node:http`, with `POST /webhook`, `GET /healthz` and `GET /readyz`.
+  - **Job store:** built-in `node:sqlite`, with numbered migrations.
+  - **Worker pool:** claims jobs with a lease.
+  - **Auth:** the App JWT is RS256 via `node:crypto`. Installation tokens are scoped to the one repository of the job, with only `contents: read`, `checks: write`, `pull_requests: write`; cached in memory until 5 minutes before expiry, never written to disk.
+  - **Webhooks:**
+    - the HMAC-SHA256 over the exact bytes is compared in constant time, before parsing;
+    - bodies over 5 MB are refused while reading;
+    - an event allowlist applies;
+    - `X-GitHub-Delivery` ids are kept a week for deduplication.
+  - **Jobs:**
+    - keyed by (repository, PR, head SHA), so a redelivery or a second event for the same head is one job;
+    - a re-run (`check_run`/`check_suite` `rerequested`) gets a new job;
+    - a newer push supersedes queued work for the PR and cancels running work (its child process is killed);
+    - stale results are checked twice: in the store before publishing, then by `publish` re-reading the PR head before writing the comment (decision #68);
+    - at most `perInstallation` jobs (default 1) per installation run at once.
+  - **Failures:**
+    - rate limits and 5xx are retried at GitHub's reset time or with backoff, up to `maxAttempts`;
+    - 4xx (lost access) fails at once;
+    - a refused snapshot (decision #74) is not retried.
+
+    Every failure completes the Check Run as `neutral`, with a reason and no secret.
+  - **Crash recovery:** a running job whose lease expired goes back to the queue, or fails once attempts are used up.
+  - **Uninstall or repository removal:** cancels the jobs and deletes that tenant's stored snapshots.
+  - **Shutdown:** SIGTERM gives running jobs 25 s, then requeues them.
+- **Isolation:** each analysis runs in its own child process (`dist/app/analysisChild.js`), under:
+  - a V8 heap limit (`--max-old-space-size`) and a wall-clock timeout;
+  - a resident-memory watchdog that reads `/proc/<pid>/status` (or `ps`) and kills the process above `maxRssMb` (default heap + 400 MB, from the A13 measurement);
+  - an environment of `PATH` and git hardening only: no token, no App secret, no user git config.
+
+  The snapshot is fetched by the parent beforehand, so the process that parses untrusted code has nothing to call GitHub with. Stores are per installation and per repository (`data/stores/<installation>/<repo>.git`). A crash or kill ends one job, never the server.
+- **Why `node:sqlite` and Node 22.13+ for the App:** no native module to compile, and the App runs in a container whose Node version we choose. The CLI and the Action stay on Node 20+: they never load `src/app/`. The SQLite tests skip on Node 20. On Node 22.13–24 the module prints an "experimental" warning; its API is used conservatively (`exec`, `prepare`, `run`, `get`, `all`).
+- **Why not Octokit or Probot:** the App needs about ten endpoints. The shared client (`src/github/rest.ts`) already has the bounded retries, timeouts and rate-limit handling that were reviewed for the Action (decision #56).
+- **Verified locally:** `test/app.test.ts` covers signed webhooks over real HTTP against a fake GitHub (a local HTTP server backed by the fixture repo, which checks the JWT signature). It checks:
+  - the comment and Check Run carry the CLI's report;
+  - redelivery, bad signature and oversized body;
+  - supersession, retry and permanent failure;
+  - a tampered tree is refused;
+  - uninstall;
+  - the probes;
+  - the child's time, memory, environment and cancellation;
+  - token scoping;
+  - log redaction.
+- **Not verified:** a real GitHub App registration, real webhooks, real installation tokens, Linux cgroup limits in a container. They need an App registered by Tushar (human checklist).
+- **Revisit if:** more than one App process is needed. SQLite is then a single writer, so move the queue to Postgres, or keep one writer.

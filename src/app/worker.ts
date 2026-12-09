@@ -1,0 +1,209 @@
+// The App's job worker: claims queued jobs, and for each one reads the PR through the API
+// (decision #74), analyzes it in a child process (decision #75), and posts a Check Run and the
+// sticky comment, unless a newer push made the result stale. Takes: its dependencies (store,
+// tokens, clock...), injected so tests run it against a fake GitHub. Returns: start/stop/cancel.
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gitHubApi } from '../action/github.js';
+import { publish, reportTitle, truncate, MAX_REPORT } from '../action/publish.js';
+import { GitHubError, restClient, type RestClient } from '../github/rest.js';
+import { buildApiSnapshot, SnapshotError, type SnapshotLimits } from '../github/snapshot.js';
+import { formatText } from '../report/text.js';
+import type { Report } from '../types.js';
+import type { AppConfig } from './config.js';
+import type { TokenSource } from './auth.js';
+import type { Logger } from './log.js';
+import { Cancelled, runAnalysis, type RunLimits } from './runner.js';
+import type { Job, JobStore } from './store.js';
+
+export type WorkerDeps = {
+  config: Pick<AppConfig, 'apiUrl' | 'dataDir' | 'concurrency' | 'perInstallation' | 'maxAttempts' | 'timeoutMs' | 'maxHeapMb' | 'maxRssMb' | 'failOnBreaking'>;
+  store: JobStore;
+  tokens: TokenSource;
+  log: Logger;
+  fetchImpl?: typeof fetch;
+  now?: () => number;
+  snapshotLimits?: SnapshotLimits;
+  /** Test seams. */
+  pollMs?: number;
+  retryDelayMs?: (attempt: number) => number;
+  runLimits?: Partial<RunLimits>;
+  /** The built analysis child (dist/app/analysisChild.js); tests running from src/ pass it. */
+  childPath?: string;
+};
+
+/** A lease longer than any analysis: a job whose worker died is picked up again after it. */
+const LEASE_MS = 15 * 60_000;
+
+export function createWorker(deps: WorkerDeps) {
+  const { config, store, tokens, log } = deps;
+  const now = deps.now ?? Date.now;
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const retryDelay = deps.retryDelayMs ?? ((attempt: number) => 30_000 * 2 ** (attempt - 1));
+  const running = new Map<number, AbortController>();
+  let timer: NodeJS.Timeout | undefined;
+  let accepting = false;
+  let lastTick = 0;
+
+  const storeDir = (job: Pick<Job, 'installationId' | 'repoId'>) => join(config.dataDir, 'stores', String(job.installationId), `${job.repoId}.git`);
+
+  function clientFor(job: Job): RestClient {
+    return restClient(config.apiUrl, () => tokens.token(job.installationId, job.repoId), fetchImpl);
+  }
+
+  async function startCheckRun(client: RestClient, job: Job): Promise<number> {
+    if (job.checkRunId !== null) return job.checkRunId; // a retry keeps its Check Run
+    const created = (await client.json('POST', `/repos/${job.repo}/check-runs`, {
+      name: 'DiffWatch',
+      head_sha: job.headSha,
+      status: 'in_progress',
+      output: { title: 'Analyzing', summary: 'DiffWatch is reading this pull request.' },
+    })) as { id: number };
+    store.setCheckRun(job.id, created.id);
+    return created.id;
+  }
+
+  async function completeCheckRun(client: RestClient, job: Job, checkRunId: number, conclusion: string, title: string, summary: string) {
+    await client.json('PATCH', `/repos/${job.repo}/check-runs/${checkRunId}`, {
+      status: 'completed',
+      conclusion,
+      output: { title, summary: truncate(summary, MAX_REPORT) },
+    });
+  }
+
+  async function process(job: Job, signal: AbortSignal): Promise<void> {
+    const client = clientFor(job);
+    let checkRunId: number | undefined;
+    try {
+      checkRunId = await startCheckRun(client, job);
+      const snapshot = await buildApiSnapshot(client, job.repo, job.baseSha, job.headSha, storeDir(job), deps.snapshotLimits);
+      writeFileSync(join(storeDir(job), 'last-used'), String(now()));
+      if (signal.aborted) throw new Cancelled();
+      const local = await runAnalysis(
+        { repo: snapshot.gitDir, base: snapshot.base.local, head: snapshot.head.local, showMentions: false, showCovered: false },
+        { timeoutMs: config.timeoutMs, maxHeapMb: config.maxHeapMb, maxRssMb: config.maxRssMb, ...deps.runLimits },
+        signal,
+        deps.childPath,
+      );
+      // The engine saw local commits standing for the real ones; the report names the real ones.
+      const report: Report = { ...local, base: { ref: snapshot.base.real, sha: snapshot.base.real }, head: { ref: job.headSha, sha: job.headSha } };
+
+      // Stale prevention, first check: a newer push was queued while this one ran.
+      if (store.isSuperseded(job)) throw new Cancelled();
+      const id = checkRunId;
+      const api = {
+        ...gitHubApi({ apiUrl: config.apiUrl, repository: job.repo, pullNumber: job.pr, token: () => tokens.token(job.installationId, job.repoId) }, fetchImpl),
+        // The Check Run already exists (in progress): complete it instead of creating a second one.
+        async createCheckRun(request: { conclusion: string; output: { title: string; summary: string } }) {
+          await completeCheckRun(client, job, id, request.conclusion, request.output.title, request.output.summary);
+        },
+      };
+      // Second check inside publish: the PR's head is read again right before the comment is written.
+      const result = await publish(report, formatText(report), { headSha: job.headSha, failOnBreaking: config.failOnBreaking, readOnly: false }, api);
+      store.finish(job.id, result.comment === 'stale' ? 'superseded' : 'done');
+      log.info('job.done', { job: job.id, installation: job.installationId, repo: job.repo, pr: job.pr, title: reportTitle(report), comment: result.comment, warnings: result.warnings });
+    } catch (error) {
+      await handleFailure(client, job, checkRunId, error);
+    }
+  }
+
+  async function handleFailure(client: RestClient, job: Job, checkRunId: number | undefined, error: unknown): Promise<void> {
+    const close = async (conclusion: string, title: string, summary: string) => {
+      if (checkRunId === undefined) return;
+      try {
+        await completeCheckRun(client, job, checkRunId, conclusion, title, summary);
+      } catch (closeError) {
+        log.warn('job.checkrun-close-failed', { job: job.id, error: closeError });
+      }
+    };
+    if (error instanceof Cancelled) {
+      const current = store.get(job.id)?.state;
+      store.finish(job.id, current === 'cancelled' ? 'cancelled' : 'superseded');
+      if (store.isInstallationActive(job.installationId)) await close('cancelled', 'Not analyzed: superseded', 'A newer commit was pushed, or the pull request was closed, so this commit was not analyzed to the end.');
+      log.info('job.cancelled', { job: job.id });
+      return;
+    }
+    if (error instanceof SnapshotError) {
+      // Not retried: the same PR would fail the same way. Neutral, with the reason.
+      store.finish(job.id, 'failed', `${error.reason}: ${error.message}`);
+      await close('neutral', 'Not analyzed', `DiffWatch could not read this pull request through the GitHub API: ${error.message}. Nothing was concluded about what it breaks.`);
+      log.warn('job.snapshot-refused', { job: job.id, reason: error.reason, error });
+      return;
+    }
+    const permanent = error instanceof GitHubError && !error.rateLimited && error.status < 500 && error.status !== 408;
+    if (!permanent && job.attempts < config.maxAttempts) {
+      const at = error instanceof GitHubError && error.retryAt !== undefined ? error.retryAt : now() + retryDelay(job.attempts);
+      store.retryLater(job.id, at, describe(error));
+      log.warn('job.retry', { job: job.id, attempt: job.attempts, retryAt: new Date(at).toISOString(), error });
+      return;
+    }
+    store.finish(job.id, 'failed', describe(error));
+    await close('neutral', 'Not analyzed', `DiffWatch failed on this pull request (${describe(error)}). Nothing was concluded about what it breaks. Re-run the check to try again.`);
+    log.error('job.failed', { job: job.id, attempts: job.attempts, error });
+  }
+
+  function tick(): void {
+    lastTick = now();
+    if (!accepting) return;
+    while (running.size < config.concurrency) {
+      const job = store.claim(LEASE_MS, config.perInstallation);
+      if (job === undefined) return;
+      const controller = new AbortController();
+      running.set(job.id, controller);
+      const renew = setInterval(() => store.renewLease(job.id, LEASE_MS), LEASE_MS / 3);
+      void process(job, controller.signal).finally(() => {
+        clearInterval(renew);
+        running.delete(job.id);
+        if (accepting) setImmediate(tick);
+      });
+    }
+  }
+
+  return {
+    start(): void {
+      const recovered = store.recoverExpired(config.maxAttempts);
+      if (recovered.requeued + recovered.failed > 0) log.warn('worker.recovered', recovered);
+      mkdirSync(join(config.dataDir, 'stores'), { recursive: true });
+      accepting = true;
+      timer = setInterval(tick, deps.pollMs ?? 1000);
+      tick();
+    },
+    /** New work was queued: look now rather than at the next poll. */
+    wake(): void {
+      setImmediate(tick);
+    },
+    cancel(jobIds: number[]): void {
+      for (const id of jobIds) running.get(id)?.abort();
+    },
+    /** Uninstall or repository removed: their stored snapshots are deleted. */
+    removeStores(installationId: number, repoIds?: number[]): void {
+      const dirs = repoIds === undefined ? [join(config.dataDir, 'stores', String(installationId))] : repoIds.map((repoId) => storeDir({ installationId, repoId }));
+      for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+    },
+    /** Stops claiming; running jobs get `graceMs`, then are stopped and go back to the queue. */
+    async stop(graceMs: number): Promise<void> {
+      accepting = false;
+      if (timer !== undefined) clearInterval(timer);
+      const deadline = now() + graceMs;
+      while (running.size > 0 && now() < deadline) await new Promise((resolve) => setTimeout(resolve, 50));
+      for (const [id, controller] of running) {
+        store.retryLater(id, now(), 'stopped by shutdown');
+        controller.abort();
+      }
+    },
+    /** Readiness: the loop ran recently. */
+    healthy(): boolean {
+      return accepting && now() - lastTick < 10 * (deps.pollMs ?? 1000) + 5000;
+    },
+    runningCount: () => running.size,
+  };
+}
+
+/** A short, secret-free description: GitHub's status and the start of its message. */
+function describe(error: unknown): string {
+  if (error instanceof GitHubError) return `GitHub ${error.method} answered ${error.status}`;
+  if (error instanceof Error) return error.message.slice(0, 200);
+  return String(error).slice(0, 200);
+}
+
+export type Worker = ReturnType<typeof createWorker>;
