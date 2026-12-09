@@ -16,6 +16,8 @@ App ──REST API (installation token, one repo)──▶ GitHub: files, Check 
 ```
 
 - One process, one container, one SQLite file. There is no external database, queue or cache.
+- **Run exactly one instance per data volume.** At startup the App requeues every job marked running, as an orphan of a crash (H2); a second process on the same `/data` would take over the first one's running jobs. The compose file's fixed `container_name` and host port stop a second copy on one host; nothing stops two hosts sharing one volume, so don't.
+- Each job runs two child processes, one after the other: the snapshot (decision #79), then the analysis. At `DIFFWATCH_CONCURRENCY=2`, at most two children run at once.
 - Files are read through the GitHub API into a bare git store and rebuilt with verified object SHAs (decision #74). The analyzed code is never cloned, checked out, installed or run.
 - An analysis runs in a child process. That process has a V8 heap limit, a time limit and an RSS watchdog. **The watchdog polls; it is not a hard ceiling.** The hard ceiling is the container's cgroup memory limit (`mem_limit` = `memswap_limit` = 6 GiB), which the kernel enforces for the server and every child together. The same goes for CPU (`cpus: 2`) and process count (`pids_limit: 256`).
 

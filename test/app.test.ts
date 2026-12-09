@@ -173,6 +173,28 @@ describe.skipIf(!sqliteAvailable())('job store', () => {
     expect(store.isSuperseded(claimed)).toBe(true);
   });
 
+  it('a re-run of an older commit does not supersede the work on the newest head (S1)', () => {
+    const store = openStore(':memory:');
+    store.enqueue(job('a'));
+    const newest = store.enqueue(job('b')).id!;
+    const rerun = store.enqueue({ ...job('a'), trigger: 'rerun' });
+    expect(rerun.cancelRunning).toEqual([]);
+    expect(store.get(newest)!.state).toBe('queued');
+    expect(store.get(rerun.id!)!.state).toBe('queued');
+    // A re-run of the same head does replace that head's older job.
+    const again = store.enqueue({ ...job('b'), trigger: 'rerun' }).id!;
+    expect(store.get(newest)!.state).toBe('superseded');
+    expect(store.get(again)!.state).toBe('queued');
+  });
+
+  it('a job stopped by a shutdown goes back to the queue with its attempt given back (L4)', () => {
+    const store = openStore(':memory:');
+    const id = store.enqueue(job('a')).id!;
+    expect(store.claim(60_000, 1)!.attempts).toBe(1);
+    store.requeue(id, 'stopped by shutdown');
+    expect(store.get(id)).toMatchObject({ state: 'queued', attempts: 0 });
+  });
+
   it('one installation cannot take every worker', () => {
     const store = openStore(':memory:');
     store.enqueue(job('a', 1));
@@ -290,6 +312,7 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     fake.comments.clear();
     fake.fail = () => undefined;
     fake.tamper = (_path, body) => body;
+    fake.delay = () => 0;
   });
 
   const deliver = (event: string, payload: object, delivery: string, signature?: string) => {
@@ -300,6 +323,14 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
       body,
     });
   };
+
+  async function until(condition: () => boolean, timeoutMs = 30_000) {
+    const deadline = Date.now() + timeoutMs;
+    while (!condition()) {
+      if (Date.now() > deadline) throw new Error('condition not reached');
+      await new Promise((r) => setTimeout(r, 20));
+    }
+  }
 
   async function settled(timeoutMs = 60_000) {
     const deadline = Date.now() + timeoutMs;
@@ -433,6 +464,51 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     await deliver('installation', { action: 'deleted', installation: { id: 7 } }, 'uninstall');
     expect(store.list().map((j) => j.state)).toEqual(['done', 'cancelled']);
     expect(existsSync(join(dataDir, 'stores', '7'))).toBe(false);
+  });
+
+  it('a PR event does not re-activate a suspended installation (L7)', async () => {
+    await startApp({ start: false });
+    await deliver('installation', { action: 'suspend', installation: { id: 7 } }, 'suspend');
+    const response = await deliver('pull_request', prEvent('return-type'), 'after-suspend');
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({ ignored: expect.stringContaining('suspended') });
+    expect(store.list()).toEqual([]);
+    expect(store.isInstallationActive(7)).toBe(false);
+  });
+
+  it('a shutdown during a snapshot requeues the job and leaves its Check Run in progress (L4)', async () => {
+    await startApp();
+    fake.pullHeads.set(1, sha('return-type'));
+    fake.delay = (path) => (path.includes('/compare/') ? 3_000 : 0);
+    await deliver('pull_request', prEvent('return-type'), 'slow');
+    await until(() => store.list()[0]?.state === 'running' && fake.checkRuns.size === 1);
+    await worker.stop(0);
+    await until(() => store.list()[0]?.state === 'queued');
+    expect(store.list()[0]).toMatchObject({ state: 'queued', attempts: 0 });
+    expect([...fake.checkRuns.values()][0]).toMatchObject({ status: 'in_progress' });
+    expect(logLines.join('\n')).toContain('job.requeued');
+  });
+
+  it('uninstall during a snapshot leaves no stored files behind (L5)', async () => {
+    await startApp();
+    fake.pullHeads.set(1, sha('return-type'));
+    fake.delay = (path) => (path.includes('/git/trees/') ? 1_000 : 0);
+    await deliver('pull_request', prEvent('return-type'), 'slow-2');
+    await until(() => existsSync(join(dataDir, 'stores', '7')));
+    await deliver('installation', { action: 'deleted', installation: { id: 7 } }, 'uninstall-2');
+    await settled();
+    await new Promise((r) => setTimeout(r, 1_500)); // past the held answer, had the snapshot gone on
+    expect(existsSync(join(dataDir, 'stores', '7'))).toBe(false);
+  });
+
+  it('a refusal reason from the snapshot is shown in a code span in the Check Run (S2)', async () => {
+    await startApp();
+    fake.pullHeads.set(1, sha('return-type'));
+    fake.tamper = (path, body) => (path.includes('/git/trees/') ? Buffer.from(JSON.stringify({ ...JSON.parse(body.toString()), truncated: true })) : body);
+    await deliver('pull_request', prEvent('return-type'), 'truncated');
+    await settled();
+    const summary = [...fake.checkRuns.values()][0]!.output!.summary;
+    expect(summary).toMatch(/`[^`]*is too long for the GitHub API \(truncated\)[^`]*`/);
   });
 
   it('a full queue answers 429 and queues nothing more for that installation', async () => {

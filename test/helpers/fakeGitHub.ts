@@ -18,6 +18,8 @@ export type FakeGitHub = {
   /** Make a path fail: return a status for it while `fail` says so. */
   fail: (method: string, path: string) => number | undefined;
   tamper: (path: string, body: Buffer) => Buffer;
+  /** Hold the answer to a path for this many milliseconds (a slow GitHub). */
+  delay: (path: string) => number;
   close(): Promise<void>;
 };
 
@@ -32,6 +34,7 @@ export async function startFakeGitHub(repo: string, publicKey: string, appId: st
     pullHeads: new Map(),
     fail: () => undefined,
     tamper: (_path, body) => body,
+    delay: () => 0,
   };
   let nextId = 1;
 
@@ -55,7 +58,10 @@ export async function startFakeGitHub(repo: string, publicKey: string, appId: st
       state.requests.push({ method, path, auth, body });
       const send = (status: number, data: unknown) => {
         const buffer = Buffer.isBuffer(data) ? data : Buffer.from(JSON.stringify(data));
-        res.writeHead(status, { 'content-type': Buffer.isBuffer(data) ? 'application/octet-stream' : 'application/json' }).end(state.tamper(path, buffer));
+        const answer = () => res.writeHead(status, { 'content-type': Buffer.isBuffer(data) ? 'application/octet-stream' : 'application/json' }).end(state.tamper(path, buffer));
+        const wait = state.delay(path);
+        if (wait > 0) setTimeout(answer, wait);
+        else answer();
       };
       const failure = state.fail(method, path);
       if (failure !== undefined) return send(failure, { message: 'injected failure' });

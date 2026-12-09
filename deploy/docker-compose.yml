@@ -2,6 +2,9 @@
 # The secrets come from deploy/app.env (copy app.env.example; never commit it) and a key file.
 services:
   diffwatch-app:
+    # Exactly one App process may own the SQLite file (crash recovery assumes it). A fixed name makes
+    # `--scale` and a second `up` of this file fail instead of starting a second instance.
+    container_name: diffwatch-app
     build: { context: .., dockerfile: deploy/Dockerfile }
     env_file: app.env
     environment:

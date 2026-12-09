@@ -35,6 +35,8 @@ export function runSnapshot(request: SnapshotRequest, limits: SnapshotRunLimits,
   return new Promise<ApiSnapshot>((resolve, reject) => {
     const child = spawn(process.execPath, [`--max-old-space-size=${limits.maxHeapMb}`, childPath], {
       stdio: ['pipe', 'pipe', 'pipe'],
+      // Its own process group, so a kill also reaches the git processes it starts (L5).
+      detached: true,
       // Only what git and fetch need: no App secret, no private key, no user git config.
       env: { PATH: process.env.PATH ?? '/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' },
     });
@@ -47,9 +49,15 @@ export function runSnapshot(request: SnapshotRequest, limits: SnapshotRunLimits,
       clearTimeout(timer);
       clearInterval(watchdog);
       signal?.removeEventListener('abort', onAbort);
-      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
-      removeTempObjects(request.gitDir, child.pid);
-      outcome();
+      const finish = () => {
+        removeTempObjects(request.gitDir, child.pid);
+        outcome();
+      };
+      // After a kill, wait for the exit: only then can nothing more be written to the store (L5).
+      if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) {
+        child.once('exit', finish);
+        killGroup(child.pid);
+      } else finish();
     };
     // The hard deadline: it holds during tar parsing and hashing, not only between requests.
     const timer = setTimeout(() => settle(() => reject(new SnapshotError(`reading the pull request took longer than ${Math.round(limits.deadlineMs / 1000)} s`, 'timeout'))), limits.deadlineMs);
@@ -79,6 +87,19 @@ export function runSnapshot(request: SnapshotRequest, limits: SnapshotRunLimits,
     }));
     child.stdin.end(JSON.stringify(request));
   });
+}
+
+/** SIGKILL to the child and everything it started; the child alone if the group is already gone. */
+function killGroup(pid: number): void {
+  try {
+    process.kill(-pid, 'SIGKILL');
+  } catch {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // already exited
+    }
+  }
 }
 
 function rebuildError(error: ChildError): Error {

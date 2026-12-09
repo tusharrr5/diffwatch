@@ -50,6 +50,14 @@ function main(): void {
       process.exit(0);
     });
   };
+  // L9: an error nothing caught is logged (secrets redacted) and ends the process with code 1, so the
+  // container restarts it; running jobs are then recovered at startup (H2) instead of half-handled.
+  const fatal = (kind: string) => (error: unknown) => {
+    log.error('app.fatal', { kind, error: error instanceof Error ? error.message : String(error) });
+    process.exit(1);
+  };
+  process.on('uncaughtException', fatal('uncaughtException'));
+  process.on('unhandledRejection', fatal('unhandledRejection'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
 }

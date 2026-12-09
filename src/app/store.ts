@@ -150,8 +150,12 @@ export function openStore(file: string, now: () => number = Date.now) {
         ).run(job.installationId, job.repoId, job.repo, job.pr, job.baseSha, job.headSha, job.trigger, key, at, at, at);
         if (Number(inserted.changes) === 0) return { id: undefined, cancelRunning: [] };
         const id = Number(inserted.lastInsertRowid);
-        db.prepare(`UPDATE jobs SET state = 'superseded', updated_at = ? WHERE repo_id = ? AND pr = ? AND id < ? AND state = 'queued'`).run(at, job.repoId, job.pr, id);
-        const running = db.prepare(`SELECT id FROM jobs WHERE repo_id = ? AND pr = ? AND id < ? AND state = 'running'`).all(job.repoId, job.pr, id) as { id: number }[];
+        // A push replaces all older work on the PR. A re-run (S1) replaces only work on its own commit:
+        // re-running an old commit must not cancel the analysis of the PR's newest head.
+        const sameHead = job.trigger === 'rerun' ? ' AND head_sha = ?' : '';
+        const scope = job.trigger === 'rerun' ? [job.headSha] : [];
+        db.prepare(`UPDATE jobs SET state = 'superseded', updated_at = ? WHERE repo_id = ? AND pr = ? AND id < ? AND state = 'queued'${sameHead}`).run(at, job.repoId, job.pr, id, ...scope);
+        const running = db.prepare(`SELECT id FROM jobs WHERE repo_id = ? AND pr = ? AND id < ? AND state = 'running'${sameHead}`).all(job.repoId, job.pr, id, ...scope) as { id: number }[];
         return { id, cancelRunning: running.map((row) => Number(row.id)) };
       });
     },
@@ -191,6 +195,11 @@ export function openStore(file: string, now: () => number = Date.now) {
     /** Back to the queue, to run again at `runAfter` (a transient failure or a rate limit). */
     retryLater(id: number, runAfter: number, error: string): void {
       db.prepare(`UPDATE jobs SET state = 'queued', run_after = ?, error = ?, lease_until = NULL, updated_at = ? WHERE id = ? AND state = 'running'`).run(runAfter, error, now(), id);
+    },
+
+    /** Back to the queue at once, with the attempt given back: the job was stopped, it didn't fail (L4). */
+    requeue(id: number, error: string): void {
+      db.prepare(`UPDATE jobs SET state = 'queued', run_after = ?, error = ?, lease_until = NULL, attempts = MAX(attempts - 1, 0), updated_at = ? WHERE id = ? AND state = 'running'`).run(now(), error, now(), id);
     },
 
     /** Marks a job superseded or cancelled whatever its state, unless it already finished. */

@@ -8,6 +8,7 @@ import { gitHubApi } from '../action/github.js';
 import { publish, reportTitle, truncate, MAX_REPORT } from '../action/publish.js';
 import { GitHubError, restClient, type RestClient } from '../github/rest.js';
 import { DEFAULT_SNAPSHOT_LIMITS, SnapshotError, type SnapshotLimits } from '../github/snapshot.js';
+import { code } from '../report/markdown.js';
 import { formatText } from '../report/text.js';
 import type { Report } from '../types.js';
 import type { AppConfig } from './config.js';
@@ -146,6 +147,14 @@ export function createWorker(deps: WorkerDeps) {
     };
     if (error instanceof Cancelled) {
       const current = store.get(job.id)?.state;
+      if (current === 'queued') {
+        // Requeued by a shutdown (L4): its Check Run stays in progress, and the next start reuses it.
+        log.info('job.requeued', { job: job.id });
+        return;
+      }
+      // Uninstalled while its snapshot ran (L5): the snapshot child has exited now, so nothing can
+      // write into the store after this removal.
+      if (!store.isInstallationActive(job.installationId)) rmSync(join(config.dataDir, 'stores', String(job.installationId)), { recursive: true, force: true });
       if (store.isInstallationActive(job.installationId)) await close('cancelled', 'Not analyzed: superseded', 'A newer commit was pushed, or the pull request was closed, so this commit was not analyzed to the end.');
       store.finish(job.id, current === 'cancelled' ? 'cancelled' : 'superseded');
       log.info('job.cancelled', { job: job.id });
@@ -153,7 +162,8 @@ export function createWorker(deps: WorkerDeps) {
     }
     if (error instanceof SnapshotError) {
       // Not retried: the same PR would fail the same way. Neutral, with the reason.
-      await close('neutral', 'Not analyzed', `DiffWatch could not read this pull request through the GitHub API: ${error.message}. Nothing was concluded about what it breaks.`);
+      // In a code span (S2): the reason can name a file from the pull request.
+      await close('neutral', 'Not analyzed', `DiffWatch could not read this pull request through the GitHub API: ${code(error.message)}. Nothing was concluded about what it breaks.`);
       store.finish(job.id, 'failed', `${error.reason}: ${error.message}`);
       log.warn('job.snapshot-refused', { job: job.id, reason: error.reason, error });
       return;
@@ -231,6 +241,7 @@ export function createWorker(deps: WorkerDeps) {
     removeStores(installationId: number, repoIds?: number[]): void {
       const dirs = repoIds === undefined ? [join(config.dataDir, 'stores', String(installationId))] : repoIds.map((repoId) => storeDir({ installationId, repoId }));
       for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+      if (repoIds === undefined) tokens.forget(installationId); // L5: no cached token outlives the installation
     },
     /** Stops claiming; running jobs get `graceMs`, then are stopped and go back to the queue. */
     async stop(graceMs: number): Promise<void> {
@@ -239,9 +250,13 @@ export function createWorker(deps: WorkerDeps) {
       const deadline = now() + graceMs;
       while (running.size > 0 && now() < deadline) await new Promise((resolve) => setTimeout(resolve, 50));
       for (const [id, controller] of running) {
-        store.retryLater(id, now(), 'stopped by shutdown');
+        store.requeue(id, 'stopped by shutdown');
         controller.abort();
       }
+      // Wait for the stopped jobs to finish handling (their child processes exit within moments of a
+      // kill), so the caller can close the database without a handler still writing to it.
+      const settleBy = now() + 5_000;
+      while (running.size > 0 && now() < settleBy) await new Promise((resolve) => setTimeout(resolve, 20));
     },
     /** Readiness: the loop ran recently. */
     healthy(): boolean {

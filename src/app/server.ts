@@ -51,7 +51,9 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
     const action = parseEvent(event, payload);
     switch (action.kind) {
       case 'analyze': {
-        if (!store.isInstallationActive(action.installationId)) store.setInstallation(action.installationId, true);
+        // Only `created` and `unsuspend` make an installation active again (L7): a late or replayed
+        // PR event for a suspended or removed installation is not work to do.
+        if (!store.isInstallationActive(action.installationId)) return [202, { ignored: 'installation suspended or removed' }];
         const { id, cancelRunning, full } = store.enqueue(action, config.maxQueuedPerInstallation);
         if (full) {
           log.warn('webhook.queue-full', { delivery, installation: action.installationId, repo: action.repo, pr: action.pr });
