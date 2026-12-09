@@ -58,7 +58,7 @@ A new session should read this file first, then the plan. See "Resume here" for 
 
 ## Needs Tushar (one list)
 
-Nothing here can be done for you. Each line says why.
+Nothing here can be done for you. Each line says why. The exact steps, URLs, commands and expected results are in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 1. **Study checkpoint** (CLAUDE.md): the core exercises, explained back and rewritten by you, then marked in this file by you. It gates every release, listing and go-live.
 2. **Approve or decline `@anthropic-ai/sdk`** as a production dependency, for the Phase 6 provider (decision #78). If you approve, say whether it may also run in the Action and App for public repositories, and who pays for the API key (each user supplies their own is the default).
