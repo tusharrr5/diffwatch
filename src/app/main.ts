@@ -26,7 +26,12 @@ function main(): void {
   const worker = createWorker({ config, store, tokens, log });
   const server = createAppServer({ config, store, worker, log });
   // Delivery ids are kept a week: long enough for any GitHub redelivery.
-  const prune = setInterval(() => store.pruneDeliveries(7 * 24 * 3600_000), 3600_000);
+  // Stores are caches: unused ones are deleted after DIFFWATCH_STORE_MAX_AGE_DAYS.
+  const prune = setInterval(() => {
+    store.pruneDeliveries(7 * 24 * 3600_000);
+    const removed = worker.pruneStores(config.storeMaxAgeMs);
+    if (removed > 0) log.info('stores.pruned', { removed });
+  }, 3600_000);
 
   worker.start();
   server.listen(config.port, config.host, () => log.info('app.listening', { port: config.port, host: config.host, concurrency: config.concurrency }));

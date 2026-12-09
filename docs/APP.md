@@ -61,6 +61,8 @@ All settings are environment variables, listed in `deploy/app.env.example`. The 
 |---|---|---|
 | `DIFFWATCH_CONCURRENCY` | 2 | analyses at once, all installations |
 | `DIFFWATCH_PER_INSTALLATION` | 1 | at once per installation (fairness) |
+| `DIFFWATCH_MAX_QUEUED_PER_INSTALLATION` | 50 | queued per installation; more get 429 |
+| `DIFFWATCH_STORE_MAX_AGE_DAYS` | 14 | snapshot stores unused this long are deleted |
 | `DIFFWATCH_TIMEOUT_SECONDS` | 300 | per analysis; over it, an incomplete report |
 | `DIFFWATCH_MAX_HEAP_MB` | 2048 | V8 heap of the analysis process |
 | `DIFFWATCH_MAX_RSS_MB` | heap + 400 | whole analysis process, polled; peak RSS ran about 300 MB above the heap limit in the A13 measurement |
@@ -71,7 +73,7 @@ Size the container's memory for `CONCURRENCY × MAX_RSS_MB` plus about 300 MB fo
 
 - **Probes:** `GET /healthz` (process up) and `GET /readyz` (database answers and the worker loop ran recently; 503 otherwise).
 - **Logs:** one JSON line per event on stdout. Known secrets and token-shaped strings (`ghs_…`, PEM keys, JWTs, `Authorization` values) are replaced with `[redacted]` before writing.
-- **State:** `/data/diffwatch.sqlite` (jobs, deliveries, installations) and `/data/stores/<installation>/<repo>.git` (snapshots; caches, safe to delete).
+- **State:** `/data/diffwatch.sqlite` (jobs, deliveries, installations) and `/data/stores/<installation>/<repo>.git` (snapshots; caches, safe to delete, pruned after 14 days unused).
 - **Backups:**
   - The database holds only job state and delivery ids. Losing it means unfinished jobs are lost; the next push re-queues them. A nightly copy is enough: stop the App, copy `/data/diffwatch.sqlite*`. Or, with the App running, run `sqlite3 /data/diffwatch.sqlite ".backup /backup/diffwatch.sqlite"`.
   - The stores need no backup.

@@ -181,6 +181,15 @@ describe.skipIf(!sqliteAvailable())('job store', () => {
     expect(claimed.map((j) => j?.installationId)).toEqual([7, 8, undefined]);
   });
 
+  it('one installation can queue only so much; a new push to a queued PR still fits', () => {
+    const store = openStore(':memory:');
+    expect(store.enqueue(job('a', 1), 2).id).toBeDefined();
+    expect(store.enqueue(job('b', 2), 2).id).toBeDefined();
+    expect(store.enqueue(job('c', 3), 2)).toMatchObject({ id: undefined, full: true });
+    expect(store.enqueue(job('d', 2), 2).id).toBeDefined(); // supersedes PR 2's queued job
+    expect(store.enqueue({ ...job('e', 4), installationId: 8 }, 2).id).toBeDefined(); // another tenant
+  });
+
   it('after a crash, expired leases go back to the queue until attempts run out', () => {
     let clock = 1_000;
     const store = openStore(':memory:', () => clock);
@@ -229,12 +238,12 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     await fake.close();
   });
 
-  async function startApp(options: { start?: boolean; maxAttempts?: number } = {}) {
+  async function startApp(options: { start?: boolean; maxAttempts?: number; maxQueued?: number } = {}) {
     dataDir = mkdtempSync(join(tmpdir(), 'dw-app-'));
     const log = createLogger((line) => logLines.push(line));
     const config = {
       apiUrl: fake.url, dataDir, concurrency: 2, perInstallation: 1, maxAttempts: options.maxAttempts ?? 3,
-      timeoutMs: 120_000, maxHeapMb: 1024, maxRssMb: 4096, failOnBreaking: false, webhookSecret: SECRET, maxWebhookBytes: 1024 * 1024,
+      timeoutMs: 120_000, maxHeapMb: 1024, maxRssMb: 4096, failOnBreaking: false, webhookSecret: SECRET, maxWebhookBytes: 1024 * 1024, maxQueuedPerInstallation: options.maxQueued ?? 50,
     };
     store = openStore(join(dataDir, 'db.sqlite'));
     worker = createWorker({ config, store, tokens: installationTokens({ appId: APP_ID, privateKey, apiUrl: fake.url }, log), log, childPath: CHILD, pollMs: 20, retryDelayMs: () => 0 });
@@ -369,6 +378,24 @@ describe.skipIf(!sqliteAvailable())('the App end to end, against a fake GitHub',
     await deliver('installation', { action: 'deleted', installation: { id: 7 } }, 'uninstall');
     expect(store.list().map((j) => j.state)).toEqual(['done', 'cancelled']);
     expect(existsSync(join(dataDir, 'stores', '7'))).toBe(false);
+  });
+
+  it('a full queue answers 429 and queues nothing more for that installation', async () => {
+    await startApp({ start: false, maxQueued: 1 });
+    expect((await deliver('pull_request', prEvent('return-type', { pr: 1 }), 'q1')).status).toBe(202);
+    expect((await deliver('pull_request', prEvent('rename-export', { pr: 2 }), 'q2')).status).toBe(429);
+    expect(store.list()).toHaveLength(1);
+  });
+
+  it('stores unused for longer than the limit are pruned; recent ones stay', async () => {
+    await startApp();
+    fake.pullHeads.set(1, sha('return-type'));
+    await deliver('pull_request', prEvent('return-type'), 'prune-1');
+    await settled();
+    expect(worker.pruneStores(60_000)).toBe(0); // just used
+    writeFileSync(join(dataDir, 'stores', '7', '99.git', 'last-used'), '0');
+    expect(worker.pruneStores(60_000)).toBe(1);
+    expect(existsSync(join(dataDir, 'stores', '7', '99.git'))).toBe(false);
   });
 
   it('health and readiness probes', async () => {

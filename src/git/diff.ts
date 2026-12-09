@@ -5,7 +5,8 @@ import type { FileChange, LineRange } from '../types.js';
 import { categorize, isTestFile } from './categorize.js';
 import { runGit } from './git.js';
 
-const DIFF_FLAGS = ['--no-color', '--no-ext-diff', '-M'];
+// --no-ext-diff and --no-textconv: never run a diff program named in git config, whatever .gitattributes says.
+const DIFF_FLAGS = ['--no-color', '--no-ext-diff', '--no-textconv', '-M'];
 
 export function diffCommits(
   repo: string,

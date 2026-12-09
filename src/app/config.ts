@@ -16,6 +16,10 @@ export type AppConfig = {
   concurrency: number;
   /** ...and per installation, so one busy tenant can't take every slot. */
   perInstallation: number;
+  /** Queued jobs one installation may have; more are refused (429) so one tenant can't flood the queue. */
+  maxQueuedPerInstallation: number;
+  /** Snapshot stores unused this long are deleted; they are caches. */
+  storeMaxAgeMs: number;
   maxAttempts: number;
   /** Per analysis: wall time, V8 heap, and the whole process's resident memory. */
   timeoutMs: number;
@@ -68,6 +72,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     dataDir: resolve(text('DIFFWATCH_DATA_DIR', './data')),
     concurrency: number('DIFFWATCH_CONCURRENCY', 2),
     perInstallation: number('DIFFWATCH_PER_INSTALLATION', 1),
+    maxQueuedPerInstallation: number('DIFFWATCH_MAX_QUEUED_PER_INSTALLATION', 50),
+    storeMaxAgeMs: number('DIFFWATCH_STORE_MAX_AGE_DAYS', 14) * 24 * 3600_000,
     maxAttempts: number('DIFFWATCH_MAX_ATTEMPTS', 3),
     timeoutMs: number('DIFFWATCH_TIMEOUT_SECONDS', 300) * 1000,
     maxHeapMb,

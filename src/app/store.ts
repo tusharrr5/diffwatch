@@ -133,8 +133,11 @@ export function openStore(file: string, now: () => number = Date.now) {
      * Queues a job, unless the same PR event for the same head is already queued or done.
      * Older queued jobs of the PR are superseded at once; running ones are returned, to be cancelled.
      */
-    enqueue(job: NewJob): { id: number | undefined; cancelRunning: number[] } {
+    enqueue(job: NewJob, maxQueued = Number.POSITIVE_INFINITY): { id: number | undefined; cancelRunning: number[]; full?: true } {
       return transaction(() => {
+        // Jobs of the same PR don't count: the new one supersedes them.
+        const queued = db.prepare(`SELECT COUNT(*) AS n FROM jobs WHERE installation_id = ? AND state = 'queued' AND NOT (repo_id = ? AND pr = ?)`).get(job.installationId, job.repoId, job.pr) as { n: number };
+        if (Number(queued.n) >= maxQueued) return { id: undefined, cancelRunning: [], full: true };
         const key = job.trigger === 'rerun' ? `rerun:${job.repoId}:${job.pr}:${job.headSha}:${now()}:${Math.random()}` : `pr:${job.repoId}:${job.pr}:${job.headSha}`;
         const at = now();
         const inserted = db.prepare(

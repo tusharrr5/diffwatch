@@ -2,7 +2,7 @@
 // (decision #74), analyzes it in a child process (decision #75), and posts a Check Run and the
 // sticky comment, unless a newer push made the result stale. Takes: its dependencies (store,
 // tokens, clock...), injected so tests run it against a fake GitHub. Returns: start/stop/cancel.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitHubApi } from '../action/github.js';
 import { publish, reportTitle, truncate, MAX_REPORT } from '../action/publish.js';
@@ -176,6 +176,24 @@ export function createWorker(deps: WorkerDeps) {
       for (const id of jobIds) running.get(id)?.abort();
     },
     /** Uninstall or repository removed: their stored snapshots are deleted. */
+    /** Deletes snapshot stores not used for `maxAgeMs` and not in use now. Returns how many. */
+    pruneStores(maxAgeMs: number): number {
+      const root = join(config.dataDir, 'stores');
+      if (!existsSync(root)) return 0;
+      const inUse = new Set([...running.keys()].map((id) => store.get(id)).filter((job) => job !== undefined).map((job) => storeDir(job)));
+      let removed = 0;
+      for (const installation of readdirSync(root)) {
+        for (const name of readdirSync(join(root, installation))) {
+          const dir = join(root, installation, name);
+          const stamp = join(dir, 'last-used');
+          const lastUsed = existsSync(stamp) ? Number(readFileSync(stamp, 'utf8')) : 0;
+          if (inUse.has(dir) || now() - lastUsed < maxAgeMs) continue;
+          rmSync(dir, { recursive: true, force: true });
+          removed++;
+        }
+      }
+      return removed;
+    },
     removeStores(installationId: number, repoIds?: number[]): void {
       const dirs = repoIds === undefined ? [join(config.dataDir, 'stores', String(installationId))] : repoIds.map((repoId) => storeDir({ installationId, repoId }));
       for (const dir of dirs) rmSync(dir, { recursive: true, force: true });

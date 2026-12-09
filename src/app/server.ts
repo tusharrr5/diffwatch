@@ -11,7 +11,7 @@ import type { Worker } from './worker.js';
 /** Events the App subscribes to; anything else is acknowledged and dropped. */
 export const EVENTS = new Set(['pull_request', 'check_run', 'check_suite', 'installation', 'installation_repositories', 'ping']);
 
-export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' | 'maxWebhookBytes'>; store: JobStore; worker: Worker; log: Logger }) {
+export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' | 'maxWebhookBytes' | 'maxQueuedPerInstallation'>; store: JobStore; worker: Worker; log: Logger }) {
   const { config, store, worker, log } = deps;
   const reply = (res: ServerResponse, status: number, body: object) => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
@@ -43,7 +43,11 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
     switch (action.kind) {
       case 'analyze': {
         if (!store.isInstallationActive(action.installationId)) store.setInstallation(action.installationId, true);
-        const { id, cancelRunning } = store.enqueue(action);
+        const { id, cancelRunning, full } = store.enqueue(action, config.maxQueuedPerInstallation);
+        if (full) {
+          log.warn('webhook.queue-full', { delivery, installation: action.installationId, repo: action.repo, pr: action.pr });
+          return reply(res, 429, { queued: null, reason: 'too many queued analyses for this installation' });
+        }
         worker.cancel(cancelRunning);
         worker.wake();
         log.info('webhook.queued', { delivery, job: id, installation: action.installationId, repo: action.repo, pr: action.pr, trigger: action.trigger, duplicate: id === undefined });
@@ -70,7 +74,8 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
     }
   }
 
-  return createServer((req, res) => {
+  // A webhook is small and sent at once: slow senders are cut off instead of holding connections.
+  const server = createServer({ requestTimeout: 30_000, headersTimeout: 15_000, keepAliveTimeout: 5_000 }, (req, res) => {
     const path = (req.url ?? '/').split('?')[0];
     if (req.method === 'GET' && path === '/healthz') return reply(res, 200, { ok: true });
     if (req.method === 'GET' && path === '/readyz') {
@@ -93,6 +98,7 @@ export function createAppServer(deps: { config: Pick<AppConfig, 'webhookSecret' 
     }
     reply(res, 404, { error: 'not found' });
   });
+  return server;
 }
 
 function header(req: IncomingMessage, name: string): string | undefined {
