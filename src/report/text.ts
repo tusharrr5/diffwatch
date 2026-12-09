@@ -31,7 +31,9 @@ export function formatText(report: Report, options: TextOptions = {}): string {
     }
   }
   if (report.findings.length === 0) {
-    lines.push('', report.incomplete === undefined ? 'No exported contract changed.' : 'No finding in what could be analyzed.');
+    // With blind spots listed below, "nothing changed" would overstate what was checked (decision #73).
+    const none = report.untraced.length === 0 ? 'No exported contract changed.' : 'No exported contract changed in what DiffWatch compares; see the blind spots below.';
+    lines.push('', report.incomplete === undefined ? none : 'No finding in what could be analyzed.');
   }
   for (const finding of report.findings) lines.push('', ...formatFinding(finding, options));
 

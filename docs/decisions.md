@@ -594,3 +594,10 @@ Each entry: **Decision**, **Why**, **Revisit if**. Newest at the bottom.
   - **Risk scoring:** to treat `re-exports` as exposure, not as a consumer that needs review.
 - **Expected reports:** none changed; no fixture has a re-export inside a file with its own code. One unit test changed its expectation on purpose (`test/graph.test.ts`: `unexported-import.ts` re-exports `x` without importing it).
 - **Revisit if:** users read "re-export it" as "safe to ignore". It isn't, for removals and renames.
+
+### 73. CommonJS exports and `export =` are reported as blind spots
+
+- **Decision:** a changed source file that exports through `module.exports = …`, `module.exports.x = …` or `exports.x = …` (top-level statements, in a file that doesn't declare its own `exports` or `module`), or through `export =`, gets an `untraced` entry naming the form and its line. When a report has no finding but has blind spots, the text says "No exported contract changed in what DiffWatch compares; see the blind spots below", not a plain "No exported contract changed."
+- **Why:** checked while fixing `import x = require()` (decision #71). DiffWatch lists no export at all for such a file: `getExportedDeclarations` sees no ES export in it. So `module.exports = { f }` changing `f(a)` to `f(a, b)`, or `export = C` changing `C`, produced an empty report that read as "nothing breaks". CLAUDE.md asks for blind spots to be named. `export =` with a merged namespace still has its members compared (#71); only the exported value itself is missing.
+- **Not done:** comparing these exports as contracts. That needs a model of CommonJS export shapes, which TypeScript only partly infers for JS files. Importers are still traced: `require('./a')` and `import a = require('./a')` are namespace imports.
+- **Revisit if:** a JS/CommonJS repo becomes a target. Then compare `module.exports` object members like named exports.

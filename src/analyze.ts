@@ -19,6 +19,7 @@ import { loadTestMatcher, type IsTest } from './repo/testFiles.js';
 import { sortReport, worstSeverity } from './report/sort.js';
 import { findAugmentations, isScript, withoutAugmentations } from './symbols/augmentations.js';
 import { findTouchedExports } from './symbols/changedExports.js';
+import { uncomparedExportForms } from './symbols/moduleExports.js';
 import { fileDeclarations, overlaps } from './symbols/declarations.js';
 import { LimitExceeded, type Limits } from './limits.js';
 import type { Consumer, FileChange, Finding, LimitHit, Report } from './types.js';
@@ -120,7 +121,11 @@ export function analyze(options: AnalyzeOptions): Report {
     globalImpact: changes
       .filter((change) => change.category === 'global')
       .map((change) => ({ file: change.path, reason: globalImpactReason(change.path)! })),
-    untraced: [...untracedEntries(changes, graph), ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot))],
+    untraced: [
+      ...untracedEntries(changes, graph),
+      ...sourceChanges.flatMap((change) => augmentationEntries(change, baseSnapshot, headSnapshot)),
+      ...sourceChanges.flatMap((change) => uncomparedExportEntries(change, baseSnapshot, headSnapshot)),
+    ],
     ...(hiddenMentionOnly.length > 0 ? { hiddenMentionOnly } : {}),
     ...(hiddenCovered.length > 0 ? { hiddenCovered } : {}),
     ...(added.length > 0 ? { addedExports: added } : {}),
@@ -224,6 +229,18 @@ function augmentationEntries(change: FileChange, base: Snapshot, head: Snapshot)
       line: block.lines.start,
       reason: `changes ${code(block.label)}: it adds to types declared elsewhere, so code relying on it is not traced`,
     }));
+}
+
+const UNCOMPARED_REASON: Record<'module.exports' | 'export =', string> = {
+  'module.exports': 'exports through `module.exports` / `exports.x`, which DiffWatch does not compare: a contract change here is not reported',
+  'export =': 'exports through `export =`: only members of a namespace merged into it are compared; a change to the exported value itself is not reported',
+};
+
+/** A changed file that exports through CommonJS or `export =`: what it exports is a blind spot (decision #73). */
+function uncomparedExportEntries(change: FileChange, base: Snapshot, head: Snapshot): Report['untraced'] {
+  const file = getSourceFile(head, change.path) ?? getSourceFile(base, change.oldPath ?? change.path);
+  if (file === undefined) return [];
+  return uncomparedExportForms(change.path, file.getFullText()).map((form) => ({ file: change.path, line: form.line, reason: UNCOMPARED_REASON[form.label] }));
 }
 
 /** Public if the package's entry points re-export it (decision #34). */
