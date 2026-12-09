@@ -237,6 +237,37 @@ StrykerJS changes one small thing in the code at a time (a condition, an operato
 
 **Note:** the full run measured the code at `b527427`, before decisions #63 and #64 changed `consumers.ts` and `buildGraph.ts` slightly. The re-run measured the current code.
 
+### Final run (2026-12-09, code at `69bf937`)
+
+- **Scope:** `src/contracts/**` and `src/graph/**`, now including `namespaceUsage.ts`. Config: `bench/stryker.final.config.json`, the same settings as before.
+- **Result:** 1,796 mutants in 124 minutes. Raw output, every mutant with its status: `bench/results/mutation/mutation-final.json` (the console log is git-ignored, like the first run's).
+
+| File | Mutants | Killed | Timed out | Survived | No coverage | Stryker score | **Strict (killed only)** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All files** | **1,796** | **1,399** | **39** | **264** | **94** | 80.1% | **77.9%** |
+| contracts/compare.ts | 435 | 358 | 7 | 65 | 5 | 83.9% | 82.3% |
+| contracts/polarity.ts | 172 | 153 | 12 | 5 | 2 | 95.9% | 89.0% |
+| contracts/signature.ts | 169 | 128 | 1 | 32 | 8 | 76.3% | 75.7% |
+| contracts/variance.ts | 184 | 141 | 0 | 27 | 16 | 76.6% | 76.6% |
+| graph/buildGraph.ts | 315 | 243 | 14 | 50 | 8 | 81.6% | 77.1% |
+| graph/consumers.ts | 190 | 133 | 3 | 40 | 14 | 71.6% | 70.0% |
+| graph/namespaceUsage.ts | 285 | 201 | 2 | 42 | 40 | 71.2% | 70.5% |
+| graph/paths.ts | 36 | 34 | 0 | 2 | 0 | 94.4% | 94.4% |
+| graph/resolve.ts | 10 | 8 | 0 | 1 | 1 | 80.0% | 80.0% |
+
+**Invalid mutants** (compile or runtime errors): 0. **Equivalent mutants:** not classified by Stryker. Two are known by hand (`paths.ts`, above); the rest are not checked, so the strict score is a lower bound on test strength only in that sense.
+
+**How to read it:**
+- **Use the strict score (77.9%).** Stryker counts a timeout as killed. This run shared the machine with other test runs for part of its 124 minutes, and timeouts rose from 13 at the 1,271-mutant mark to 39 at the end. Some of those 39 are load, not tests catching an endless loop.
+- **Not comparable one to one with the first run** (75.6% / 74.7% on 1,333 mutants): the scope grew by `namespaceUsage.ts`, and the code changed.
+- **The code measured is `69bf937`.** Later commits changed detail strings in `consumers.ts` and `namespaceUsage.ts` (security review L1) and nothing else in scope.
+
+**Where the assertion gaps are:**
+- **Survivors by kind:** 129 `ConditionalExpression` (a condition forced true or false), 42 `StringLiteral` (mostly `detail` wording no test asserts), 24 `LogicalOperator`, 18 `MethodExpression`, 15 `EqualityOperator`.
+- **Untested code (no coverage):** `namespaceUsage.ts` 40 (alias chains and destructuring forms that no fixture uses), `variance.ts` 16, `consumers.ts` 14.
+- **Weakest files, strict:** `consumers.ts` 70.0% and `namespaceUsage.ts` 70.5%. They decide the usage labels; a wrong label there would not change which files are listed, only how each is described.
+- **Not done:** a test per survivor. That is open work, deliberately not started as another optimization cycle.
+
 ## Q3b. Contract severity on injected edits (`heldout3` repos)
 
 - **Registration:** registered before any run (`fbb4a29`) and run with the build of `cf917ef`.
