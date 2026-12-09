@@ -12,7 +12,7 @@ Each bullet names its evidence. Pick 3–4.
   - repository-scoped installation tokens;
   - snapshots read through the REST API and verified by git object hashes;
   - each snapshot and analysis in a child process with deadline, heap and memory limits. *(`src/app/`, decisions #74, #75, #79)*
-- **Fixed every high and medium finding of an independent security review** (hostile file names hiding changes, crash recovery, duplicate Check Runs, unbounded downloads), each with a regression test written first. 615 tests in CI on Node 20 and 24. *(`docs/SECURITY_REVIEW_FINAL.md`)*
+- **Fixed every high and medium finding of an independent security review** (hostile file names hiding changes, crash recovery, duplicate Check Runs, unbounded downloads), each with a regression test written first. 615 automated tests, all passing in CI on Node 24. *(`docs/SECURITY_REVIEW_FINAL.md`)*
 - **Evaluated a review-risk heuristic on repository history:** AUC 0.783 for ranking later-fixed changes, against 0.614 for change size alone; documented as a ranking signal, not a probability. *(Q6)*
 
 **Don't claim:** production users, a hosted service, npm downloads, or "AI-powered analysis". None of these is true: the analysis is deterministic, and AI only optionally rewords it.

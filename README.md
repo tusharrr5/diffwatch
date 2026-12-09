@@ -204,7 +204,7 @@ About 0.5–1.1 s per PR.
 
 No new release yet: `v0.1.1` (CLI and Action) is the latest. The next one, proposed as `v0.2.0`, waits for a personal study checkpoint and an explicit approval ([docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)). The state of each part, with its evidence, is in [docs/FINAL_COMPLETION_REPORT.md](docs/FINAL_COMPLETION_REPORT.md).
 
-- **CLI and contract engine:** complete; 615 tests in CI on Node 20 and 24.
+- **CLI and contract engine:** complete; 615 tests, all passing in CI on Node 24; on Node 20 the CLI and Action tests pass and the 26 App tests that need Node 22's SQLite are skipped.
 - **GitHub Action:** released (`v0.1.1`, `@v0`); tested from a separate private repository. Fork pull requests are not yet tested on GitHub.
 - **GitHub App:** self-hosted. **Tested locally against a simulated GitHub; not yet registered or run against real GitHub traffic.** See [docs/APP.md](docs/APP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Website:** built from recorded reports, not deployed (`site/`).

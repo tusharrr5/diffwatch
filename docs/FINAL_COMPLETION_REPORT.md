@@ -76,7 +76,7 @@ All numbers come from `bench/results/`; BENCHMARK_RESULTS.md explains their limi
   - `pnpm audit` (all and production): no known vulnerabilities;
   - a production-only install runs the CLI and the App.
 - **Container:** 31 of 31 checks; base image pinned.
-- **CI on Node 20 and 24:** see the push below (recorded in the handover).
+- **CI at `4f54cc9`** (run 48318957490): Node 24, 615 of 615 pass; Node 20, 589 pass and 26 are skipped. The skipped tests are the App's SQLite tests: the App needs Node 22.13+, the CLI and Action need Node 20.
 
 ## Residual risks (accepted, with reasons in the security review)
 

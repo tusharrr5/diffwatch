@@ -71,7 +71,7 @@ All verified on this machine (macOS, Node 24.11.1) unless marked otherwise.
 | Fresh clone of `8f085c5` | verified | frozen install; one vitest (5.1.2); typecheck; build; 615 of 615; site build identical; `pnpm pack`; install from the tarball reproduces 5 expected reports; `pnpm audit` (all and prod): none; production-only install runs the CLI and the App |
 | Website | verified locally | reproducible build; 69 internal links resolve; CSP on all 6 pages, no scripts; phone dark and desktop light; keyboard focus |
 | Launch materials | written | `docs/launch/`, `docs/INSTALL.md`; not published |
-| Node 20 | verified remotely only | CI matrix; Node 20 is not installed on this machine |
+| Node 20 | verified remotely only | CI run 48318957490: 589 pass, 26 App tests skipped (they need Node 22's SQLite); Node 20 is not installed on this machine |
 | Action changes of L8 on GitHub | not verified | they run only in a workflow on a PR (the dogfood workflow) |
 | Compose file | not verified | the Compose plugin is not installed; the script uses `docker run` with the same limits |
 

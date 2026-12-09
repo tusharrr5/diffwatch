@@ -43,7 +43,7 @@ It never runs the analyzed code, and the same input gives the same report. It ru
   - a file-level baseline (madge, dependency-cruiser) on the same commits had precision 0.138 and recall 0.652. All of its answers were scored, whereas DiffWatch's unjudged claims were left out.
 - **How it was hardened:**
   - an independent security review found 3 high and 4 medium issues, all fixed with regression tests (hostile file names, crash recovery, duplicate Check Runs, unbounded downloads);
-  - 615 automated tests run in CI on Node 20 and 24.
+  - 615 automated tests, all passing in CI on Node 24; on Node 20, 589 pass and the 26 App tests that need Node 22's built-in SQLite are skipped.
 - **Limits stated in the project:**
   - cross-package claims are not independently verified;
   - the risk heuristic is a ranking, not a probability;
