@@ -1,0 +1,99 @@
+{
+  "rule": {
+    "rootTsconfig": true,
+    "minTsShare": 0.6,
+    "minTestFiles": 5,
+    "how": "At the remote default branch tip: a root tsconfig.json; at least 60% of code files (DiffWatch's isCodeFile, outside node_modules) are .ts/.tsx/.mts/.cts and not .d.ts; at least 5 test files (isTestFile). The same rule as heldout2."
+  },
+  "rows": [
+    {
+      "repo": "gcanti/io-ts",
+      "category": "namespace-heavy",
+      "tip": "864a3a2f03c5d7b974afeb1da0faf46c21758779",
+      "rootTsconfig": true,
+      "tsShare": 0.973,
+      "testFiles": 37,
+      "eligible": true
+    },
+    {
+      "repo": "ianstormtaylor/slate",
+      "category": "namespace-heavy",
+      "tip": "4bac313d6339b45ffc1e31d0cfa2a5645e7ddf48",
+      "rootTsconfig": true,
+      "tsShare": 0.962,
+      "testFiles": 1362,
+      "eligible": true
+    },
+    {
+      "repo": "sinclairzx81/typebox",
+      "category": "namespace-heavy",
+      "tip": "8f120aaacbda5c99123c388639962ad21d12fd91",
+      "rootTsconfig": true,
+      "tsShare": 0.999,
+      "testFiles": 576,
+      "eligible": true
+    },
+    {
+      "repo": "TanStack/router",
+      "category": "monorepo",
+      "tip": "00406620b20b0cbce778da6bedda6bf2421d6bb3",
+      "rootTsconfig": true,
+      "tsShare": 0.951,
+      "testFiles": 2452,
+      "eligible": true
+    },
+    {
+      "repo": "TanStack/table",
+      "category": "monorepo",
+      "tip": "9fd5282b5d7d62401a7b60bcef21e7d0675f49c8",
+      "rootTsconfig": true,
+      "tsShare": 0.818,
+      "testFiles": 544,
+      "eligible": true
+    },
+    {
+      "repo": "vueuse/vueuse",
+      "category": "monorepo",
+      "tip": "980c2f9c577c49b5ca5af9602d5970dc183eda99",
+      "rootTsconfig": true,
+      "tsShare": 0.907,
+      "testFiles": 289,
+      "eligible": true
+    },
+    {
+      "repo": "graphql/graphql-js",
+      "category": "re-export-heavy",
+      "tip": "a4bf9ebf52062ddae62000b7497c71ae5fc004ff",
+      "rootTsconfig": true,
+      "tsShare": 0.832,
+      "testFiles": 181,
+      "eligible": true
+    },
+    {
+      "repo": "remix-run/react-router",
+      "category": "re-export-heavy",
+      "tip": "b43f293417b8a6106c86d95059f3be14179510f6",
+      "rootTsconfig": false,
+      "tsShare": 0.931,
+      "testFiles": 214,
+      "eligible": false
+    },
+    {
+      "repo": "vuejs/pinia",
+      "category": "re-export-heavy",
+      "tip": "6a42c76b9535055cc9e7564c15a1bf4a18075703",
+      "rootTsconfig": true,
+      "tsShare": 0.878,
+      "testFiles": 35,
+      "eligible": true
+    }
+  ],
+  "chosen": [
+    "gcanti/io-ts",
+    "ianstormtaylor/slate",
+    "TanStack/router",
+    "TanStack/table",
+    "graphql/graphql-js",
+    "vuejs/pinia"
+  ]
+}
